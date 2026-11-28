@@ -1490,6 +1490,12 @@ Pieter 上了 `Lex Fridman` 播客，梳理了开发过的项目，包括 Photo 
 【2022-6-1】[2022年最新程序员接单平台汇总](https://www.toutiao.com/article/7103869535362662924/)
 - [glassdoor](https://www.glassdoor.sg/Job/index.htm)
 
+
+【2026-11-27】Invisible 旗下 Meridial 招精通中文的编程专员，用中文跟 AI 聊编程题，找错误。
+- 网址：[Coding Specialist (Fluent in Chinese) - Freelance AI Trainer Project](https://job-boards.eu.greenhouse.io/agency/jobs/4663149101)
+- 时薪 $8–65，按经验和所在地区定
+- 要求：计算机相关学历优先，有实际开发经验
+
 ### 跨国远程体验
 
 [上午种田，下午写代码，35+程序员在跨国远程里找回生活](https://mp.weixin.qq.com/s/tek2vfc3GDMfHZaZmoaiIg)
