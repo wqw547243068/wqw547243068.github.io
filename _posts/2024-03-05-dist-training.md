@@ -3,7 +3,7 @@ layout: post
 title:  "分布式训练理论知识"
 date:   2024-03-05 19:25:00
 categories: 大模型
-tags: GPU Tensorflow Pytorch 并行计算 分布式 huggingface
+tags: GPU Tensorflow Pytorch 并行计算 分布式 huggingface NVIDIA NCCL
 excerpt: 分布式训练知识点
 author: 鹤啸九天
 mathjax: true
@@ -414,10 +414,9 @@ nccl 解决了GPU间拓补识别、GPU间集合通信优化的问题。NCCL屏�
 
 <img width="823" height="571" alt="image" src="https://github.com/user-attachments/assets/b68be6a4-a16b-4ab7-9e59-fcc1e9a1e169" />
 
-
 【2023-7-27】[大模型-LLM分布式训练框架总结](https://zhuanlan.zhihu.com/p/623746805)
 
-NCCL 的全称为 Nvidia 聚合通信库（NVIDIA Collective Communications Library），是一个可以实现多个 GPU、多个结点间聚合通信的库，在 PCIe、Nvlink、InfiniBand 上可以实现较高的通信速度。
+`NCCL` 的全称为 Nvidia 聚合通信库（NVIDIA Collective Communications Library），是一个可以实现多个 GPU、多个结点间聚合通信的库，在 PCIe、Nvlink、InfiniBand 上可以实现较高的通信速度。
 
 NCCL 高度优化和兼容了 MPI，并且可以感知 GPU 的拓扑，促进多 GPU 多节点的加速，最大化 GPU 内的带宽利用率，所以深度学习框架的研究员可以利用 NCCL 的这个优势，在多个结点内或者跨界点间可以充分利用所有可利用的 GPU。
 
@@ -466,7 +465,6 @@ a100有两个口，如果都开的话，会出现训练的浮动；如果指定�
 
 【2024-8-8】图解见[pytorch多GPU训练简明教程](https://mp.weixin.qq.com/s/-c-FpCT79Ic1LtKh2AiG3Q)
 
-
 通信原语汇总
 
 汇总如下
@@ -504,6 +502,26 @@ Ring AllReduce：
 `Ring All-reduce`
 - Pytorch 实现: `DistributedDataParallel`
 - `Ring All-reduce`=`reduce-scatter`+`all-gather`
+
+【2026-11-28】[视频讲解](https://www.xiaohongshu.com/explore/6b098fe20000000026012e06?xsec_token=CBNg_J8-wWSipUTvDTbgH_HWCDwcWEIsu30nz3KrQQmYk=&xsec_source=app_share) Ring AllReduce 从8卡到1024卡，每卡通信量只多14%，NCCL为什么还要Tree？
+
+附LL/LL128协议和8卡机topo -m解读 ，Simple/LL/LL128协议差在哪，H100*8卡 `nvidia-smi topo -m` 解读
+
+适合跑过多卡训练或推理、常和NCCL打交道，但没看过内部工作原理的人。需要知道AllReduce是做什么的。
+
+Ring AllReduce 里每张卡要发送的数据量是2(p-1)/p×N（N是每张卡上的数据量）：8卡是1.75N，1024卡是1.998N。卡数翻了128倍，每卡通信量只多14%。
+
+代价在步数。Ring要走2(p-1)步，延迟随卡数线性增长，小消息往往更适合步数按log p增长的Tree。具体选哪个，由NCCL的成本模型按消息大小和拓扑决定。
+
+LL协议每8字节里有4字节是标志位，有效带宽只剩一半，NCCL照样在小消息上用它，因为它延迟最低。
+
+机器上这样看：
+- `nvidia-smi topo -m`：GPU之间、GPU和网卡之间怎么连
+- NCCL_DEBUG=INFO NCCL_DEBUG_SUBSYS=INIT,GRAPH,TUNING：看NCCL的拓扑探测和算法、协议调优日志
+- NCCL_TOPO_DUMP_FILE=topo.xml：把NCCL识别到的拓扑导出成XML
+- NCCL_IB_HCA=mlx5_0,mlx5_1：多机时指定NCCL用哪几张RDMA网卡
+- NCCL_ALGO和NCCL_PROTO能手动指定算法和协议，适合做对比实验。NVIDIA官方文档不建议平时改NCCL_PROTO。
+
 
 #### NCCL 通信行为分析
 
