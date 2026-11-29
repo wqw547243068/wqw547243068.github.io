@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>简历大师 · 简历质量与人岗匹配</title>
+<title>简历大师 · 一站式简历优化与岗位匹配平台</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2312151A'/%3E%3Cpath d='M8.5 6.5h12l4 4v15h-16z' fill='%23F1F1EC'/%3E%3Cpath d='M20.5 6.5v4.5h4' stroke='%2312151A' stroke-width='1.4'/%3E%3Cpath d='M12 14h9M12 17.5h9M12 21h5.5' stroke='%23CC3B24' stroke-width='1.4'/%3E%3C/svg%3E">
 <script defer src="https://fastly.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js"></script>
 <script defer src="https://fastly.jsdelivr.net/npm/pdfjs-dist@3.11.174/legacy/build/pdf.min.js"></script>
@@ -176,7 +176,7 @@ a{color:inherit}
 .filecard{display:none;margin-top:16px;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);background:#FAFAF8}
 .filecard[data-on="true"]{display:flex}
 .filecard .fi{width:32px;height:32px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:10px;color:var(--pen);background:#fff;flex:0 0 auto}
-.filecard .fname{font-size:13.5px;font-weight:500;word-break:break-all}
+.filecard .fname{font-size:16.5px;font-weight:500;word-break:break-all}
 .filecard .fmeta{font-size:11.5px;color:var(--mute);font-family:var(--mono)}
 .checklist{list-style:none;margin:0;padding:0}
 .checklist li{display:grid;grid-template-columns:24px 1fr;gap:10px;padding:11px 0;border-top:1px solid var(--line-soft)}
@@ -918,8 +918,8 @@ body{
 }
 button,input,textarea,select{font-family:var(--sans);font-weight:500}
 .view-head h1{font-family:var(--sans);font-weight:800;letter-spacing:-.025em;color:#0C1520}
-.view-head .lede{font-weight:500;color:#33404F;font-size:16.5px;line-height:1.8}
-.hint{font-weight:500;color:#697789}
+.view-head .lede{font-weight:600;color:#33404F;font-size:16.5px;line-height:1.8}
+.hint{font-weight:800;color:#697789}
 .crumb,.status{font-weight:500}
 .panel-pad .checklist .t{font-weight:700;color:#111A24}
 .panel-pad .checklist .d{font-weight:500;color:#4E5C6D;line-height:1.65}
@@ -1301,27 +1301,27 @@ body.modal-open{overflow:hidden}
   <!-- ===== 视图 01：导入 ===== -->
   <section class="view" data-view="import" data-active="true">
     <div class="view-head">
-      <h1>先看简历<em>本身</em>，够不够硬。</h1>
-      <p class="lede">上传后先把原文件还原成可编辑的 Markdown 与简历版面，校对无误再开始六维质量评估：信息、结构、项目、素养、专业、发展。这一步不看岗位，只看这份简历作为一份职业文档，是否经得起筛选。</p>
+      <h1>简历诊断：你的简历能<em>通过筛选</em>吗？</h1>
+      <p class="lede">上传简历，校对无误后，开启多维质量评估：信息、结构、项目、素养、专业、发展。<em>量化简历质量</em>，判断是否经得起行业筛选。</p>
     </div>
     <div class="import-stack" id="uploadStage">
       <section class="example-board" aria-labelledby="exampleTitle">
         <div class="example-head">
           <div>
             <div class="score-kicker">EXAMPLE · MAIN FLOW</div>
-            <h2 class="example-title" id="exampleTitle">一份简历，六步走完</h2>
-            <p class="example-sub">内置示例是「林一凡 · 产品经理 · 5 年经验」。从原文件到面试准备，各环节都基于当前修改稿：质量报告在每次进入时重新计算，不复用首次解析结果。</p>
+            <h2 class="example-title" id="exampleTitle">六步走，快速诊断</h2>
+            <p class="example-sub">示例：「林一凡 · 产品经理 · 5 年经验」。从原文件到面试准备，逐步修改</p>
             <div class="example-sample"><b>示例简历</b><span>产品经理 · 5 年 · 北京</span></div>
           </div>
-          <button class="btn btn-sm" id="btnFlowSample" type="button">载入示例简历</button>
+          <button class="btn btn-sm" id="btnFlowSample" type="button">加载示例简历</button>
         </div>
         <div class="flowline">
-          <div class="flow-node"><div class="flow-no">01</div><div class="flow-name">导入原文件</div><div class="flow-desc">保留原始文件与版式底稿，确保全程可追溯。</div></div>
-          <div class="flow-node"><div class="flow-no">02</div><div class="flow-name">解析校对</div><div class="flow-desc">还原段落层级，清理噪声字符，生成可编辑 Markdown。</div></div>
-          <div class="flow-node"><div class="flow-no">03</div><div class="flow-name">六维质量</div><div class="flow-desc">按六维量表评估信息完整度、结构规范性与项目含金量。</div></div>
-          <div class="flow-node"><div class="flow-no">04</div><div class="flow-name">岗位评估</div><div class="flow-desc">拆解 JD 职责与任职资格，形成可核对的能力单元。</div></div>
-          <div class="flow-node"><div class="flow-no">05</div><div class="flow-name">人岗匹配</div><div class="flow-desc">逐条比对证据强度，标注命中项、弱项与能力缺口。</div></div>
-          <div class="flow-node"><div class="flow-no">06</div><div class="flow-name">成稿面试</div><div class="flow-desc">按目标岗位重排表述，导出终稿并生成面试追问。</div></div>
+          <div class="flow-node"><div class="flow-no">01</div><div class="flow-name">导入简历</div><div class="flow-desc">保留原始文件与版式底稿，全程可追溯。</div></div>
+          <div class="flow-node"><div class="flow-no">02</div><div class="flow-name">解析修改</div><div class="flow-desc">还原段落层级，清理异常字符，生成可编辑 Markdown。</div></div>
+          <div class="flow-node"><div class="flow-no">03</div><div class="flow-name">多维评估</div><div class="flow-desc">多维评估信息完整度、结构规范性与项目含金量。</div></div>
+          <div class="flow-node"><div class="flow-no">04</div><div class="flow-name">岗位评估</div><div class="flow-desc">拆解 JD 职责与任职资格，识别可核对能力单元。</div></div>
+          <div class="flow-node"><div class="flow-no">05</div><div class="flow-name">人岗匹配</div><div class="flow-desc">逐条比对证据，标注命中项、弱项与能力缺口。</div></div>
+          <div class="flow-node"><div class="flow-no">06</div><div class="flow-name">岗位面试</div><div class="flow-desc">按目标岗位诊断，导出终稿并生成面试问题。</div></div>
         </div>
       </section>
       <aside class="panel panel-pad quality-board">
@@ -1563,8 +1563,8 @@ body.modal-open{overflow:hidden}
   <!-- ===== 视图 03：岗位评估 ===== -->
   <section class="view" data-view="target">
     <div class="view-head">
-      <h1>对准<em>一个</em>岗位</h1>
-      <p class="lede">简历质量已经评过。现在补充目标公司、岗位和 JD，才会启动人岗匹配分析；两者分开计分，不互相污染。</p>
+      <h1>有的放矢：瞄准<em>目标岗位</em>优化简历</h1>
+      <p class="lede">简历好还不够，岗位匹配度更重要。补充目标公司、岗位和 JD，启动人岗匹配分析</p>
     </div>
     <div class="basegrid">
       <div class="panel panel-pad">
@@ -4386,7 +4386,7 @@ function renderEdit() {
   $('#changeLog').innerHTML = log.length
     ? log.map((l, i) => '<li><span class="ln">' + String(i + 1).padStart(2, '0') + '</span><div><div class="lt">' + esc(l.title) + '</div><div>' + esc(l.cat) + '类改动</div></div></li>').join('')
     : '<li><span class="ln">—</span><div class="muted">没有采纳任何建议，稿件保持原样。</div></li>';
-  $('#editTitle').textContent = state.origin === 'match' ? '按岗位改，再校一遍。' : '按质量建议，改出成稿。';
+  $('#editTitle').textContent = state.origin === 'match' ? '目标岗位定制修改' : '按质量建议，输出成稿。';
   $('#editLede').textContent = state.origin === 'match' ? '已按质量建议与岗位缺口重组。黄色底是要你补的真实数据；补齐后再导出。' : '已按你勾选的质量建议重组结构、标题与措辞。黄色底是待补数据，别原样投出去。';
   $('#statusText').textContent = '成稿可编辑 · ' + (log.length ? log.length + ' 处改动' : '原稿');
   scheduleLiveLink(0);
