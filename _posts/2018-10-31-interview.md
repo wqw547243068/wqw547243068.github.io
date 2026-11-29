@@ -74,10 +74,47 @@ Facebook（Meta）[Investing in the Future: Introducing New Work Choices in EMEA
 
 ## 优秀候选人
 
-### 简历
+### 简历筛选
+
+30秒快速扫描法
+- 实际上，供需越失衡，建立筛选越快，平均10s
+- 甚至先用机器筛选一遍（ATS系统）
+
+`ATS`（Applicant Tracking System）系统多维度过滤：关键词→经验→技能→教育→加权综合
+
+为了避免被ATS“干掉”，简历关键词分布策略：
+- 首次出现在前 1/3 部分
+- 自然融入上下文，避免堆砌
+- 使用行业标准术语和缩写
+
+### 简历优化
+
+排版注意事项：尽量简洁
+- 版面合理
+- 不要太花里胡哨，颜色/字体不超过3种。标准字体（Arial, Times New Roman, 微软雅黑）
+- 技术名词规范大小写，不要出现低级错误，比如 verl→VeRL，transformer→Transformer
+- 文字紧凑，中文和数字英文间加空格。
+- 不要用表格、文本框、页眉页脚塞信息、特殊符号
+
+造假模式识别
+1. 项目规模夸大
+  - 信号：数字过于整齐（"管理100人团队"、"日活1000万"）
+  - 验证：询问具体细节、团队结构、技术架构
+2. 贡献度模糊
+  - 信号：大量使用"参与"、"协助"、"配合"
+  - 验证：要求描述具体负责模块、个人贡献占比
+3. 技术栈堆砌
+  - 信号：列举过多技术但缺乏深度描述
+  - 验证：随机选择技术点深入询问
+
+简历优化
+- 简历模版：[Awesome Resume for Chinese](https://github.com/dyweb/awesome-resume-for-chinese/tree/master)
+- 在线简历编辑：[木及简历](https://www.mujicv.com/editor/?id=template-c124a10e0db5e4b9)（部分收费），markdown简历排版 [mdnice](https://resume.mdnice.com/)（全免费）
 
 【2026-8-27】入选美团北斗计划拿到百万年薪的阿酥
 - 简历包装 skill [ASu-skills](https://github.com/Hisn00w/ASu-skills)
+- 【2026-11-25】阿酥传闻过度包装，被美团辞退
+- [简历工程](https://github.com/zsc/interview_tutorial/blob/main/chapter17.md)
 
 <img width="1290" height="1817" alt="image" src="https://github.com/user-attachments/assets/6d7bba9b-bba1-45b4-88ea-7624398dc996" />
 
