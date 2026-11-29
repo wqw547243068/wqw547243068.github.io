@@ -122,7 +122,7 @@ Facebook（Meta）[Investing in the Future: Introducing New Work Choices in EMEA
 - 点击 [简历优化大师](wqw/demo/cv_master.html)跳转独立页面
 - 或直接在下方使用
 
-<iframe src="{{ site.url }}/wqw/demo/cv_master.html" width='100%' height='100%' frameborder='0' scrolling='no' allowfullscreen="true"></iframe>
+<iframe src="{{ site.url }}/wqw/demo/cv_master.html" width='100%' height='1500' frameborder='0' scrolling='no' allowfullscreen="true"></iframe>
 
 
 
