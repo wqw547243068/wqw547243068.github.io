@@ -118,6 +118,13 @@ Facebook（Meta）[Investing in the Future: Introducing New Work Choices in EMEA
 
 <img width="1290" height="1817" alt="image" src="https://github.com/user-attachments/assets/6d7bba9b-bba1-45b4-88ea-7624398dc996" />
 
+【2026-11-28】简历优化大师
+- 点击 [简历优化大师](wqw/demo/cv_master.html)跳转独立页面
+- 或直接在下方使用
+
+<iframe src="{{ site.url }}/wqw/demo/cv_master.html" width='100%' height='100%' frameborder='0' scrolling='no' allowfullscreen="true"></iframe>
+
+
 
 ### 晋级
 
