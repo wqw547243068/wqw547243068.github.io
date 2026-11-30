@@ -68,6 +68,12 @@ Harness 原义: **挽具**, 套在马身上的那套皮带、缰绳和金属件�
 
 ### 教程
 
+
+【2026-11-30】The Agent Lab 制作的 [Agent Infra Cookbook](https://fishmingyu.github.io/agent-infra-cookbook)
+
+<img width="900" height="100%" alt="image" src="https://github.com/user-attachments/assets/4d24bc65-704e-41bc-b7ea-4a205d296bb5" />
+
+
 Harness 学习指南：
 - [Learn Harness Engineering](https://walkinglabs.github.io/learn-harness-engineering/zh/)
 
@@ -77,7 +83,6 @@ Harness 学习指南：
 - 【2026-11-08】CodeLab 地址：[Practical Harness Engineering with Google Antigravity](https://codelabs.developers.google.com/harness-engineering-antigravity#0)
 
 重点不是单纯调 Prompt，而是构建 Harness——围绕大模型全部确定性组件，真正可靠、可测试、可自我改进。
-
 
 大纲
 - 0:29 - 从零开始进行安全装备设计
