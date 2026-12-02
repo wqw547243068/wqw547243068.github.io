@@ -12,6 +12,7 @@ permalink: /network
 * content
 {:toc}
 
+
 # 总结
 
 - 【2022-3-30】[60 张图详解 98 个常见网络概念](https://www.toutiao.com/article/7080442955122606624/)
@@ -1070,8 +1071,6 @@ ARP ：全称是地址解析协议，通过目的 IP 地址解析目的设备 MA
 
 注意：需要开启 vpn 
 
-
-
 各个国家都在用哪种电视（模拟/数字）？
 
 ![](https://pica.zhimg.com/80/v2-4a654ade5feef8d81413e6ae99b04db0_1440w.webp)
@@ -1304,8 +1303,6 @@ Mac 下如何观看？
 - 用一根尼龙绳绑住接线口，再用棍子将尼龙绳腰部带进洞口，捅出来
 - 拉拽尼龙绳，终于把接线口带出来（放大器能通过）
 
-
-
 分析
 
 |频率|类型|电视台|极化|分析|
@@ -1395,6 +1392,106 @@ CNR-4都市之声、CNR-5中华之声、CNR-6神州之声、CNR-7华夏之声、
 - Apple TV 4K盒子体验
 -【2019-05-27】[电视直播链接汇总](http://bddn.cn/zb.htm)，国外免费电视直播：[pluto.tv](https://pluto.tv/)，[fox news](https://freeetv.com/live-television-5643.html)
 
+
+### 去广告
+
+2026-11-28 广电总局正式禁止电视安装开机广告，但部分厂商依然不关，小米电视客服反馈必须单独联系客服，提供 mac 地址登记才行
+
+第三方工具
+- [clearyourtv](https://cleanyour.tv/) 关闭广告
+
+|工具||||
+|---|---|---|---|
+| [CleanYourTV](https://cleanyour.tv/) | 用 coding agent 三步关闭电视广告 |![](https://cleanyour.tv/results/findsakshat.jpg)||
+
+
+#### CleanYourTV
+
+
+[CleanYourTV](https://cleanyour.tv/)
+- 通过局域网连接 Android TV 或 Google TV，停用不需要的预装应用、广告和遥测服务，并在兼容设备上安装简洁的原生桌面。无需 root、刷机或 USB 数据线；清理工具采用停用方式，不卸载系统应用，并提供恢复脚本。
+- GitHub [CleanYourTV](https://github.com/Gathin23/cleanyourtv/blob/main/README.zh-CN.md)
+
+![](https://github.com/Gathin23/cleanyourtv/raw/main/docs/stock-vs-new-side.jpg)
+
+功能
+- 简洁首页：深色背景，默认四个常用应用组成底部快捷栏。
+- 应用聚焦展示：显示当前应用名称；环境色优先从应用横幅提取，没有横幅时才从图标提取。
+- 应用网格：按向下键进入更多应用，支持每行 4、5、6 或 7 个。
+- 遥控器排序：从设置按钮的长按菜单进入排序模式，调整应用位置。
+- 可选应用库：浏览已安装且可启动的应用，用遥控器添加或移除首页快捷方式。
+- 动效控制：可开关动态效果，也可单独启用高级动态效果。
+- 常用入口：Wi-Fi / 以太网和系统设置；设备有可识别的 HDMI、AV、直播电视或已配置来源面板时，还会显示输入源入口。HDMI 名称沿用电视系统中的命名。
+- 时钟与屏保：问候语、时间、日期，以及配套的时钟屏保。
+- 主题：通过配置文件调整颜色、壁纸、快捷栏和列数，无需重新编译。
+- 模块卡片：其他应用可以提供桌面卡片，需用户同意才会显示。
+
+coding agent 三步关闭电视广告
+- 打开电视，开发者模式切换wifi调试
+- 电脑端，输入提示词给coding agent
+- 电视上确认、选主题，一个命令撤销
+
+环境适配: 官网可检查是否支持
+- Android TV, Google TV：支持，桌面海报需要 android 8以上
+- Fire TV，智能清理广告
+- Samsung, LG, Roku：不支持，有自己的系统(Tizen, webOS, Roku OS) ，无adb
+
+
+### 电视刷机
+
+安卓电视刷机
+
+国产电视 → Apple TV
+
+核心内容是发给 AI Agent 的指令：
+- 1、请帮我把开源电视桌面 Aerial 装到我的电视上，并设为开机进入的桌面。
+- 2、电视 IP：填你自己电视的 IP
+- 3、保持 ADB 常开：要
+- 4、安装说明在这里：https://aerial.quest.me/agent.md（打不开时用备用链接）
+- 5、请先完整读完安装说明再动手，然后在我的电脑上亲自运行命令，不要只把步骤告诉我，需要我在电视上操作时提醒我。
+- 6、最后按说明里的验收：
+
+```sh
+adb shell "cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME"
+adb shell settings get secure enabled_accessibility_services
+# 按主页键后的 adb shell "dumpsys window | grep mCurrentFocus"
+```
+
+把这段整段复制给电脑上的 Agent（DeepSeek Harness、豆包电脑版等）就可以，IP 换成自己的。
+
+
+## 音箱
+
+
+### 小爱音箱刷机
+
+1.请先主题
+- AI爆改小爱音箱：零硬件基础，用Agent加大模型给7年前的老音箱换"大脑"。
+
+2.核心分点总结
+- ①选设备：拍照问AI能否改造，博主三台里只有触屏款小爱可行。
+- ②数据线：需能传数据的Micro-USB线，博主前后换了三根才找到可用的。
+- ③刷机：最关键一步，Claude Code和Antigravity以安全为由拒绝，最终用DeepSeek Harness加Windows电脑加刷机包走通，约10分钟。
+- ④开发：回到Mac用Antigravity做Vibe Coding，申请语音API，接入豆包、千问、硅基流动，对比拟人性、速度、价格按需选择。
+
+3.未来现实行动指南
+- 1、先确认自家音箱型号能否刷机，别盲目拆。
+- 2、备好可传数据线，这是高频踩坑点。
+- 3、刷机优先借Windows电脑，成功率更高。
+- 4、API按预算选，豆包拟人最好但最贵，千问速度最快，硅基流动最便宜但偏机械。
+
+
+老硬件的新生命，往往只差一个敢动手的你。
+
+参考：开源项目mtkclient、阿里云百炼API文档、DeepSeek开放平台。
+
+5.Codex上安装
+
+附通用步骤：
+- 1、装Node.js 18以上。
+- 2、npm i -g @openai/codex或brew install codex。
+- 3、codex login完成认证。
+- 4、codex init初始化...
 
 
 ## 耳机
