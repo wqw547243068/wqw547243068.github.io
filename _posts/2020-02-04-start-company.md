@@ -134,6 +134,31 @@ permalink: /start_company
 
 ## 经验
 
+### 基础知识
+
+【2026-12-02】[大学生成长实验室](https://mp.jobleap4u.com/) 推出[副业宝典](https://github.com/XiaomingX/ai-money-maker-handbook) ai副业赚钱大集合，教你如何利用ai做一些副业项目，赚取更多额外收益。
+
+初创公司需要了解的知识
+- 指标：MAU/ARR/PMF、LTV/CVC
+- 金融：天使/A/B/C、可转债、可转换优先股、融资工具 SAFE、股权激励、VIE架构
+- 运营推广：出海产品推广渠道、常用技术栈
+
+
+|知识大类|细分知识点（带直达单篇链接）|说明|
+|---|---|---|
+|**需求与产品（从0‑1）**| [需求验证](https://github.com/XiaomingX/ai-money-maker-handbook/blob/main/创业者早期的烦恼树洞/ch0001.md)、[PMF产品市场匹配](https://github.com/XiaomingX/ai-money-maker-handbook/blob/main/创业者早期的烦恼树洞/ch0002.md)、[MVP最小可行产品](https://github.com/XiaomingX/ai-money-maker-handbook/blob/main/创业者早期的烦恼树洞/ch0003.md)、[赛道选择](https://github.com/XiaomingX/ai-money-maker-handbook/blob/main/程序员的副业赚钱宝典/ch0005.md)、[痛点识别、产品定位](https://github.com/XiaomingX/ai-money-maker-handbook/blob/main/程序员的副业赚钱宝典/ch0008.md)|想法→验证→最小产品，避免自嗨式开发|
+|**商业模式 & 变现**| [定价策略（订阅/按量/免费增值）](https://github.com/XiaomingX/ai-money-maker-handbook/blob/main/程序员的副业赚钱宝典/ch0020.md)、[变现模式盘点](https://github.com/XiaomingX/ai-money-maker-handbook/blob/main/程序员的副业赚钱宝典/ch0015.md)、[独立开发者财务测算](https://github.com/XiaomingX/ai-money-maker-handbook/blob/main/程序员的副业赚钱宝典/ch0022.md)、[成本收益核算](https://github.com/XiaomingX/ai-money-maker-handbook/blob/main/程序员的副业赚钱宝典/ch0023.md)、[副业转商业项目](https://github.com/XiaomingX/ai-money-maker-handbook/blob/main/程序员的副业赚钱宝典/ch0030.md)|定价、算账、变现路径，适合独立开发者|
+|**核心业务指标**| [MAU、ARR、MRR](https://github.com/XiaomingX/ai-money-maker-handbook/blob/main/创业者早期的烦恼树洞/ch0005.md)、[LTV/CAC](https://github.com/XiaomingX/ai-money-maker-handbook/blob/main/创业者早期的烦恼树洞/ch0006.md)、[留存、转化](https://github.com/XiaomingX/ai-money-maker-handbook/blob/main/创业者早期的烦恼树洞/ch0007.md)、[付费漏斗，早期指标怎么看](https://github.com/XiaomingX/ai-money-maker-handbook/blob/main/创业者早期的烦恼树洞/ch0008.md)|早期创业重点指标，不盲目堆数据|
+|**流量与获客**| [冷启动](https://github.com/XiaomingX/ai-money-maker-handbook/blob/main/程序员的副业赚钱宝典/ch0040.md)、[X社媒引流](https://github.com/XiaomingX/ai-money-maker-handbook/blob/main/程序员的副业赚钱宝典/ch0042.md)、[公众号、SEO](https://github.com/XiaomingX/ai-money-maker-handbook/blob/main/程序员的副业赚钱宝典/ch0045.md)、[私域](https://github.com/XiaomingX/ai-money-maker-handbook/blob/main/程序员的副业赚钱宝典/ch0048.md)、[独立开发者低成本获客](https://github.com/XiaomingX/ai-money-maker-handbook/blob/main/程序员的副业赚钱宝典/ch0050.md)、[AI产品引流](https://github.com/XiaomingX/ai-money-maker-handbook/blob/main/程序员的副业赚钱宝典/ch0052.md)|低成本获客渠道，适合AI工具、SaaS|
+|**技术与工程落地**| [MVP快速开发](https://github.com/XiaomingX/ai-money-maker-handbook/blob/main/程序员的副业赚钱宝典/ch0060.md)、[API套壳](https://github.com/XiaomingX/ai-money-maker-handbook/blob/main/程序员的副业赚钱宝典/ch0062.md)、[RAG向量库](https://github.com/XiaomingX/ai-money-maker-handbook/blob/main/程序员的副业赚钱宝典/ch0065.md)、[出海技术栈](https://github.com/XiaomingX/ai-money-maker-handbook/blob/main/程序员的副业赚钱宝典/ch0070.md)、[部署、容器](https://github.com/XiaomingX/ai-money-maker-handbook/blob/main/程序员的副业赚钱宝典/ch0072.md)、[模型调用成本控制](https://github.com/XiaomingX/ai-money-maker-handbook/blob/main/程序员的副业赚钱宝典/ch0075.md)、[产品技术选型](https://github.com/XiaomingX/ai-money-maker-handbook/blob/main/程序员的副业赚钱宝典/ch0078.md)|AI产品技术落地，优先控制成本|
+|**股权、团队与融资**| [天使/A轮融资常识](https://github.com/XiaomingX/ai-money-maker-handbook/blob/main/创业者早期的烦恼树洞/ch0010.md)、[股权分配](https://github.com/XiaomingX/ai-money-maker-handbook/blob/main/创业者早期的烦恼树洞/ch0011.md)、[早期团队组建](https://github.com/XiaomingX/ai-money-maker-handbook/blob/main/创业者早期的烦恼树洞/ch0012.md)、[兼职vs全职创业](https://github.com/XiaomingX/ai-money-maker-handbook/blob/main/创业者早期的烦恼树洞/ch0013.md)、[合伙人避坑](https://github.com/XiaomingX/ai-money-maker-handbook/blob/main/创业者早期的烦恼树洞/ch0014.md)|准备组队、融资必看|
+|**合规与风险**| [国内/出海合规](https://github.com/XiaomingX/ai-money-maker-handbook/blob/main/创业者早期的烦恼树洞/ch0020.md)、[隐私数据、GDPR](https://github.com/XiaomingX/ai-money-maker-handbook/blob/main/创业者早期的烦恼树洞/ch0021.md)、[用户协议](https://github.com/XiaomingX/ai-money-maker-handbook/blob/main/创业者早期的烦恼树洞/ch0022.md)、[版权风险](https://github.com/XiaomingX/ai-money-maker-handbook/blob/main/程序员的副业赚钱宝典/ch0080.md)、[AI产品法律坑](https://github.com/XiaomingX/ai-money-maker-handbook/blob/main/程序员的副业赚钱宝典/ch0082.md)、[税务](https://github.com/XiaomingX/ai-money-maker-handbook/blob/main/创业者早期的烦恼树洞/ch0023.md)|AI产品最容易踩坑的板块|
+|**AI产品实战案例库**| [AI工具](https://github.com/XiaomingX/ai-money-maker-handbook/blob/main/程序员的副业赚钱宝典/ch0100.md)、[AI内容](https://github.com/XiaomingX/ai-money-maker-handbook/blob/main/程序员的副业赚钱宝典/ch0105.md)、[AI教育](https://github.com/XiaomingX/ai-money-maker-handbook/blob/main/程序员的副业赚钱宝典/ch0110.md)、[Agent](https://github.com/XiaomingX/ai-money-maker-handbook/blob/main/程序员的副业赚钱宝典/ch0115.md)、[提示词产品](https://github.com/XiaomingX/ai-money-maker-handbook/blob/main/程序员的副业赚钱宝典/ch0120.md)、[自媒体变现](https://github.com/XiaomingX/ai-money-maker-handbook/blob/main/程序员的副业赚钱宝典/ch0125.md)、[海外出海独立项目](https://github.com/XiaomingX/ai-money-maker-handbook/blob/main/程序员的副业赚钱宝典/ch0130.md)|大量真实独立项目SOP参考|
+|**心态与决策**| [副业试错策略](https://github.com/XiaomingX/ai-money-maker-handbook/blob/main/创业者早期的烦恼树洞/ch0030.md)、[什么时候全职创业](https://github.com/XiaomingX/ai-money-maker-handbook/blob/main/创业者早期的烦恼树洞/ch0031.md)、[放弃与止损](https://github.com/XiaomingX/ai-money-maker-handbook/blob/main/创业者早期的烦恼树洞/ch0032.md)、[创业者心理误区](https://github.com/XiaomingX/ai-money-maker-handbook/blob/main/创业者早期的烦恼树洞/ch0033.md)|创业决策、止损判断|
+
+
+### 案例
+
 【2023-3-2】开公司的地域差异：南方是服务型政府，北方官本位严重，造成企业体验差异。公司代理中介说，最不喜欢给山西、广东处理业务，前者太黑（各种利益输送），后者流程复杂。
 
 申请高薪技术企业的标准：专利、软著、成员学历背景。北京基本当天审批完成，而山西需要几天，还要向上请示。注册公司一般要跟税务、工商局、消防打交道。企业可以迁移注册地，迁出时，北京所在区会“暗示“要取消高薪企业待遇，甚至查税务问题，偷税漏税广泛存在，只要想查，上头就会选择性查。
@@ -145,6 +170,7 @@ permalink: /start_company
 山西2000年左右，大量暴发户，煤老板，之后转型做房地产，煤老板一般是河北、河南的多，因为本地人生活富足，而且有亲戚关系，不愿意冒险，外地人赚完一批就可以离开甚至出国。
 
 5线城市，靠人脉，处处都是利益输送，比如领导的秘书会暗示吃饭时准备茅台。还有很多洗钱手段：澳门赌场、古玩市场（故意摔坏赔新）、奢侈品高消费
+
 
 
 ### 公司查询
