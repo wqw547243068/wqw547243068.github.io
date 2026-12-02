@@ -49,6 +49,8 @@ sci 论文编辑和编译5大神器：
 - 英文世界比中文世界有着更多的优质作品，并且时效性更强，因此应当习惯于阅读英文资料。
 - 在没有时间和精力去筛选内容的情况下，优先关注优质的平台、博主生产的信息。
 
+
+
 ### （1）最新信息
 
 - 在 twitter 上关注各位大佬，每天早上刷 twitter 即可
@@ -60,6 +62,19 @@ sci 论文编辑和编译5大神器：
   - arxiv [latest paper](https://www.arxiv-vanity.com/papers/), arXiv Vanity renders academic papers from arXiv as responsive web pages
   - [AMiner每日论文](https://www.aminer.cn)
   - 新浪微博，爱可可
+
+【2026-12-02】资讯渠道
+
+|序号|渠道名称|简介|
+| ---- | ---- | ---- |
+|1|[AI News](https://news.smol.ai)|AI社区、产品、论文动态每日汇总，信息浓缩，节省浏览时间|
+|2|[The Batch](https://deeplearning.ai/the-batch)|吴恩达团队出品AI周报，不只罗列新闻，附带行业趋势判断|
+|3|[Hugging Face Papers](https://huggingface.co/papers)|社区投票筛选热门论文，适合快速追踪新模型、新技术|
+|4|[alphaXiv](https://alphaxiv.org)|论文讨论社区，可以查看同行对论文的质疑、点评与补充观点|
+|5|[arXiv](https://arxiv.org/list/cs.AI/recent)|一手原始论文库，前沿研究首发阵地，抢先看到未被转述的内容|
+|6|[LMArena](https://arena.ai)|大模型真人盲测擂台，真实对比模型表现，避开厂商宣传跑分|
+|7|[Artificial Analysis](https://artificialanalysis.ai)|模型横向对比工具，同时展示质量、速度、价格，方便选型|
+
 
 #### AI Hot
 
