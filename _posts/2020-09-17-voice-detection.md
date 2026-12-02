@@ -3,7 +3,7 @@ layout: post
 title:  "语音识别原理-Voice Detection"
 date:   2020-09-17 19:43:00
 categories: 深度学习
-tags: 语音识别 NLP ASR TTS 情感计算 声纹识别 说话人识别  直播 webrtc 智能外呼 智能客服 智能家居 手语合成 全双工 通信 paddle 音箱 纠错 ffmpeg 响铃
+tags: 语音识别 NLP ASR TTS 情感计算 声纹识别 说话人识别  直播 webrtc 智能外呼 智能客服 智能家居 手语合成 全双工 通信 paddle 音箱 纠错 ffmpeg 响铃 傅里叶 时域 频域
 excerpt: 语音识别技术笔记
 author: 鹤啸九天
 mathjax: true
