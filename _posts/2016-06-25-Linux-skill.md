@@ -763,12 +763,6 @@ export LESSCHARSET=utf-8
 # error: libssl.so.1.0.0: cannot open shared object file: No such file or directory
 ```
 
-### 文件服务
-
-【2026-12-03】codex 实现的 简易文件服务
-
-<iframe src="https://github.com/wqw547243068/file_server/blob/main/FileBox.html" scrolling="yes" border="0" frameborder="no" framespacing="0" allowfullscreen="true" height="100%" width="600"> </iframe>
-
 
 
 ## 常用命令
@@ -1547,6 +1541,9 @@ ssh -C -f -N -D listen_port user@Tunnel_Host
 
 ### 文件服务
 
+
+#### 服务搭建
+
 一行命令搭建文件服务
 
 ```shell
@@ -1599,6 +1596,14 @@ if __name__ == '__main__':
 # 多线程文件服务器版本
 python -m MultiHTTPServer.py
 ```
+
+#### 服务示例
+
+【2026-12-03】codex 实现的 简易文件服务
+
+<iframe src="https://github.com/wqw547243068/file_server/blob/main/FileBox.html" scrolling="yes" border="0" frameborder="no" framespacing="0" allowfullscreen="true" height="100%" width="600"> </iframe>
+
+
 
 ### 邮件
 
