@@ -3,7 +3,7 @@ layout: post
 title:  Harness Engineering 指南
 date:   2026-02-05 16:52:00
 categories: 大模型
-tags: prompt 大模型 hermes context claude 评测 翁荔 自进化 deepseek openai 郑耀威 自进化
+tags: prompt 大模型 hermes context claude 评测 翁荔 自进化 deepseek openai 郑耀威 自进化 沙箱 sandbox
 excerpt: Agent 设计范式
 mathjax: true
 permalink: /harness
@@ -174,6 +174,150 @@ LLM 是大脑，Agent Harness 就是 Agent 的「操作系统」
 harness六层结构手册
 - [帖子](https://x.com/shao__meng/status/2093228362965651665 )
 
+### Sandbox 沙箱
+
+[OpenClaw彻底带火了沙箱，桌面Agent落地必看](https://github.com/adongwanai/AgentGuide/blob/main/docs/02-tech-stack/24-agent-sandbox-guide.md)
+
+认知
+1. 沙箱不是"可选"
+  - 2026 年前，沙箱是锦上添花。2025 年后，沙箱是必备基础设施。
+  - Agent 从 demo 走向生产的过程中，安全逃逸事件会越来越多。没有沙箱的 Agent，就是裸奔的定时炸弹。
+2. 隔离等级要根据场景选择。不是所有场景都需要 microVM：
+  - 本地开发：bubblewrap/sandbox-exec 够用，延迟最低
+  - 内部工具：Docker + 网络隔离，成本可控
+  - 对外服务：microVM（E2B/Kata/Firecracker），硬隔离必须的
+3. 统一协议是趋势。OpenSandbox、LangChain 都在推动标准化接口。
+  - 换沙箱后端不需要重写 Agent 代码
+  - 社区会有更多工具和最佳实践
+  - 但还没到"完全兼容"的程度，迁移成本依然存在
+4. 多 Agent 需要更强隔离。当 100 个 Agent 同时运行时：
+  - 资源调度成为核心问题（谁获得 CPU/内存？）
+  - 状态同步不能变成瓶颈（Agent 间如何通信？）
+  - 故障隔离必须做好（一个 Agent 挂了不能影响其他）
+
+沙箱不是万能的，需要 监控和审计
+- Egress 控制：Agent 能访问哪些网络？
+- 命令审计：Agent 执行了哪些命令？
+- 资源限制：CPU/内存/磁盘上限是多少？
+
+没有这些，沙箱只是推迟了风险，而不是消除了风险。
+
+沙箱是资源大户：
+- E2B：$0.10/小时（微VM）
+- OpenSandbox：自托管，成本取决于 K8s 集群规模
+- Docker：几乎免费，但隔离弱
+
+如果 Agent QPS 是 100，用 E2B 每月成本约 $7,200。用 Docker 可能只要 $500
+
+#### 选型指南
+
+别一开始就上 K8s + Kata + 分布式调度。
+- PoC 阶段：用 Anthropic sandbox-runtime 或 Docker，验证核心功能
+- 小规模测试：接入 E2B 或 OpenSandbox，跑真实流量
+- 生产环境：根据 QPS 和隔离要求，选方案 A/B/C
+
+```sh
+场景是什么？
+
+├─ 本地开发 / 低延迟优先
+│  └─ Anthropic sandbox-runtime / WebContainers
+│     （延迟 <100ms，隔离强度中等）
+│
+├─ 中小规模生产环境（QPS < 100）
+│  ├─ 需要强隔离 → E2B / Docker + 网络隔离
+│  └─ 快速迭代 → LangChain Sandboxes + OpenSandbox
+│
+└─ 大规模 / 多租户 / 企业级（QPS > 100）
+   └─ Kubernetes Agent Sandbox + Kata / gVisor
+```
+
+
+
+#### 阿里 OpenSandbox
+
+2025 年阿里开源 [OpenSandbox](https://github.com/alibaba/OpenSandbox)，面向 AI 应用场景的通用沙箱平台
+- 定位: 通用 AI 沙箱平台，专注 LLM 和 AI Agent 安全执行
+- 特点: 多语言 SDK、Docker 和 K8s 支持、统一协议
+- 适用: 企业内部部署、生产环境沙箱调度、多租户隔离
+
+四个特点：
+- 统一协议，标准化沙箱接口
+- 多语言 SDK，降低集成门槛
+- Docker + K8s 支持
+- 文档有中文，Issue 回复快
+
+国内团队选型时，OpenSandbox 的本土支持是个加分项。
+
+#### 字节 AIO Sandbox / All-in-One
+
+[AIO Sandbox](https://github.com/agent-infra/sandbox)
+- 定位: 集成浏览器、VSCode Server、VNC、终端的一体化沙箱
+- 优点: 快速上手、演示/PoC 与开发体验完整
+- 缺点: 隔离仅容器级，生产场景需再套 VM
+- 适用: 演示、本地开发
+
+做 Demo 神器，但别直接上生产。容器隔离对生产环境来说不够硬。
+
+#### LangChain
+
+2025 年 11 月，LangChain 宣布 Deep Agents 全面支持沙箱执行
+- [sandboxes](https://docs.langchain.com/oss/python/deepagents/sandboxes)
+- 定位: 为 Deep Agents 提供远程沙箱执行环境
+- 特点: 支持多种沙箱后端（Docker、E2B、自定义）
+- 适用: 需要灵活切换沙箱后端的场景
+
+特性：
+- 远程执行代码和命令
+- 创建文件、安装依赖
+- 不触碰本地机器
+
+标准答案：Agent 框架应该怎么接沙箱。
+
+```py
+from langchain_deepagents import SandboxedAgent
+
+agent = SandboxedAgent(
+    sandbox_type="e2b",
+    setup_script="pip install numpy pandas"
+)
+
+result = agent.run("分析这个 CSV 文件")
+```
+
+#### Anthropic — sandbox-runtime
+
+[sandbox-runtime](https://github.com/anthropics/anthropic-quickstarts/tree/main/sandbox-runtime)
+- 定位: OS 原生隔离（Linux 用 bubblewrap，macOS 用 sandbox-exec）
+- 优点: 本地运行延迟极低、开源、易集成
+- 缺点: 隔离强度不如 microVM，默认配置网络权限太宽松
+- 适用: 本地开发、低延迟场景
+
+#### Kubernetes SIG — Agent Sandbox
+
+
+[agent-sandbox](https://github.com/kubernetes-sigs/agent-sandbox)
+- 定位: K8s 原生沙箱管理方案
+- 优点: 支持 Warm Pool 预热、gVisor/Kata 多种隔离后端
+- 缺点: 运维与资源成本高
+- 适用: 大规模、多租户企业场景
+
+如果团队已经有成熟的 K8s 运维能力，Agent Sandbox 最稳。如果没有，运维成本很高。
+
+#### Bolt / StackBlitz（WebContainer）
+
+[WebContainer](https://github.com/stackblitz/webcontainer-core)
+- 定位: 浏览器内运行，Node.js 开发环境
+- 优点: 几乎零延迟、免运维、交互式开发体验出色
+- 缺点: 受限于浏览器 runtime
+- 适用: 教育、交互式 demo
+
+#### SmolAgents（Hugging Face）
+
+
+[SmolAgents](https://github.com/huggingface/smolagents)
+- 定位: 轻量化 agents 库，包含多种代码执行器
+- 执行器: LocalPythonExecutor、BlaxelExecutor、E2BExecutor、DockerExecutor、ModalExecutor、WasmExecutor
+- 适用: 研究、原型与受控内部使用
 
 
 ## 演变
