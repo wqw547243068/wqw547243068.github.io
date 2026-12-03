@@ -1,0 +1,966 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="上传、预览与分享文件"><title>FileBox · 文件空间</title><style>
+:root{font-family:"Inter","PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:#16223a;background:#f5f7fb;font-synthesis:none;--blue:#2859ea;--muted:#62708a;--border:#e2e8f1;--rail:#111c32;--railw:230px}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;min-width:320px}
+button,input{font:inherit}button{cursor:pointer}button:disabled{opacity:.55;cursor:wait}button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #4973ff;outline-offset:3px}
+[hidden]{display:none!important}svg{height:19px;width:19px;display:block;flex:none}
+.sidebar{position:fixed;inset:0 auto 0 0;width:var(--railw);display:flex;flex-direction:column;background:var(--rail);padding:29px 17px 20px;color:#c6d1e6;z-index:5}
+.brand{display:flex;align-items:center;gap:12px;color:white;text-decoration:none;font-weight:800;letter-spacing:-.65px;font-size:23px;margin:0 10px 50px;line-height:1.04}.brand small{display:block;font-size:11px;letter-spacing:2px;color:#a6b5d1;margin-top:7px;font-weight:500}.brand-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:12px;background:#2c61ef;box-shadow:0 5px 15px #03103366,inset 0 0 0 1px #6087ff}.brand-icon svg{width:24px;height:24px}
+.nav-label{margin:0 12px 13px;color:#91a2c0;font-size:12px;letter-spacing:1.6px;font-weight:650}.sidebar nav{display:grid;gap:5px}.sidebar nav button{width:100%;text-align:left;display:flex;align-items:center;gap:12px;background:transparent;color:#b9c7df;border:0;border-radius:8px;height:44px;padding:0 12px;font-size:14px;font-weight:530}.sidebar nav button:hover{background:#1d2c47;color:white}.sidebar nav button.active{color:#fff;background:#274785;box-shadow:inset 0 0 0 1px #395b9e}.sidebar nav button.active i{color:#b4ceff}
+.side-bottom{margin-top:auto}.side-line{height:1px;background:#29354c;margin:0 4px 16px}.workspace{display:flex;align-items:center;gap:10px;margin:0 6px;font-size:13px;color:#f2f5fb}.workspace small{display:block;color:#9aaac3;font-size:11px;margin-top:3px}.avatar{width:35px;height:35px;display:grid;place-items:center;background:#263956;border:1px solid #3e5785;color:#b9d0ff;border-radius:9px;font-weight:800}
+main{margin-left:var(--railw);min-height:100vh}.topbar{height:66px;background:white;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 33px;gap:12px}.top-title{display:flex;align-items:center;gap:11px;color:#60708b;font-size:14px;white-space:nowrap}.top-title strong{color:#182744}.top-slash{color:#a6b0c4}.top-title svg{width:17px;height:17px}.search{display:flex;align-items:center;gap:9px;height:37px;width:270px;background:#f6f8fc;border:1px solid #e6ebf3;border-radius:8px;color:#60728f;padding:0 10px}.search input{background:none;border:0;width:100%;min-width:0;outline:none;font-size:13px;color:#182744}.search:focus-within{border-color:#87a4ff}.search kbd{border:1px solid #e1e7f1;border-radius:4px;background:white;min-width:19px;text-align:center;font-size:12px}#mobile-nav{display:none}
+.content{padding:32px 34px 15px;max-width:1550px;margin:auto}.page-heading{display:flex;justify-content:space-between;align-items:end;gap:15px;margin-bottom:26px}h1,h2,p{margin:0}h1{font-size:34px;font-weight:780;letter-spacing:-1.1px}h2{font-size:19px;letter-spacing:-.3px}.page-heading p{margin-top:8px;color:var(--muted);font-size:15px}.heading-actions,.toolbar-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.button{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 13px;height:39px;border:1px solid transparent;border-radius:8px;font-size:14px;font-weight:650;text-decoration:none;white-space:nowrap}.button svg{width:17px;height:17px}.primary{background:var(--blue);color:white;box-shadow:0 2px 5px #214bd02b}.primary:hover{background:#1948d1}.secondary{background:white;color:#293a57;border-color:var(--border)}.secondary:hover{border-color:#94abed;background:#f7faff}
+.dropzone{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;justify-content:center;flex-direction:column;min-height:198px;border:1.5px dashed #96b2fc;border-radius:13px;background:linear-gradient(115deg,#edf3ff,#f6f9ff 55%,#eef4ff);text-align:center;padding:20px;transition:.2s border-color,.2s background}.dropzone.dragging{background:#dfebff;border-color:#2859ea}.drop-decoration{z-index:-1;position:absolute;inset:0;background-image:radial-gradient(#8aa9ff 1px,transparent 1px);background-size:15px 15px;opacity:.23;mask-image:linear-gradient(90deg,#000,transparent 42%,transparent 60%,#000)}.drop-icon{display:grid;place-items:center;width:51px;height:49px;border:1px solid #c9d9ff;border-radius:12px;background:#e1ebff;color:var(--blue);margin-bottom:13px;box-shadow:0 3px 8px #2b5ff212}.drop-icon svg{width:27px;height:27px}.dropzone strong{font-size:17px}.dropzone p{font-size:14px;color:#576a8b;margin:6px 0 10px}.dropzone p button{border:0;background:transparent;color:#1f50d8;padding:0 4px;font-weight:700}.dropzone p button:hover{text-decoration:underline}.dropzone small{color:#62738f;font-size:12px}#upload-progress{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:8px;margin-top:10px;font-size:13px}progress{accent-color:var(--blue)}
+.files{margin-top:27px}.file-toolbar,.file-toolbar>div{display:flex;align-items:center;gap:10px}.file-toolbar{justify-content:space-between;margin-bottom:13px}.count{background:#eaf0fd;border-radius:20px;color:#425d90;font-size:12px;padding:3px 8px;font-weight:650}.sort{height:35px;font-size:13px}.sort svg:last-child{height:13px;width:13px}.views{display:flex;gap:2px;padding:2px;border:1px solid var(--border);background:white;border-radius:8px}.views button,.icon-button{display:grid;place-items:center;color:#5a6d8c;border:0;background:transparent;border-radius:6px;width:32px;height:29px;padding:0}.views button.active,.icon-button:hover{background:#eaf0ff;color:#2254df}.views svg,.icon-button svg{width:17px;height:17px}
+.breadcrumbs{display:flex;align-items:center;gap:7px;margin:0 0 12px;color:var(--muted);font-size:14px;flex-wrap:wrap}.breadcrumbs button{border:0;background:none;color:#2558db;padding:2px 4px}
+.file-panel{border:1px solid var(--border);border-radius:11px;background:#fff;overflow:hidden}.columns{display:grid;grid-template-columns:minmax(140px,2.45fr) minmax(88px,.9fr) minmax(65px,.65fr) minmax(110px,1fr) 76px;align-items:center;gap:10px;padding:0 16px}.table-head{height:41px;background:#f9faff;color:#59708f;font-size:13px;font-weight:650;border-bottom:1px solid var(--border)}.table-head span:last-child{text-align:right;padding-right:4px}
+.file-row{min-height:56px;border-bottom:1px solid #edf0f6;color:#536580;font-size:13px}.file-row:hover{background:#f9fbff}.file-name{border:0;background:none;min-width:0;color:#192943;font-size:14px;font-weight:650;text-align:left;display:flex;align-items:center;gap:11px;padding:4px 0}.file-name:hover{color:#2357e5}.file-name>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.file-icon{--accent:#5b6a83;--tint:#edf1f7;display:grid;place-items:center;width:34px;height:34px;border-radius:8px;background:var(--tint);color:var(--accent);flex:none}.file-icon svg{height:19px;width:19px}.folder{--accent:#b16b09;--tint:#fff2d8}.web{--accent:#6744c7;--tint:#efe8ff}.pdf{--accent:#d43b53;--tint:#ffe9ee}.image{--accent:#1177bb;--tint:#e4f4ff}.sheet{--accent:#087a57;--tint:#e1f6eb}.document{--accent:#2459cc;--tint:#e8efff}.media{--accent:#b44187;--tint:#fbe6f4}.archive{--accent:#a66a21;--tint:#f9efdd}
+.row-actions{display:flex;justify-content:flex-end;gap:4px}.table-foot{min-height:41px;display:flex;align-items:center;padding:0 16px;color:#5d6d87;font-size:13px;background:#fcfdff}#empty{text-align:center;padding:42px 12px;color:#596b88}#empty>span{display:grid;place-items:center;margin:0 auto 10px;width:46px;height:46px;background:#edf3ff;color:#3260e0;border-radius:12px}#empty p{margin-top:7px;font-size:14px}
+.grid-mode .table-head{display:none}.grid-mode #entries{display:grid;grid-template-columns:repeat(auto-fill,minmax(166px,1fr));gap:12px;padding:14px}.grid-mode .file-row{display:flex;flex-direction:column;align-items:start;gap:6px;min-width:0;padding:12px;border:1px solid var(--border);border-radius:8px}.grid-mode .file-name{width:100%}.grid-mode .file-row .file-date{display:none}.grid-mode .row-actions{align-self:end}.grid-mode .table-foot{border-top:1px solid var(--border)}
+footer{color:#667996;font-size:12px;text-align:right;margin:14px 0 2px}footer span{padding:0 4px}
+dialog{padding:0;width:min(460px,calc(100% - 24px));max-height:90vh;color:#17243d;border:1px solid var(--border);border-radius:14px;box-shadow:0 18px 70px #07132b55}dialog::backdrop{background:#101b35a3}dialog.wide{width:min(1000px,calc(100% - 24px))}.dialog-header{padding:16px 18px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:start;gap:10px}.dialog-header h2{overflow-wrap:anywhere}.dialog-header p{margin-top:5px;color:var(--muted);font-size:13px}#dialog-body{padding:17px 18px}.modal-input{display:block;width:100%;padding:10px;border:1px solid var(--border);border-radius:7px;margin:6px 0 12px;color:#192943}.modal-actions{display:flex;justify-content:flex-end;gap:7px;margin:12px 0 0}.preview{width:100%;height:min(61vh,600px);border:1px solid var(--border);border-radius:8px;background:#f7f9fc;display:block}.preview-img{display:block;max-width:100%;max-height:61vh;margin:auto;object-fit:contain}.preview-text{white-space:pre-wrap;overflow:auto;overflow-wrap:anywhere;margin:0;padding:14px;font-size:14px}audio{width:100%}.popover{position:fixed;z-index:10;width:168px;background:white;border:1px solid var(--border);border-radius:9px;padding:5px;box-shadow:0 8px 30px #142a5426}.popover button{display:flex;align-items:center;gap:9px;width:100%;padding:8px 7px;border:0;background:none;color:#20314d;border-radius:5px;text-align:left;font-size:14px}.popover button:hover{background:#edf3ff}.popover svg{height:16px;width:16px}#toast{position:fixed;z-index:20;bottom:22px;right:22px;background:#182844;color:white;border-radius:9px;padding:12px 16px;box-shadow:0 8px 30px #142a5440;max-width:calc(100% - 44px)}
+body.shared .sidebar,body.shared #heading-actions,body.shared #dropzone,body.shared #mobile-nav{display:none}body.shared main{margin:0}body.shared .content{max-width:1050px}
+@media(max-width:1000px){:root{--railw:195px}.content{padding-inline:24px}.topbar{padding-inline:23px}.columns{grid-template-columns:minmax(130px,2fr) minmax(72px,.75fr) 65px 92px 70px;gap:6px}}
+@media(max-width:760px){:root{--railw:0px}.sidebar{width:212px;transform:translateX(-100%);transition:transform .2s}.sidebar.open{transform:translateX(0)}#mobile-nav{display:grid}.topbar{height:58px;padding:0 13px}.top-title>span:nth-child(2){display:none}.top-title{gap:6px}.search{width:min(35vw,200px)}.search kbd{display:none}.content{padding:19px 13px}.page-heading{align-items:flex-start;flex-wrap:wrap;margin-bottom:16px}h1{font-size:28px}.dropzone{min-height:168px}.files{margin-top:20px}}
+@media(max-width:525px){.columns{grid-template-columns:minmax(0,1fr) 62px 69px;padding-inline:10px}.columns>*:nth-child(2),.columns>*:nth-child(4){display:none}.sort span{display:none}.sort{padding:0 7px}.file-name{gap:7px}.file-toolbar{gap:4px}.file-toolbar>div{gap:5px}.top-title>span:nth-child(3),.top-slash{display:none}}
+
+.columns{grid-template-columns:minmax(110px,2.45fr) minmax(75px,.9fr) minmax(58px,.65fr) minmax(90px,1fr) 104px}.preview-media{display:block;max-width:100%;max-height:61vh;margin:auto}.preview-message{padding:16px;color:#526887}.modal-actions{flex-wrap:wrap}@media(max-width:525px){.columns{grid-template-columns:minmax(0,1fr) 52px 100px}.row-actions{gap:1px}.row-actions .icon-button{width:29px}}
+.file-link-mode > :is(.sidebar,main,#popover){display:none!important}.missing-file-link{max-width:600px;margin:64px auto;padding:20px}.missing-file-link p{margin:12px 0;color:#526887}.link-scope{font-size:14px;color:#526887;margin:8px 0;line-height:1.5}.copy-controls{display:flex;align-items:center;gap:10px;margin-bottom:16px}.copy-feedback{font-size:13px;color:#526887}
+.storage-note{margin:0 0 14px;padding:10px 12px;border:1px solid #eedba6;background:#fff8e5;border-radius:8px;color:#72580e;font-size:14px}.share-status{color:#526887;font-size:14px;margin-top:10px}.share-status:empty{display:none}
+
+</style></head>
+<body>
+<aside class="sidebar" id="sidebar">
+  <a class="brand" href="#top" aria-label="FileBox 首页"><span class="brand-icon" data-icon="box"></span><span>FileBox<small>文件空间</small></span></a>
+  <div class="nav-label">工作空间</div>
+  <nav aria-label="文件分类">
+    <button data-filter="all" class="active"><i data-icon="folder"></i>全部文件</button>
+    <button data-filter="recent"><i data-icon="clock"></i>最近更新</button>
+    <button data-filter="web"><i data-icon="code"></i>网页文件</button>
+    <button data-filter="image"><i data-icon="image"></i>图片</button>
+    <button data-filter="document"><i data-icon="doc"></i>文档</button>
+  </nav>
+  <div class="side-bottom"><div class="side-line"></div><div class="workspace"><span class="avatar">F</span><span><b>我的空间</b><small>FileBox Workspace</small></span></div></div>
+</aside>
+<main id="top">
+  <header class="topbar"><div class="top-title"><button id="mobile-nav" class="icon-button" aria-label="打开导航" data-icon="menu"></button><span data-icon="home"></span><span>工作空间</span><span class="top-slash">/</span><strong id="location">全部文件</strong></div><label class="search" id="search-wrap"><i data-icon="search"></i><input id="search" type="search" placeholder="搜索文件名..." aria-label="搜索文件名"><kbd id="search-key">/</kbd></label></header>
+  <div class="content">
+    <section class="page-heading"><div><h1 id="title">全部文件</h1><p id="subtitle">上传、预览和管理你的文件与文件夹。</p></div><div class="heading-actions" id="heading-actions"><button class="button secondary" id="upload-folder"><i data-icon="folderPlus"></i>上传文件夹</button><button class="button primary" id="upload-file"><i data-icon="upload"></i>上传文件</button></div></section>
+    <p class="storage-note" id="storage-note" hidden>当前浏览器禁止本地持久存储，本次打开期间可上传和下载。关闭前可以导出分享包备份。</p>
+    <section class="dropzone" id="dropzone" aria-label="文件上传区">
+      <div class="drop-decoration"></div><div class="drop-icon" data-icon="cloud"></div>
+      <strong>拖拽文件或文件夹到此处</strong>
+      <p>或<span> </span><button id="drop-pick">选择本地文件</button><span>上传</span></p>
+      <small>仅存储在当前浏览器 · 单个文件最大 200 MB</small>
+      <div id="upload-progress" hidden><progress max="1" value="0"></progress><span></span></div>
+    </section>
+    <section class="files">
+      <div class="file-toolbar"><div><h2 id="listing-title">文件列表</h2><span id="count" class="count"></span></div><div class="toolbar-actions"><button class="button secondary sort" id="sort"><i data-icon="sort"></i><span>最近更新</span><i data-icon="chevronDown"></i></button><div class="views" aria-label="视图"><button class="active" id="list-view" aria-label="列表视图" aria-pressed="true" data-icon="list"></button><button id="grid-view" aria-label="网格视图" aria-pressed="false" data-icon="grid"></button></div></div></div>
+      <div id="breadcrumbs" class="breadcrumbs" hidden></div>
+      <div class="file-panel" id="file-panel">
+        <div class="table-head columns"><span>名称</span><span>类型</span><span>大小</span><span>修改时间</span><span>操作</span></div>
+        <div id="entries"></div>
+        <div id="empty" hidden><span data-icon="folder"></span><strong>这里还没有文件</strong><p>可通过上方按钮上传文件。</p></div>
+        <div class="table-foot" id="foot">正在加载文件…</div>
+      </div>
+    </section>
+    <footer>FileBox <span>·</span> 文件管理</footer>
+  </div>
+</main>
+<input id="files-input" type="file" multiple hidden><input id="folder-input" type="file" webkitdirectory multiple hidden>
+<dialog id="dialog"><div class="dialog-header"><div><h2 id="dialog-title"></h2><p id="dialog-subtitle"></p></div><button class="icon-button" id="close-dialog" aria-label="关闭" data-icon="close"></button></div><div id="dialog-body"></div></dialog>
+<div id="popover" class="popover" hidden></div><div id="toast" role="status" hidden></div>
+<script id="filebox-snapshot" type="application/json">null</script>
+<script>
+(async () => {
+const validName = (name) => typeof name === 'string' && name.trim() && name.length <= 200 && !/[\/\\\x00-\x1f\x7f]/.test(name) && !['.','..'].includes(name)
+function samplePdf() {
+  const content = 'BT /F1 26 Tf 72 720 Td (FileBox - Product brief) Tj 0 -50 Td /F1 13 Tf (Upload, preview, rename, download and share files.) Tj ET'
+  const objects = ['<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Kids [3 0 R] /Count 1 >>','<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>',
+    '<< /Length ' + content.length + ' >>\nstream\n' + content + '\nendstream','<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>']
+  let result = '%PDF-1.4\n'
+  const offsets = []
+  objects.forEach((object,index) => {
+    offsets.push(result.length)
+    result += (index+1) + ' 0 obj\n' + object + '\nendobj\n'
+  })
+  const xref = result.length
+  return result + 'xref\n0 6\n0000000000 65535 f \n' + offsets.map(n => String(n).padStart(10,'0') + ' 00000 n \n').join('') + 'trailer\n<< /Root 1 0 R /Size 6 >>\nstartxref\n' + xref + '\n%%EOF\n'
+}
+const examples = [
+  ['projects','项目资料','folder','',''], ['references','参考素材','folder','',''],
+  ['report','产品方案.pdf','application/pdf',samplePdf(),''],
+  ['demo','项目演示.html','text/html','<!DOCTYPE html><meta charset="UTF-8"><title>项目演示</title><style>body{font:18px system-ui;background:#edf4ff;color:#162744;display:grid;place-items:center;min-height:95vh}article{background:white;border:1px solid #d5e5ff;border-radius:24px;padding:54px;text-align:center}button{border:0;border-radius:10px;background:#275feb;color:white;padding:12px 24px;cursor:pointer}</style><article><h1>项目演示</h1><p id="message">此示例展示 HTML 在线预览。</p><button onclick="document.querySelector(\'#message\').textContent=\'交互已运行\'">试试交互</button></article>',''],
+  ['banner','品牌封面.svg','image/svg+xml','<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="580" viewBox="0 0 1000 580"><rect width="1000" height="580" fill="#16233e"/><circle cx="750" cy="240" r="210" fill="#285be8"/><circle cx="830" cy="290" r="110" fill="#55c3fb"/><text x="100" y="328" fill="white" font-size="100" font-family="sans-serif" font-weight="bold">FileBox</text></svg>',''],
+  ['budget','项目预算.csv','text/csv','项目,预算\n设计,5000\n开发,12000\n测试,3000\n',''],
+  ['notes','会议纪要.md','text/markdown','# 会议纪要\n\n- 确认项目范围\n- 更新交付时间\n- 汇总参考资料\n',''],
+  ['readme','项目说明.txt','text/plain','这是项目资料文件夹。\n','projects'],
+  ['colors','品牌配色.txt','text/plain','主色 #2962F2\n深色 #111C32\n','references']
+]
+const starter = new Map(examples.map(([id,name,type,body,parent], index) => [id, {id,name,parent,folder:type==='folder',type,size:new TextEncoder().encode(body).length,updated:Date.UTC(2026,10,28,2,index*5),demo:true,body}]))
+function fileType(item) {
+  const extension = item.name.toLowerCase().split('.').pop()
+  const known = {html:'text/html',htm:'text/html',css:'text/css',js:'text/javascript',mjs:'text/javascript',json:'application/json',txt:'text/plain',tsv:'text/plain',xml:'text/plain',log:'text/plain',yaml:'text/plain',yml:'text/plain',md:'text/plain',csv:'text/plain',pdf:'application/pdf',svg:'image/svg+xml',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',gif:'image/gif',webp:'image/webp',avif:'image/avif',ico:'image/x-icon',mp4:'video/mp4',webm:'video/webm',mp3:'audio/mpeg',wav:'audio/wav',ogg:'audio/ogg',woff:'font/woff',woff2:'font/woff2'}
+  return known[extension] || 'application/octet-stream'
+}
+const snapshotNode = document.getElementById('filebox-snapshot')
+const snapshot = JSON.parse(snapshotNode.textContent)
+const originalPage = snapshot ? null : '<!doctype html>\n' + document.documentElement.outerHTML
+const sampleFiles = new Map([...starter].map(([id,{body,...record}]) => [id,{...record,blob:record.folder ? null : new Blob([body],{type:record.type})}]))
+const localFiles = new Map()
+const maxFileSizeMB = 200
+const maxFileSize = maxFileSizeMB * 1024 * 1024
+const maxShareSize = maxFileSize
+let localDB
+let storageAvailable = true
+
+function openStorage() {
+  return new Promise((resolve,reject) => {
+    const request = indexedDB.open('filebox-standalone',1)
+    request.onupgradeneeded = () => request.result.createObjectStore('files',{keyPath:'id'})
+    request.onsuccess = () => resolve(request.result)
+    request.onerror = () => reject(request.error)
+    request.onblocked = () => reject(new Error('文件存储暂时不可用'))
+  })
+}
+function decodeShareData(data) {
+  const parts = []
+  const chunkSize = 1024 * 1024
+  for (let offset = 0; offset < data.length; offset += chunkSize) {
+    const chunk = data.slice(offset,offset + chunkSize)
+    if (Uint8Array.fromBase64) {
+      parts.push(Uint8Array.fromBase64(chunk))
+    } else {
+      const binary = atob(chunk)
+      const bytes = new Uint8Array(binary.length)
+      for (let index = 0; index < binary.length; index++) bytes[index] = binary.charCodeAt(index)
+      parts.push(bytes)
+    }
+  }
+  return parts
+}
+async function storedFiles() {
+  if (snapshot) return snapshot.entries.map(({data,...entry}) => ({
+    ...entry,blob:entry.folder ? null : new Blob(decodeShareData(data),{type:entry.type})
+  }))
+  try {
+    localDB = await openStorage()
+    return await new Promise((resolve,reject) => {
+      const request = localDB.transaction('files').objectStore('files').getAll()
+      request.onsuccess = () => resolve(request.result)
+      request.onerror = () => reject(request.error)
+    })
+  } catch {
+    localDB?.close()
+    localDB = null
+    storageAvailable = false
+    return []
+  }
+}
+async function saveRecord(record) {
+  if (localDB) await new Promise((resolve,reject) => {
+    const task = localDB.transaction('files','readwrite')
+    task.oncomplete = resolve
+    task.onabort = () => reject(new Error(task.error?.name === 'QuotaExceededError' ? '浏览器存储空间不足' : '无法保存文件'))
+    task.objectStore('files').put(record)
+  })
+  localFiles.set(record.id,record)
+}
+const initStorage = storedFiles().then(records => {
+  if (!snapshot) for (const [id,entry] of sampleFiles) localFiles.set(id,entry)
+  for (const record of records) localFiles.set(record.id,record)
+})
+function makeId() {
+  return [...crypto.getRandomValues(new Uint8Array(16))].map(n => n.toString(16).padStart(2,'0')).join('')
+}
+const getBlob = (item) => localFiles.get(item.id)?.blob
+async function putEntry({id,name,parent,folder,type,size},blob,previous) {
+  if (!validName(name)) throw new Error('请输入有效名称，名称不能包含斜杠或控制字符')
+  name = name.trim()
+  if (!validName(name)) throw new Error('请输入有效名称')
+  parent = previous?.parent ?? parent
+  if (parent && !localFiles.get(parent)?.folder) throw new Error('找不到目标文件夹')
+  if ([...localFiles.values()].some(entry => entry.parent === parent && entry.id !== id && entry.name === name)) {
+    throw new Error('同一文件夹下已有同名项目')
+  }
+  if (!previous && !folder && size > maxFileSize) throw new Error('单个文件最大 ' + maxFileSizeMB + ' MB')
+  const entry = {...(previous || {id,parent,folder,type,size,blob}),name,updated:Date.now()}
+  await saveRecord(entry)
+  const {blob:content,...record} = entry
+  return record
+}
+function asDataURL(blob) {
+  return new Promise((resolve,reject) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve(reader.result)
+    reader.onerror = () => reject(reader.error)
+    reader.readAsDataURL(blob)
+  })
+}
+function relativeFile(item, path) {
+  if (!path || /^(?:[a-z][a-z\d+.-]*:|\/\/|#)/i.test(path)) return null
+  const segments = path.split(/[?#]/,1)[0].split('/')
+  const parents = path.startsWith('/') ? [] : trail(item.parent)
+  let current
+  for (const segment of segments) {
+    if (!segment || segment === '.') continue
+    if (segment === '..') { parents.pop(); current = parents.at(-1); continue }
+    let name
+    try { name = decodeURIComponent(segment) } catch { return null }
+    current = children(parents.at(-1)?.id || '').find(entry => entry.name === name)
+    if (!current) return null
+    parents.push(current)
+  }
+  return current && !current.folder ? current : null
+}
+async function resourceURL(item,path) {
+  if (/^(data:|#)/i.test(path)) return path
+  const file = relativeFile(item,path)
+  if (!file) return ''
+  const type = fileType(file)
+  return asDataURL(new Blob([getBlob(file)],{type}))
+}
+async function cssWithAssets(item,css,seen = new Set()) {
+  if (seen.has(item.id)) return ''
+  seen = new Set([...seen,item.id])
+  const imports = [...css.matchAll(/@import\s+(?:url\(\s*)?["']?([^\s"');]+)["']?\s*\)?\s*([^;]*);/gi)]
+  let output = '', offset = 0
+  for (const match of imports) {
+    output += await cssURLs(item,css.slice(offset,match.index))
+    const imported = relativeFile(item,match[1])
+    if (imported && ext(imported) === 'css') {
+      const stylesheet = await cssWithAssets(imported,await getBlob(imported).text(),seen)
+      output += match[2].trim() ? '@media ' + match[2].trim() + '{' + stylesheet + '}' : stylesheet
+    }
+    offset = match.index + match[0].length
+  }
+  return output + await cssURLs(item,css.slice(offset))
+}
+async function cssURLs(item,css) {
+  const matches = [...css.matchAll(/url\(\s*(?:"([^"]*)"|'([^']*)'|([^)]*))\s*\)/gi)]
+  let output = '', offset = 0
+  for (const match of matches) {
+    const url = await resourceURL(item,(match[1] ?? match[2] ?? match[3]).trim())
+    output += css.slice(offset,match.index) + 'url(' + JSON.stringify(url) + ')'
+    offset = match.index + match[0].length
+  }
+  return output + css.slice(offset)
+}
+async function standaloneHTML(item) {
+  const template = document.createElement('template')
+  template.innerHTML = await getBlob(item).text()
+  const fragment = template.content
+  for (const node of fragment.querySelectorAll('base, iframe, frame, object, embed, meta[http-equiv]')) node.remove()
+  const rewrittenStyles = new WeakSet()
+  for (const link of fragment.querySelectorAll('link')) {
+    const sheet = link.relList.contains('stylesheet') && relativeFile(item,link.getAttribute('href') || '')
+    if (!sheet || ext(sheet) !== 'css') { link.remove(); continue }
+    const style = template.content.ownerDocument.createElement('style')
+    style.textContent = (await cssWithAssets(sheet,await getBlob(sheet).text())).replace(/<\/style/gi,'<\\/style')
+    if (link.media) style.media = link.media
+    rewrittenStyles.add(style)
+    link.replaceWith(style)
+  }
+  for (const node of fragment.querySelectorAll('[src], [poster], [srcset], svg [href], svg [xlink\\:href]')) {
+    node.removeAttribute('srcset')
+    for (const attr of ['src','poster','href','xlink:href']) {
+      if (!node.hasAttribute(attr)) continue
+      const url = await resourceURL(item,node.getAttribute(attr))
+      if (url) node.setAttribute(attr,url)
+      else node.removeAttribute(attr)
+    }
+  }
+  for (const style of fragment.querySelectorAll('style')) {
+    if (rewrittenStyles.has(style)) continue
+    style.textContent = (await cssWithAssets(item,style.textContent)).replace(/<\/style/gi,'<\\/style')
+  }
+  for (const node of fragment.querySelectorAll('[style]')) {
+    node.setAttribute('style',await cssURLs(item,node.getAttribute('style')))
+  }
+  for (const anchor of fragment.querySelectorAll('a[href], area[href]')) {
+    if (!anchor.getAttribute('href').startsWith('#')) anchor.removeAttribute('href')
+  }
+  const policy = "default-src 'none'; script-src 'unsafe-inline' data:; style-src 'unsafe-inline' data:; img-src data:; font-src data:; media-src data:; base-uri 'none'; form-action 'none'; connect-src 'none'"
+  return '<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="' + policy + '">' + template.innerHTML
+}
+const $ = (id) => document.getElementById(id)
+const paths = {
+ box:'<path d="M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10M7.5 5l9 4"/>',
+ folder:'<path d="M3 6a2 2 0 0 1 2-2h4l2 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+ folderPlus:'<path d="M3 6a2 2 0 0 1 2-2h4l2 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM12 10v6m-3-3h6"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ code:'<path d="m8 6-6 6 6 6m8-12 6 6-6 6m-2-14-4 16"/>',
+ image:'<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.4"/><path d="m3 17 5-5 4 4 4-5 5 6"/>',
+ doc:'<path d="M5 3h9l5 5v13H5zM14 3v6h5M8 13h8m-8 4h6"/>',
+ pdf:'<path d="M5 3h9l5 5v13H5zM14 3v6h5"/><path d="M8 17c3-1 5-6 4-7-1 0-1 4 2 6s3-2 0-2c-3 0-7 2-6 3Z"/>',
+ sheet:'<path d="M5 3h9l5 5v13H5zM14 3v6h5M8 12h8v6H8zM8 15h8m-4-3v6"/>',
+ archive:'<path d="M4 8h16v12H4zM3 4h18v4H3zM10 12h4"/>',
+ media:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="m10 8 6 4-6 4z"/>',
+ home:'<path d="m3 10 9-7 9 7m-16-1v11h14V9m-9 11v-6h4v6"/>',
+ menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',
+ search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/>',
+ upload:'<path d="M4 17v3h16v-3M12 16V4m-4 4 4-4 4 4"/>',
+ download:'<path d="M4 17v3h16v-3M12 4v12m-4-4 4 4 4-4"/>',
+ cloud:'<path d="M7 18H6a4 4 0 0 1-.5-8 6.5 6.5 0 0 1 12.5-1A4.5 4.5 0 0 1 18.5 18H17m-5 2V11m-3 3 3-3 3 3"/>',
+ sort:'<path d="M3 6h17M3 12h12M3 18h7"/>',
+ chevronDown:'<path d="m6 9 6 6 6-6"/>',
+ list:'<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',
+ grid:'<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/>',
+ close:'<path d="m6 6 12 12M18 6 6 18"/>',
+ more:'<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',
+ external:'<path d="M14 4h6v6m0-6-9 9m7-1v7H5V6h7"/>',
+ eye:'<path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.5"/>',
+ edit:'<path d="m4 16 12-12 4 4L8 20H4zm10-10 4 4"/>',
+ link:'<path d="m10 14 4-4m-6 6-1 1a3.5 3.5 0 0 1-5-5l4-4a3.5 3.5 0 0 1 5 0m5 0 1-1a3.5 3.5 0 0 1 5 5l-4 4a3.5 3.5 0 0 1-5 0" transform="translate(0 -1)"/>'
+}
+const icon = (name) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ paths[name] +'</svg>'
+document.querySelectorAll('[data-icon]').forEach(element => { element.innerHTML = icon(element.dataset.icon) })
+function element(tag, css, label) {
+  const node = document.createElement(tag)
+  if (css) node.className = css
+  if (label !== undefined) node.textContent = label
+  return node
+}
+function button(label, name, click, css = 'button secondary') {
+  const node = element('button',css)
+  node.type = 'button'
+  if (name) node.innerHTML = icon(name)
+  if (css === 'icon-button') {
+    node.title = label
+    node.setAttribute('aria-label',label)
+  } else node.append(document.createTextNode(label))
+  node.addEventListener('click', click)
+  return node
+}
+const labels = {all:'全部文件',recent:'最近更新',web:'网页文件',image:'图片',document:'文档'}
+const collator = new Intl.Collator('zh-CN',{numeric:true})
+const dateFormat = new Intl.DateTimeFormat('zh-CN',{year:'numeric',month:'2-digit',day:'2-digit'})
+const isShared = Boolean(snapshot)
+let items = [], filter = 'all', directory = '', root = null, sortMode = 'date', grid = false, busy = false, loaded = false, loadError = '', toastTimer
+document.body.classList.toggle('shared',isShared)
+async function refresh() {
+  try {
+    await initStorage
+    const listing = {root:snapshot?.root || null,items:[...localFiles.values()].map(({blob,...entry}) => entry)}
+    items = listing.items
+    $('storage-note').hidden = storageAvailable || isShared
+    if (root === null && listing.root && items.find(item => item.id === listing.root)?.folder) directory = listing.root
+    root = listing.root
+    loaded = true
+    loadError = ''
+  } catch (error) { loadError = error.message }
+  render()
+}
+const getItem = (id) => items.find(item => item.id === id)
+const children = (id) => items.filter(item => item.parent === id)
+const ext = (item) => item.name.includes('.') ? item.name.split('.').pop().toLowerCase() : ''
+function kind(item) {
+  const extension = ext(item)
+  if (item.folder) return ['folder','folder','文件夹']
+  if (/^(html?|css|m?js)$/.test(extension)) return ['web','code', /^html?$/.test(extension) ? 'HTML 网页' : extension.toUpperCase()]
+  if (extension === 'pdf') return ['pdf','pdf','PDF 文档']
+  if (/^(svg|png|jpe?g|gif|webp|avif|ico|heic|bmp|tiff?)$/.test(extension) || item.type.startsWith('image/')) return ['image','image',extension.toUpperCase() || '图片']
+  if (/^(csv|tsv|xlsx?|ods)$/.test(extension)) return ['sheet','sheet',extension.toUpperCase() + ' 表格']
+  if (/^(md|txt|docx?|pptx?|rtf|odt|json|xml|log|yaml|yml)$/.test(extension)) return ['document','doc',extension.toUpperCase() + ' 文档']
+  if (/^(zip|rar|7z|tgz|gz|tar)$/.test(extension)) return ['archive','archive','压缩文件']
+  if (/^(mp4|webm|mp3|wav|ogg|mov|m4a|flac)$/.test(extension) || /^(audio|video)\//.test(item.type)) return ['media','media',extension.toUpperCase() || '媒体']
+  return ['other','doc',extension.toUpperCase() || '文件']
+}
+function byteLabel(size) {
+  if (size < 1024) return size + ' B'
+  if (size < 1024 ** 2) return (size / 1024).toFixed(1) + ' KB'
+  return (size / 1024 ** 2).toFixed(1) + ' MB'
+}
+function trail(id) {
+  const result = []
+  for (let item = getItem(id); item; item = getItem(item.parent)) result.unshift(item)
+  return result
+}
+function navigate(id) {
+  directory = id
+  $('search').value = ''
+  if (!isShared) filter = 'all'
+  render()
+}
+function render() {
+  const query = $('search').value.trim().toLocaleLowerCase()
+  const sharedRoot = getItem(root)
+  const title = isShared ? '分享文件' : (getItem(directory)?.name || labels[filter])
+  $('title').textContent = $('location').textContent = title
+  $('subtitle').textContent = isShared ? '预览或下载此分享包中的文件。' : '上传、预览和管理你的文件与文件夹。'
+  $('listing-title').textContent = query ? '搜索结果' : '文件列表'
+  const visible = items.filter(item => {
+    if (isShared && sharedRoot && !sharedRoot.folder) return item.id === root && item.name.toLowerCase().includes(query)
+    if (root && root === item.id) return false
+    if (query) return item.name.toLocaleLowerCase().includes(query)
+    if (filter === 'all') return item.parent === directory
+    if (filter === 'recent') return !item.folder
+    const category = kind(item)[0]
+    return filter === 'document' ? ['document','pdf','sheet'].includes(category) : category === filter
+  }).sort((a,b) => (filter === 'recent' ? 0 : Number(b.folder)-Number(a.folder)) || (
+    sortMode === 'name' ? collator.compare(a.name,b.name) : sortMode === 'size' ? b.size-a.size : b.updated-a.updated
+  ))
+  $('entries').replaceChildren(...visible.map(row))
+  $('count').textContent = visible.length + ' 项'
+  $('empty').hidden = !loaded || Boolean(loadError) || visible.length > 0
+  $('empty').querySelector('strong').textContent = query ? '没有符合条件的文件' : '这里还没有文件'
+  $('empty').querySelector('p').textContent = query ? '试试其他文件名。' : isShared ? '此文件夹为空。' : '可通过上方按钮上传文件。'
+  $('foot').textContent = loadError || (!loaded ? '正在加载文件…' : '共 ' + visible.length + ' 项')
+  $('file-panel').classList.toggle('grid-mode',grid)
+  $('list-view').classList.toggle('active',!grid)
+  $('grid-view').classList.toggle('active',grid)
+  $('list-view').setAttribute('aria-pressed',!grid)
+  $('grid-view').setAttribute('aria-pressed',grid)
+  document.querySelectorAll('[data-filter]').forEach(node => node.classList.toggle('active',node.dataset.filter === filter))
+  const crumbs = $('breadcrumbs')
+  crumbs.replaceChildren()
+  crumbs.hidden = !directory || Boolean(query)
+  if (directory) {
+    if (!isShared) crumbs.append(button('全部文件',null,() => navigate(''),'crumb'))
+    trail(directory).forEach(item => {
+      if (crumbs.childNodes.length) crumbs.append(element('span',null,'/'))
+      crumbs.append(button(item.name,null,() => navigate(item.id),'crumb'))
+    })
+  }
+}
+function row(item) {
+  const [category,symbol,type] = kind(item)
+  const node = element('div','file-row columns')
+  const name = button('',null,() => item.folder ? navigate(item.id) : previewKind(item) === 'html' ? openPreviewPage(item) : preview(item),'file-name')
+  name.title = previewKind(item) === 'html' && !item.folder ? item.name + ' · 在新标签页打开' : item.name
+  const badge = element('span','file-icon '+ category)
+  badge.innerHTML = icon(symbol)
+  name.append(badge,element('span',null,item.name))
+  const actions = element('div','row-actions')
+  if (!item.folder && previewKind(item)) actions.append(button('在新标签页预览','eye',() => openPreviewPage(item),'icon-button'))
+  actions.append(button(item.folder ? '下载 ZIP' : '下载','download',() => download(item),'icon-button'))
+  if (!isShared) {
+    const more = button('更多操作','more',() => showMenu(more,[
+      [item.folder ? '打开文件夹' : '弹窗预览',item.folder ? 'folder' : 'eye',() => item.folder ? navigate(item.id) : preview(item)],
+      ['重命名','edit',() => rename(item)],['分享 / 复制链接','link',() => share(item)]
+    ]),'icon-button')
+    more.setAttribute('aria-haspopup','true')
+    actions.append(more)
+  }
+  if (isShared && !item.folder) actions.append(button('复制文件链接','link',() => share(item),'icon-button'))
+  node.append(name,element('span',null,type),element('span',null,item.folder ? '—' : byteLabel(item.size)),element('span','file-date',dateFormat.format(item.updated)),actions)
+  return node
+}
+function showMenu(anchor, actions) {
+  const menu = $('popover')
+  if (!menu.hidden && menu.anchor === anchor) { closeMenu(); return }
+  menu.anchor = anchor
+  menu.replaceChildren(...actions.map(([label,symbol,run]) => button(label,symbol,() => { closeMenu(); run() },'option')))
+  menu.hidden = false
+  const rect = anchor.getBoundingClientRect()
+  menu.style.left = Math.max(8,rect.right - menu.offsetWidth) + 'px'
+  menu.style.top = (rect.bottom + menu.offsetHeight + 8 < innerHeight ? rect.bottom + 5 : rect.top - menu.offsetHeight - 5) + 'px'
+  menu.firstElementChild.focus()
+}
+function closeMenu() { $('popover').hidden = true }
+function toast(message) {
+  const node = $('toast')
+  node.textContent = message
+  node.hidden = false
+  clearTimeout(toastTimer)
+  toastTimer = setTimeout(() => { node.hidden = true },4200)
+}
+function dialog(title,sub,wide = false) {
+  const modal = $('dialog')
+  modal.classList.toggle('wide',wide)
+  $('dialog-title').textContent = title
+  $('dialog-subtitle').textContent = sub
+  const body = $('dialog-body')
+  body.replaceChildren()
+  if (!modal.open) modal.showModal()
+  return body
+}
+function rename(item) {
+  const body = dialog('重命名',item.name)
+  const form = element('form')
+  const label = element('label',null,'新名称')
+  const input = element('input','modal-input')
+  input.value = item.name
+  input.required = true
+  input.maxLength = 200
+  label.append(input)
+  const actions = element('div','modal-actions')
+  const submit = button('保存',null,() => {},'button primary')
+  submit.type = 'submit'
+  actions.append(button('取消',null,() => $('dialog').close()),submit)
+  form.append(label,actions)
+  body.append(form)
+  input.focus()
+  input.select()
+  form.addEventListener('submit',async (event) => {
+    event.preventDefault()
+    submit.disabled = true
+    input.setCustomValidity('')
+    try {
+      await putEntry({id:item.id,name:input.value},null,localFiles.get(item.id))
+      $('dialog').close()
+      await refresh()
+      toast('名称已更新')
+    } catch(error) { input.setCustomValidity(error.message); input.reportValidity() }
+    finally { submit.disabled = false }
+  })
+  input.addEventListener('input',() => input.setCustomValidity(''))
+}
+function share(item) {
+  const body = dialog(item.folder ? '分享文件夹' : '分享文件',item.name)
+  if (!item.folder) {
+    const label = element('label',null,'文件链接')
+    const input = element('input','modal-input')
+    input.value = fileURL(item)
+    input.readOnly = true
+    input.addEventListener('focus',() => input.select())
+    label.append(input)
+    const scope = element('p','link-scope',isShared
+      ? '链接指向当前分享包里的文件。转发分享包即可让对方访问。'
+      : '此链接用于在保存了该文件的浏览器中打开文件。发送给他人时，请导出 HTML 分享包。')
+    const copyLabel = element('span','copy-feedback')
+    copyLabel.setAttribute('role','status')
+    const copy = button('复制文件链接','link',async () => {
+      try {
+        await navigator.clipboard.writeText(input.value)
+        copyLabel.textContent = '已复制'
+      } catch {
+        input.focus()
+        input.select()
+        copyLabel.textContent = '请复制选中的链接'
+        try {
+          if (document.execCommand?.('copy')) copyLabel.textContent = '已复制'
+        } catch {
+          // The selected URL is available for manual copying.
+        }
+      }
+    })
+    const controls = element('div','copy-controls')
+    controls.append(copy,copyLabel)
+    body.append(label,scope,controls)
+  }
+  const info = element('p','link-scope','HTML 分享包包含所选内容，接收者双击即可预览和下载。')
+  if (isShared) return
+  const status = element('p','share-status')
+  status.setAttribute('role','status')
+  const actions = element('div','modal-actions')
+  const exportButton = button('导出分享包','download',async () => {
+    exportButton.disabled = true
+    status.textContent = '正在生成分享包…'
+    try {
+      const selected = item.folder ? items.filter(entry => trail(entry.id).some(parent => parent.id === item.id)) : [item]
+      if (selected.reduce((sum, entry) => sum + entry.size,0) > maxShareSize) throw new Error('分享包原始文件总大小上限为 ' + maxFileSizeMB + ' MB，请分批导出。')
+      const entries = []
+      for (const entry of selected) {
+        const dataURL = entry.folder ? null : await asDataURL(getBlob(entry))
+        entries.push({...entry,parent:entry.id === item.id ? '' : entry.parent,data:dataURL?.slice(dataURL.indexOf(',')+1)})
+      }
+      const payload = JSON.stringify({root:item.id,entries}).replace(/</g,'\\u003c')
+      const html = originalPage.replace(/(<script id="filebox-snapshot" type="application\/json">)[\s\S]*?(<\/script>)/,(_match,open,close) => open + payload + close)
+      saveBlob(new Blob([html],{type:'text/html;charset=utf-8'}),item.name + ' - FileBox分享.html')
+      status.textContent = '分享包已生成，可转发下载的 HTML 文件。'
+    } catch (error) { status.textContent = error.message || '生成分享包失败' }
+    finally { exportButton.disabled = false }
+  },'button primary')
+  actions.append(exportButton)
+  body.append(info,status,actions)
+}
+function previewKind(item) {
+  const extension = ext(item)
+  if (/^html?$/.test(extension)) return 'html'
+  if (extension === 'pdf') return 'pdf'
+  if (/^(png|jpe?g|gif|svg|webp|avif|ico)$/.test(extension)) return 'image'
+  if (/^(mp4|webm)$/.test(extension)) return 'video'
+  if (/^(mp3|wav|ogg)$/.test(extension)) return 'audio'
+  if (/^(txt|md|csv|tsv|json|xml|log|css|m?js|yaml|yml)$/.test(extension)) return 'text'
+  return null
+}
+function renderPreview(item, surface, sourceButton, resourceURL) {
+  const doc = surface.ownerDocument
+  const blob = getBlob(item)
+  const format = previewKind(item)
+  function showMessage(message) {
+    const node = doc.createElement('p')
+    node.className = 'preview-message'
+    node.textContent = message
+    surface.replaceChildren(node)
+  }
+  function create(tag, css) {
+    const node = doc.createElement(tag)
+    node.className = css
+    surface.replaceChildren(node)
+    return node
+  }
+  if (!blob) { showMessage('找不到文件内容。'); return }
+  if (!format) { showMessage('此文件类型可下载后打开。'); return }
+
+  if (format === 'html' || format === 'pdf') {
+    const frame = doc.createElement('iframe')
+    frame.className = 'preview'
+    frame.title = item.name
+    if (format === 'pdf') {
+      frame.src = resourceURL()
+      surface.replaceChildren(frame)
+      return
+    }
+
+    frame.setAttribute('sandbox','allow-scripts')
+    showMessage('正在加载网页…')
+    standaloneHTML(item).then(html => {
+      frame.srcdoc = html
+      surface.replaceChildren(frame)
+      sourceButton.hidden = false
+      sourceButton.onclick = async () => {
+        if (surface.contains(frame)) {
+          sourceButton.disabled = true
+          try {
+            const text = await blob.text()
+            const pre = create('pre','preview preview-text')
+            pre.textContent = text
+            sourceButton.textContent = '返回预览'
+          } catch {
+            sourceButton.textContent = '读取失败，点击重试'
+          } finally { sourceButton.disabled = false }
+        } else {
+          surface.replaceChildren(frame)
+          sourceButton.textContent = '查看源码'
+        }
+      }
+    }).catch(() => showMessage('无法加载网页预览，请下载原文件。'))
+    return
+  }
+
+  if (format === 'text') {
+    const pre = create('pre','preview preview-text')
+    pre.textContent = '正在加载…'
+    blob.text().then(text => { pre.textContent = text }, () => showMessage('无法加载文本，请下载原文件。'))
+    return
+  }
+  const media = create(format === 'image' ? 'img' : format, format === 'image' ? 'preview-img' : 'preview-media')
+  if (format === 'image') media.alt = item.name
+  else media.controls = true
+  media.onerror = () => showMessage('此浏览器无法预览该文件，请下载原文件。')
+  media.src = resourceURL()
+}
+function preview(item) {
+  const body = dialog(item.name,kind(item)[2]+' · '+byteLabel(item.size), true)
+  const surface = element('div')
+  const actions = element('div','modal-actions')
+  const source = element('button','button secondary','查看源码')
+  source.hidden = true
+  actions.append(source,button('在新标签页打开','external',() => openPreviewPage(item)),button('分享 / 复制链接','link',() => share(item)))
+  actions.append(button('下载原文件','download',() => download(item),'button primary'))
+  body.append(surface,actions)
+  renderPreview(item,surface,source,() => {
+    const url = URL.createObjectURL(new Blob([getBlob(item)],{type:fileType(item)}))
+    $('dialog').addEventListener('close',() => URL.revokeObjectURL(url),{once:true})
+    return url
+  })
+}
+function openPreviewPage(item) {
+  // Open during the click so that processing an HTML file does not trigger popup blocking.
+  const canOpenLink = Boolean(localDB || snapshot)
+  const tab = window.open(canOpenLink ? fileURL(item) : 'about:blank','_blank')
+  if (!tab) { toast('浏览器阻止了新标签页。可允许弹出窗口，或从更多操作打开弹窗预览。'); return }
+  tab.opener = null
+  if (canOpenLink) return
+  const doc = tab.document
+  doc.documentElement.lang = 'zh-CN'
+  doc.title = item.name + ' · FileBox'
+  const meta = doc.createElement('meta')
+  meta.name = 'viewport'
+  meta.content = 'width=device-width,initial-scale=1'
+  doc.head.append(meta)
+  const page = buildPreviewPage(doc,item,blob => tab.URL.createObjectURL(blob))
+  doc.body.replaceChildren(page)
+}
+function buildPreviewPage(doc,item,makeURL,back) {
+  const page = doc.createElement('div')
+  page.className = 'filebox-preview-page'
+  const blob = getBlob(item)
+  const style = doc.createElement('style')
+  style.textContent = `
+    .filebox-preview-page,.filebox-preview-page *{box-sizing:border-box}.filebox-preview-page{margin:0;min-height:100vh;background:#f5f7fb;color:#16223a;font:16px system-ui,sans-serif}
+    .filebox-preview-page{display:flex;flex-direction:column}.filebox-preview-page header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 18px;background:white;border-bottom:1px solid #e2e8f1}
+    .filebox-preview-page h1{font-size:16px;margin:0;overflow-wrap:anywhere}.filebox-preview-page p{margin:5px 0 0;color:#62708a;font-size:13px}.filebox-preview-page nav{display:flex;gap:8px;flex-wrap:wrap}
+    .filebox-preview-page :is(button,a){font:inherit;font-size:14px;padding:8px 12px;border:1px solid #e2e8f1;border-radius:7px;background:#fff;color:#213553;text-decoration:none;cursor:pointer}.filebox-preview-page a[download]{background:#2859ea;color:white;border-color:#2859ea}
+    .filebox-preview-page .surface{flex:1;display:grid;min-height:0}.filebox-preview-page .preview{width:100%;height:100%;min-height:75vh;border:0;background:#fff}
+    .filebox-preview-page :is(.preview-img,.preview-media){display:block;max-width:100%;max-height:85vh;margin:auto;padding:14px}.filebox-preview-page .preview-text{margin:0;padding:18px;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.55 monospace}
+    .filebox-preview-page .preview-message{align-self:center;justify-self:center;margin:22px;font-size:16px}.filebox-preview-page audio{width:min(100%,560px)}[hidden]{display:none}
+  `
+  page.append(style)
+  const header = doc.createElement('header')
+  const details = doc.createElement('div')
+  const title = doc.createElement('h1')
+  title.textContent = item.name
+  const subtitle = doc.createElement('p')
+  subtitle.textContent = kind(item)[2] + ' · ' + byteLabel(item.size)
+  details.append(title,subtitle)
+  const actions = doc.createElement('nav')
+  const source = doc.createElement('button')
+  source.textContent = '查看源码'
+  source.hidden = true
+  actions.append(source)
+  if (back) {
+    const returnLink = doc.createElement('a')
+    returnLink.href = back
+    returnLink.textContent = '返回文件列表'
+    actions.prepend(returnLink)
+    const copy = doc.createElement('button')
+    copy.textContent = '分享 / 复制链接'
+    copy.onclick = () => share(item)
+    actions.append(copy)
+  }
+  if (blob) {
+    const link = doc.createElement('a')
+    link.href = makeURL(blob)
+    link.download = item.name
+    link.textContent = '下载原文件'
+    actions.append(link)
+  }
+  header.append(details,actions)
+  const surface = doc.createElement('main')
+  surface.className = 'surface'
+  page.append(header,surface)
+  renderPreview(item,surface,source,() => makeURL(new Blob([blob],{type:fileType(item)})))
+  return page
+}
+function fileURL(item) {
+  const url = new URL(location.href)
+  url.hash = new URLSearchParams({file:item.id}).toString()
+  return url.href
+}
+function listURL() {
+  const url = new URL(location.href)
+  url.hash = ''
+  return url.href
+}
+const linkPreview = document.createElement('div')
+linkPreview.id = 'file-link-preview'
+linkPreview.hidden = true
+document.body.append(linkPreview)
+const previewURLs = []
+function renderFileLink() {
+  for (const url of previewURLs.splice(0)) URL.revokeObjectURL(url)
+  const id = new URLSearchParams(location.hash.slice(1)).get('file')
+  document.body.classList.toggle('file-link-mode',Boolean(id))
+  linkPreview.hidden = !id
+  if (!id) {
+    linkPreview.replaceChildren()
+    document.title = 'FileBox · 文件空间'
+    return
+  }
+  const item = getItem(id)
+  if (!item || item.folder) {
+    document.title = '找不到文件 · FileBox'
+    const message = element('div','missing-file-link')
+    const heading = element('h1',null,'找不到此文件')
+    const advice = element('p',null,'文件链接仅在保存了该文件的浏览器中有效。若链接来自其他人，请使用对方导出的 HTML 分享包。')
+    const back = element('a','button secondary','返回文件列表')
+    back.href = listURL()
+    message.append(heading,advice,back)
+    linkPreview.replaceChildren(message)
+    return
+  }
+  document.title = item.name + ' · FileBox'
+  linkPreview.replaceChildren(buildPreviewPage(document,item,blob => {
+    const url = URL.createObjectURL(blob)
+    previewURLs.push(url)
+    return url
+  },listURL()))
+}
+function saveBlob(blob,name) {
+  const url = URL.createObjectURL(blob)
+  const link = element('a')
+  link.href = url
+  link.download = name
+  link.click()
+  setTimeout(() => URL.revokeObjectURL(url),60000)
+}
+async function download(item) {
+  if (!item.folder) {
+    const blob = getBlob(item)
+    if (blob) saveBlob(blob,item.name)
+    else toast('找不到文件内容')
+    return
+  }
+  toast('正在打包 ' + item.name)
+  try {
+    const entries = []
+    function collect(folder,path) {
+      entries.push([path,null])
+      for (const item of children(folder.id)) {
+        if (item.folder) collect(item,path + item.name + '/')
+        else entries.push([path + item.name,item])
+      }
+    }
+    collect(item,item.name+'/')
+    saveBlob(await zip(entries),item.name+'.zip')
+    toast('ZIP 下载已开始')
+  } catch(error) { toast(error.message) }
+}
+const crcTable = Array.from({length:256},(_,i) => {
+  for (let bit=0;bit<8;bit++) i = i & 1 ? 0xedb88320 ^ (i>>>1) : i>>>1
+  return i>>>0
+})
+async function zip(entries) {
+  if (entries.length > 65535 || entries.reduce((sum,[,item]) => sum + (item?.size || 0),0) > 1024 ** 3) throw new Error('该文件夹超过 ZIP 下载上限，请分批下载。')
+  const locals=[], central=[]
+  let offset=0, centralSize=0
+  const block = (length) => {
+    const bytes = new Uint8Array(length), view = new DataView(bytes.buffer)
+    return {bytes,u16:(at,n) => view.setUint16(at,n,true),u32:(at,n) => view.setUint32(at,n,true)}
+  }
+  for (const [path,item] of entries) {
+    const name = new TextEncoder().encode(path)
+    const data = item ? new Uint8Array(await getBlob(item).arrayBuffer()) : new Uint8Array()
+    let crc = 0xffffffff
+    for (const byte of data) crc = crcTable[(crc ^ byte) & 255] ^ (crc >>> 8)
+    crc = (crc ^ 0xffffffff) >>> 0
+    const local = block(30)
+    local.u32(0,0x04034b50); local.u16(4,20); local.u16(6,2048); local.u16(12,33)
+    local.u32(14,crc); local.u32(18,data.length); local.u32(22,data.length); local.u16(26,name.length)
+    const record = block(46)
+    record.u32(0,0x02014b50); record.u16(4,20); record.u16(6,20); record.u16(8,2048); record.u16(14,33)
+    record.u32(16,crc); record.u32(20,data.length); record.u32(24,data.length); record.u16(28,name.length)
+    record.u32(38,item ? 0 : 16); record.u32(42,offset)
+    locals.push(local.bytes,name,data); central.push(record.bytes,name)
+    offset += 30 + name.length + data.length
+    centralSize += 46 + name.length
+  }
+  const end = block(22)
+  end.u32(0,0x06054b50); end.u16(8,entries.length); end.u16(10,entries.length); end.u32(12,centralSize); end.u32(16,offset)
+  return new Blob([...locals,...central,end.bytes],{type:'application/zip'})
+}
+function readDrop(data) {
+  const entries = [...data.items].map(item => item.webkitGetAsEntry?.()).filter(Boolean)
+  const files = [...data.files]
+  const fileRecord = (file, path) => ({path,file})
+  async function walk(entry,prefix) {
+    const path = [...prefix,entry.name]
+    if (entry.isFile) return [fileRecord(await new Promise((resolve,reject) => entry.file(resolve,reject)),path)]
+    const reader = entry.createReader()
+    const records = [{path,file:null}]
+    for (;;) {
+      const batch = await new Promise((resolve,reject) => reader.readEntries(resolve,reject))
+      if (!batch.length) return records
+      for (const child of batch) records.push(...await walk(child,path))
+    }
+  }
+  return entries.length
+    ? Promise.all(entries.map(entry => walk(entry,[]))).then(result => result.flat())
+    : Promise.resolve(files.map(file => fileRecord(file,[file.name])))
+}
+async function upload(records) {
+  if (busy || !loaded || loadError) { toast(busy ? '上传正在进行' : '文件列表尚未加载'); return }
+  busy = true
+  const target = directory
+  const status = $('upload-progress')
+  const bar = status.querySelector('progress')
+  const label = status.querySelector('span')
+  status.hidden = false
+  const uploadButtons = ['upload-file','upload-folder','drop-pick'].map($)
+  uploadButtons.forEach(node => { node.disabled = true })
+  try {
+    records = await records
+    bar.max = Math.max(1,records.length)
+    bar.value = 0
+    const errors = []
+    let completed = 0
+    async function create(name,parent,file) {
+      const existing = children(parent).find(item => item.name === name.trim())
+      if (!file && existing?.folder) return existing.id
+      if (existing) throw new Error('已有同名项目')
+      if (file?.size > maxFileSize) throw new Error('单个文件最大 ' + maxFileSizeMB + ' MB')
+      const id = makeId()
+      const item = await putEntry({id,name,parent,folder:!file,type:file?.type || '',size:file?.size || 0},file)
+      items.push(item)
+      return id
+    }
+    for (const {path,file} of records) {
+      label.textContent = (completed + 1) + ' / ' + records.length + ' · ' + path.at(-1)
+      try {
+        let parent = target
+        for (const folder of path.slice(0,-1)) parent = await create(folder,parent,null)
+        await create(path.at(-1),parent,file)
+      } catch(error) { errors.push(path.join('/') + '：' + error.message) }
+      bar.value = ++completed
+    }
+    if (records.length && target === directory) {
+      filter = 'all'
+      $('search').value = ''
+    }
+    await refresh()
+    if (errors.length) toast('已处理 ' + (completed-errors.length) + ' 项。' + errors[0] + (errors.length > 1 ? '，另有 ' + (errors.length-1) + ' 项失败' : ''))
+    else if (completed) toast('已上传 ' + completed + ' 项')
+  } catch(error) { toast(error.message || '读取文件夹失败') }
+  finally {
+    status.hidden = true
+    uploadButtons.forEach(node => { node.disabled = false })
+    busy = false
+  }
+}
+const pick = (id) => $(id).click()
+$('upload-file').onclick = $('drop-pick').onclick = () => pick('files-input')
+$('upload-folder').onclick = () => pick('folder-input')
+for (const id of ['files-input','folder-input']) {
+  $(id).onchange = (event) => {
+    const records = [...event.target.files].map(file => ({file,path:(file.webkitRelativePath || file.name).split('/')}))
+    event.target.value = ''
+    if (records.length) upload(records)
+  }
+}
+const drop = $('dropzone')
+drop.ondragover = (event) => { event.preventDefault(); drop.classList.add('dragging') }
+drop.ondragleave = (event) => { if (!drop.contains(event.relatedTarget)) drop.classList.remove('dragging') }
+drop.ondrop = (event) => {
+  event.preventDefault()
+  drop.classList.remove('dragging')
+  if (busy || !loaded || loadError) { toast('暂时无法上传，请稍后重试'); return }
+  upload(readDrop(event.dataTransfer))
+}
+$('search').oninput = render
+$('mobile-nav').onclick = () => $('sidebar').classList.toggle('open')
+$('list-view').onclick = () => { grid = false; render() }
+$('grid-view').onclick = () => { grid = true; render() }
+$('close-dialog').onclick = () => $('dialog').close()
+$('dialog').addEventListener('close',() => { if (!$('dialog').open) $('dialog-body').replaceChildren() })
+$('dialog').addEventListener('click',event => { if (event.target === $('dialog')) $('dialog').close() })
+$('sort').onclick = () => showMenu($('sort'),[['最近更新','clock','date'],['文件名称','doc','name'],['文件大小','sort','size']].map(([label,symbol,value]) =>
+  [label,symbol,() => { sortMode=value; $('sort').querySelector('span').textContent=label; render() }]))
+document.querySelectorAll('[data-filter]').forEach(node => {
+  node.onclick = () => {
+    directory = ''
+    filter = node.dataset.filter
+    if (filter === 'recent') { sortMode='date'; $('sort').querySelector('span').textContent='最近更新' }
+    $('search').value = ''
+    $('sidebar').classList.remove('open')
+    render()
+  }
+})
+document.addEventListener('click',event => {
+  if (!$('popover').contains(event.target) && !$('popover').anchor?.contains(event.target)) closeMenu()
+})
+window.addEventListener('scroll',closeMenu,{capture:true,passive:true})
+window.addEventListener('resize',closeMenu)
+document.addEventListener('keydown',event => {
+  if (event.key === 'Escape' && !$('popover').hidden) {
+    closeMenu()
+    $('popover').anchor?.focus()
+  }
+  if (event.key === '/' && !event.ctrlKey && !event.metaKey && !['INPUT','TEXTAREA'].includes(document.activeElement.tagName) && !$('dialog').open) {
+    event.preventDefault()
+    $('search').focus()
+  }
+})
+await refresh()
+
+renderFileLink()
+window.addEventListener('hashchange', renderFileLink)
+
+})().catch(error => { document.querySelector("#foot").textContent = "无法打开文件空间"; console.error(error) })
+</script>
+</body></html>
