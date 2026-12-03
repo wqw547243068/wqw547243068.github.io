@@ -1601,10 +1601,10 @@ python -m MultiHTTPServer.py
 
 【2026-12-03】codex 实现的 简易文件服务
 - GitHub 项目地址 [file_server](https://github.com/wqw547243068/file_server)
+- [github 文件地址](https://github.com/wqw547243068/file_server/blob/cbdabf09ebed9327f8377bc8262e7d5c7e9158ed/FileBox.html)
 
-<iframe src="https://github.com/wqw547243068/file_server/blob/cbdabf09ebed9327f8377bc8262e7d5c7e9158ed/FileBox.html" scrolling="yes" border="0" frameborder="no" framespacing="0" allowfullscreen="true" height="100%" width="600"> </iframe>
 
-[github 链接地址](https://github.com/wqw547243068/file_server/blob/cbdabf09ebed9327f8377bc8262e7d5c7e9158ed/FileBox.html)
+<iframe src="wqw/demo/file_server.html" scrolling="yes" border="0" frameborder="no" framespacing="0" allowfullscreen="true" height="100%" width="1000"> </iframe>
 
 
 
