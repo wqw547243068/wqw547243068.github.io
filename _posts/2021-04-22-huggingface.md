@@ -1370,6 +1370,24 @@ print(tokenizer.decode(ids))
 
 数据集工具包 huggingface datasets 
 
+【2026-12-06】datasets精简用法
+
+```py
+from datasets import load_dataset, load_from_disk
+
+# 第一次下载远程数据集，默认保存路径 ~/.cache/huggingface/datasets
+ds = load_dataset("用户名/数据集名")
+# 还可以转换格式
+ds["train"].to_parquet("./train.parquet") # parquet 格式
+ds["train"].to_json("./train.jsonl", lines=True) # json 格式
+# 存储到本地
+ds.save_to_disk("./my_dataset")
+
+# 直接读取本地目录
+ds = load_from_disk("./my_dataset")
+print(ds["train"][0])
+```
+
 
 ### load_dataset 函数
 
