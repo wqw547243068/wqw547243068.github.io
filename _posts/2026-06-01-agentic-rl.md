@@ -3,7 +3,7 @@ layout: post
 title:  Agentic RL 专题
 date:   2026-06-01 22:46:00
 categories: 大模型
-tags: langchain claude deepagents rl grpo 智谱 ppo 评测
+tags: langchain claude deepagents rl grpo 智谱 ppo 评测 小米 工具调用
 excerpt: RL新兴方向，Agentic RL
 mathjax: true
 permalink: /agentic_rl
@@ -560,6 +560,104 @@ Agent 运行与标准评测沙盒环境
 5. **Reward hacking：上线前必须红队测试**
   - 纪律：reward 函数上线前先让另一个模型专门 hack 它 1 万步，4 种 hack 模式基本都会冒出来。工具 spam、echo prompt、ground truth 关键词拼接、格式分撑大头。
   - 某 SQL agent 一开始对"语法正确"给 0.3 分，模型学会输出 SELECT * FROM 加随机字段名碰运气；改成必须执行通过且 row count 匹配才计分后 hack 立刻消失。线上每 500 步用 LLM-as-judge 抽 50 条 rollout 做 hack pattern detection，比单看 reward 曲线靠谱得多。
+
+### 工具过度调用
+
+【2026-11-25】[Agentic RL 中的工具过度调用与重复调用：从 Reward 设计到 MOPD](https://zhuanlan.zhihu.com/p/2108978791204778434)
+
+三种工具调用行为：
+- Parallel Tool Calling（**并行**工具调用）： 模型同时发起多个具有独立信息需求的工具调用，以提高执行效率。
+- Excessive Tool Calling（工具**过度**调用）： 模型集中发起大量超出任务需求或环境处理能力的调用，对应 MiMo 原文中的 Tool-call Flooding。
+- Tool-call Repetition（工具**重复**调用）： 模型在没有合理必要性的情况下，重复执行相同或高度相似的操作。
+
+分析
+- 过度调用与重复调用可同时出现。
+  - 比如，模型在1轮内发起30次参数完全不同的 Search，可能存在过度调用，但不存在精确重复。
+  - 如果模型连续3次搜索完全相同的内容，则存在重复调用，但不一定达到过度调用的判定阈值。
+- 工具执行失败后的合理重试、子 Agent 状态轮询、修改代码后的重新测试，都不应该直接判定为异常重复调用。
+
+MiMo v2.6 解法
+- 【2026-09-27】原文 [MiMo-V2.6 工具调用重复问题复盘](https://mimo.xiaomi.com/zh/blog/mimo-v2-6-tool-call-repetition)
+
+技术点：
+- Query-aware Tool-call Budget： 通过同 Query 的多模型轨迹构建任务感知的工具调用预算。
+- State-aware Repetition Detection： 结合工具参数、环境状态和执行结果检测异常重复调用。
+- Specialized RL + MOPD： 将异常行为修复与大规模主模型训练解耦。
+
+#### 奖励盲区
+
+RL 会放大这种异常行为
+- 原因：很多 Agentic RL 的 Reward 主要关注最终任务是否完成，忽视了工具调用频次。当过度调用与任务成功正相关时，RL 会强化这种行为，形成 `Reward Blind Spot`（奖励盲区）。
+
+MiMo 在不同训练阶段对异常样本进行回放，随着 RL 训练推进，工具过度调用的比例明显增加。
+
+MiMo-V2.6 上线后，在 `MiMo Desktop`、`MiMo Code`、`OpenCode` 等使用场景中，模型有时反复发起相同或高度相似的工具调用，消耗大量时间和上下文，却迟迟无法推进任务。
+
+#### 规则惩罚
+
+最初直接用 Rule-based Penalty：
+- 单轮工具调用超过32次，触发 Early Stop。
+- 整条 Rollout 的 Reward 置为0。
+- Mask 掉前序轮次。
+- 仅对发生过度调用的当前轮次进行优化，包括 CoT Token。
+
+后来，32次的阈值过于宽松，于是收紧到8次。
+
+这种方式结合了 Turn-level Local Penalty，通过 Loss Mask 将惩罚范围限制在异常轮次，减少对前面正常行为的影响。
+
+#### 工具调用 RL
+
+收紧阈值能够抑制过度调用，但问题：
+- 需要重新进行多步大规模 MixRL，训练成本较高。
+- 对真实场景中工具重复调用问题的泛化效果有限。
+
+于是，MiMo 改用另一套方案：单轮特化 RL + KL Loss + MOPD
+
+两个阶段。
+- （1）第一阶段：训练工具调用特化 RL Teacher。
+- （2）第二阶段：通过 MOPD 将特化能力蒸馏回主模型。
+
+（1）第一阶段：训练工具调用特化 RL Teacher。
+
+从已经出现工具重复调用的样本中构建训练数据，针对异常轮次进行单轮 RL 训练。
+
+Reward 设计比较简单：
+- Reward = 0：发生工具重复调用或错误工具调用。
+- Reward = 1：没有重复调用且没有错误工具调用。
+
+同时引入 KL Loss，限制特化 Teacher 与原模型之间的分布偏移。
+
+整体 Loss 可以简化为：
+> Loss = RL Loss + β × KL Loss
+
+MiMo 实验结果，特化 Teacher 仅训练12步、使用约7000条训练样本，就将样本内外的异常数据回放复读率降低至0。
+
+（2）第二阶段：通过 MOPD 将**特化能力**蒸馏回主模型。
+
+MOPD（Multi-teacher On-Policy Distillation，多教师在策略蒸馏）允许主模型在学习特化 Teacher 工具调用策略的同时，尽可能保留其他领域的能力。
+
+MiMo 最终训练成本约为9万美元，仅为重新进行 MixRL 方案成本的4%。
+
+这个方案将局部行为修复从大规模 RL 训练中拆了出来。
+
+特化 RL 的 Reward Function 如何优化？
+
+问题
+- Mimo 当前在Excessive Tool Calling跟Tool-call Repetition的检测是否还有兼顾效率的优化空间呢？（排除LLM Judge有些耗时）
+
+如何准确判断模型工具过度调用或者异常重复调用？
+
+MiMo 过度调用检测采用**固定阈值**，重复调用统计采用工具名称与规范化参数的精确匹配。但特化 RL 阶段的完整 Reward 判定规则并未详细公开。
+- 问题：不同任务难度不同，合理调用规模也不同。
+
+推测方案，不引入 LLM Judge，分别设计两个 Detector：
+- Excessive Tool Calling Detector：工具过度调用检测器。
+- Tool-call Repetition Detector：工具重复调用检测器。
+
+这两个 Detector 主要用于特化 RL 阶段，为模型重新 Rollout 生成的 Response 提供 Reward 信号。
+
+
+
 
 ### 多轨迹怎么给奖励？
 
