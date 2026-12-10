@@ -799,52 +799,7 @@ SGLang 是伯克利团队打造的另一款大模型推理引擎，致力于优�
 
 核心机制: RadixAttention，借助精细化的缓存策略与结构化输出增强，有效支撑高并发服务需求。
 
-SGLang 核心突破: 集成了RadixAttention技术与结构化输出机制
-- RadixAttention‌：通过基数树（Radix Tree）对KV缓存的公共前缀进行高效复用，结合LRU驱逐策略与引用计数机制，显著提升缓存利用率。不同于传统框架在推理结束后即丢弃缓存，SGLang持久化保留提示与生成内容的KV状态于基数树结构中，从而支持快速的前缀匹配、缓存复用、动态插入与智能驱逐。该设计极大增强了系统在多轮交互与序列规划场景下的性能，实测表明，在Llama-7B模型上执行多轮对话任务时，其吞吐量较vLLM提升达5倍。
-
-SkyWork 团队推出 SGLang，最开始为了服务 InternLM 这种国产大模型开发的，但最近社区动静很大。
-
-SGLang 更像“推理框架+推理DSL（领域特定语言）”结合体。鼓励用“Python+模板语言”写法描述推理逻辑，if else 控制输出、循环生成、模板格式化、系统指令，都能 prompt 模板里直接操作
-
-SGLang 把“prompt +推理流程”统一封装成“程序单元”，像写代码那样写推理逻辑，还能自动在多个用户、多个请求之间搞调度优化。
-
-SGLang 是 LMSYS Org 团队于2024年1月推出的 LLM 和 VLM 的通用服务引擎，且完全开源，采用 Apache 2.0 许可授权。
-- 纯 Python 编写，核心调度器只用了不到 4K 行代码就实现了
-- 已被 LMSYS Chatbot Arena 用于支持部分模型、Databricks、几家初创公司和研究机构，产生了数万亿 token，实现了更快的迭代。
-- Paper：[SGLang: Efficient Execution of Structured Language Model Programs](https://arxiv.org/abs/2312.07104)
-- Code：[sglang](https://github.com/sgl-project/sglang)
-
-SGLang 技术结构解析：
-- RadixAttention
-- Upper-level Scheduling
-
-最新的 SGLang Runtime v0.2 性能更加惊艳。
-- 运行 Llama 3.1 405B 时，吞吐量和延迟表现都优于 vLLM 和 TensorRT-LLM，甚至能达到 TensorRT-LLM 的 2.1 倍，vLLm 的 3.8 倍。
-- 目前已在 GitHub 上已经收获了超过 4.7k 的 star 量
-
-Lepton AI 联合创始人兼 CEO 贾扬清都评价说：
-> 我一直被我的博士母校加州大学伯克利分校惊艳，因为它不断交付最先进的人工智能和系统协同设计成果。
-
-
-参考：[参考](https://blog.csdn.net/QingKeLab/article/details/141688674)
-
-
-#### 盛颖
-
-盛颖（Ying Sheng）是AI基础架构（AI Infra）领域的知名研究者与创业者
-- 江西九江人
-- 开源大模型推理引擎 SGLang 发起人
-- AI初创公司 RadixArk 的联合创始人兼CEO。 [1] (https://sites.google.com/view/yingsheng/home), [2] (https://podcasts.apple.com/us/podcast/e247-%E5%AF%B9%E8%AF%9D%E7%9B%9B%E9%A2%96-xai-infra%E7%9A%84%E6%B5%AA%E6%BC%AB-sglang-%E5%BC%80%E6%BA%90-%E5%B9%B3%E6%9D%83%E4%B8%8E-%E7%94%84%E5%AC%9B%E4%BC%A0/id1498541229?i=1000779989507)
-
-背景与教育经历
-- 本科：毕业于上海交通大学 ACM 班（2016年）。高中时期曾在全国青少年信息学奥林匹克竞赛（NOI）中获得银牌。
-- 硕士：哥伦比亚大学计算机科学硕士（2017年）。
-- 博士：斯坦福大学计算机科学博士，师从 Clark Barrett，研究方向主要为形式化验证、自动推理、大模型系统等，其论文曾获 IJCAR 最佳论文提名。 [1] (https://finance.biggo.com.tw/podcast/a1b4a2b35cfd8330), [2] (https://siliconvalleyinvestclub.com/companies/radixark/team/ying-sheng/), [3] (https://www.sohu.com/a/1092404028_122645693), [4] (https://sites.google.com/view/yingsheng/home)
-
-职业与核心贡献
-- SGLang 发起人：在 LMSYS 组织等背景下发起并主导了开源大模型推理与结构化生成引擎 SGLang，该框架在大规模生产级 Serving（支持高并发与 RadixAttention 技术）中获得了广泛应用。 [1] (https://podcasts.apple.com/us/podcast/e247-%E5%AF%B9%E8%AF%9D%E7%9B%9B%E9%A2%96-xai-infra%E7%9A%84%E6%B5%AA%E6%BC%AB-sglang-%E5%BC%80%E6%BA%90-%E5%B9%B3%E6%9D%83%E4%B8%8E-%E7%94%84%E5%AC%9B%E4%BC%A0/id1498541229?i=1000779989507), [2] (https://finance.biggo.com.tw/podcast/a1b4a2b35cfd8330)
-- xAI 前推理团队负责人：于 2024 年 10 月加入 xAI 共同领导 Grok 的推理团队，后于 2025 年离职。 [1] (https://finance.biggo.com.tw/podcast/a1b4a2b35cfd8330), [2] (https://siliconvalleyinvestclub.com/companies/radixark/team/ying-sheng/)
-- RadixArk 联合创始人兼 CEO：创立了 AI 基础架构公司 RadixArk，专注于推理与强化学习（RL）等下一代 AI 平台化基础设施，并获得高额种子轮融资。 [1] (https://finance.biggo.com.tw/podcast/a1b4a2b35cfd8330), [2] (https://siliconvalleyinvestclub.com/companies/radixark/team/ying-sheng/)
+详见站内专题：[大模型推理框架：SGLang](#sglang)
 
 
 ### TensorRT-LLM
