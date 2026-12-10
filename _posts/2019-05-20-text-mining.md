@@ -3,7 +3,7 @@ layout: post
 title:  "文本挖掘实战-Text Mining Implementation"
 date:   2019-05-20 13:00:00
 categories: 技术工具
-tags: 生活大爆炸 NLP 自然语言处理 台词 可视化 身份证 华为 微信 诗歌 实战
+tags: 生活大爆炸 NLP 自然语言处理 台词 可视化 身份证 华为 微信 诗歌 实战 朋友圈
 excerpt: 深入挖掘分析生活大爆炸（Big Bang）的台词信息，看看各个角色的常用词汇有哪些
 author: 鹤啸九天
 mathjax: true
@@ -948,12 +948,16 @@ model.wv.most_similar(['责任'],topn=15)
 
 ## 微信朋友圈分析
 
-
-- 想不想知道自己的朋友圈隐藏着什么信息？
+想不想知道自己的朋友圈隐藏着什么信息？
 
 ### 思路
 
-- 用itchat工具获取微信好友信息，再用NLP技术分析，统计，echarts可视化出来
+获取微信好友信息，再用NLP技术分析，统计，echarts可视化出来
+
+微信记录导出
+- itchat 工具
+- 【2026-12-10】[moect](https://mofan6.github.io/moect/)
+
 
 ### 效果
 
