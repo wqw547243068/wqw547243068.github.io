@@ -15,6 +15,30 @@ permalink: /manifold
 
 
 
+# 降维
+
+## 降维方法
+
+【2026-12-13】降维四代技术：「越来越不信任距离」
+- 第一代**线性投影**（PCA、LDA、ICA、MDS、随机投影）
+  - PCA（主成分分析）：无监督线性降维。通过正交投影把高维数据映射到低维，尽量保留最大方差（即最多原始信息），速度快、实现简单，但难以捕捉复杂非线性结构。
+  - LDA（线性判别分析）：有监督线性降维。利用类别标签寻找投影方向，让同类样本尽量紧凑、不同类样本尽量分开，适合分类任务前的降维。
+- 第二代**流形展开**（核 PCA、ISOMAP、LLE、拉普拉斯、扩散映射）
+- 第三代**概率邻域嵌入**（t-SNE、UMAP、PaCMAP）
+  - t-SNE / UMAP（非线性流形降维）：擅长把高维数据压到 2 维或 3 维做可视化。能保留局部邻近关系和非线性结构，但计算开销较大，且不适合直接用来做常规的预测特征映射。
+- 第四代**深度表征**（自编码器、VAE、物理仿真降维、稀疏自编码器）
+  - 自编码器（Autoencoder）：基于神经网络的非线性降维。通过“编码器”压缩成低维瓶颈向量，再用“解码器”还原数据，适合图像、文本等复杂高维数据，但调参和训练成本较高
+
+【精华】[降维四种方法](https://www.bilibili.com/video/BV1bpyMzvETQ/)
+
+<iframe src="//player.bilibili.com/player.html?isOutside=true&aid=117776224094707&bvid=BV1bpyMzvETQ&cid=44407260302&p=1" scrolling="no" border="0" frameborder="no" framespacing="0" allowfullscreen="true"></iframe>
+
+
+
+# 流形学习
+
+## 资料
+
 - 【2022-8-26】清华顾险峰[数学与AI：AI的拓补几何基础](https://www.toutiao.com/article/7136025214269342247)
 - 【2020-9-9】[流形学习t-SNE，LLE，Isomap](https://www.toutiao.com/i6870113106081612292)
 - 【2020-9-19】流形学习前沿方向：隐图学习，[Latent graph neural networks: Manifold learning 2.0?](https://towardsdatascience.com/manifold-learning-2-99a25eeb677d)
@@ -23,38 +47,28 @@ permalink: /manifold
 - 【2021-4-25】比如，三维空间的球体是一个二维流形嵌入在三维空间（2D manifold embedded in 3D space）。之所以是二维流形，是因为球上的任意一个点只需要用一个二维的经纬度来表达就可以了。
 - 又如一个二维空间的旋转矩阵是2x2的矩阵，其实只需要一个角度就能表达了，这就是一个一维流形嵌入在2x2的矩阵空间。
 
-深度学习里的Embedding？
-- Embedding这个概念在深度学习领域最原初的切入点是所谓的**Manifold Hypothesis**（**流形假设**）。
-- 流形假设是指“<font color='blue'>自然的原始数据是低维的流形嵌入于(embedded in)原始数据所在的高维空间</font>”。
-- 那么，深度学习的任务就是把高维原始数据（图像，句子）映射到低维流形，使得高维的原始数据被映射到低维流形之后变得可分，而这个映射就叫**嵌入**（Embedding）。比如Word Embedding，就是把单词组成的句子映射到一个表征向量。但后来不知咋回事，开始**把低维流形的表征向量叫做Embedding**，其实是一种误用
-
-[知乎刘斯坦](https://www.zhihu.com/question/38002635/answer/1382442522)
 
 表示学习
-- 机器学习的一个分支，复杂非线性问题经过特殊变换后变成简单的线性可分。
-
-# 降维
-
-【2026-12-13】降维四代技术：
-- 第一代线性投影（PCA、LDA、ICA、MDS、随机投影）
-- 第二代流形展开（核 PCA、ISOMAP、LLE、拉普拉斯、扩散映射）
-- 第三代概率邻域嵌入（t-SNE、UMAP、PaCMAP）
-- 第四代深度表征（自编码器、VAE、物理仿真降维、稀疏自编码器）
-
-
-# 流形学习
+- 机器学习分支，复杂非线性问题经过特殊变换后变成简单的线性可分。
 
 ## Embedding（嵌入）
 
+深度学习 Embedding？
+- Embedding 概念在深度学习领域最原初的切入点是所谓的**Manifold Hypothesis**（**流形假设**）。
+- 流形假设是指“<font color='blue'>自然的原始数据是低维的流形嵌入于(embedded in)原始数据所在的高维空间</font>”。
+- 深度学习任务是把高维原始数据（图像，句子）映射到低维流形，使得高维的原始数据被映射到低维流形之后变得可分，而这个映射就叫**嵌入**（Embedding）。比如Word Embedding，就是把单词组成的句子映射到一个表征向量。但后来不知咋回事，开始**把低维流形的表征向量叫做Embedding**，其实是一种误用
+
+[知乎刘斯坦](https://www.zhihu.com/question/38002635/answer/1382442522)
+
 ### 什么是 Embedding
 
-Embedding（嵌入）是**拓扑学**里面的词，在深度学习领域经常和`Manifold`（流形）搭配使用。
+Embedding（嵌入）是**拓扑学**词汇，在深度学习领域经常和`Manifold`（流形）搭配使用。
 - 三维空间的球体是一个二维流形嵌入在三维空间（2D manifold embedded in 3D space）。球上的任意一个点只需要用一个二维的经纬度来表达就可以了。
 - 一个二维空间的旋转矩阵是2x2的矩阵，其实只需要一个角度就能表达了，这是一维流形嵌入在2x2的矩阵空间。
 
 作者：[刘斯坦](https://www.zhihu.com/question/38002635/answer/1382442522)
 
-Embedding 就是把一个东西映射到一个向量 x。如果两个东西很像，那么得到的向量x1和x2的欧式距离很小。
+Embedding 把东西映射到向量 x。如果两个东西很像，那么得到的向量x1和x2的欧式距离很小。
 - 例一：Word Embedding，把单词 w 映射到向量 x。如果两个词的原意接近，比如coronavirus和covid，那么它们映射后得到的两个词向量 x1 和 x2 的欧式距离很小。
 - 例二：User Embedding，把用户 ID 映射到向量 x。推荐系统中需要用一个向量表示一个用户。如果两个用户的行为习惯接近，那么他们对应的向量  x1 和 x2 的欧式距离很小。
 - 例三：Graph Embedding，把图中的每个节点映射成一个向量 x。如果图中两个节点接近，比如它们的最短路很小，那么它们embed得到的向量 x1 和 x2 的欧式距离很小。
@@ -63,7 +77,7 @@ Embedding 就是把一个东西映射到一个向量 x。如果两个东西很�
 
 ### Embedding 作用
 
-Embedding 是一个将**离散**变量转为**连续**向量表示的一个方式。在神经网络中，embedding是非常有用的，因为它不光可以减少离散变量的空间维数，同时还可以有意义的表示该变量。
+Embedding 将**离散**变量转为**连续**向量表示的一个方式。在神经网络中，embedding是非常有用的，因为它不光可以减少离散变量的空间维数，同时还可以有意义的表示该变量。
 
 Embedding 有以下 3 个主要目的：
 - 在 embedding 空间中查找**最近邻**，这可以很好的用于根据用户的兴趣来进行推荐。
