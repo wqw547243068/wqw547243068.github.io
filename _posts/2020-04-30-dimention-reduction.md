@@ -13,7 +13,7 @@ permalink: /manifold
 * content
 {:toc}
 
-# 总结
+
 
 - 【2022-8-26】清华顾险峰[数学与AI：AI的拓补几何基础](https://www.toutiao.com/article/7136025214269342247)
 - 【2020-9-9】[流形学习t-SNE，LLE，Isomap](https://www.toutiao.com/i6870113106081612292)
@@ -32,6 +32,14 @@ permalink: /manifold
 
 表示学习
 - 机器学习的一个分支，复杂非线性问题经过特殊变换后变成简单的线性可分。
+
+# 降维
+
+【2026-12-13】降维四代技术：
+- 第一代线性投影（PCA、LDA、ICA、MDS、随机投影）
+- 第二代流形展开（核 PCA、ISOMAP、LLE、拉普拉斯、扩散映射）
+- 第三代概率邻域嵌入（t-SNE、UMAP、PaCMAP）
+- 第四代深度表征（自编码器、VAE、物理仿真降维、稀疏自编码器）
 
 
 # 流形学习
