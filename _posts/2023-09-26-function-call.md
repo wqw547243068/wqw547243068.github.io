@@ -800,6 +800,20 @@ Function Result for get_weather:
 
 ### Function Call 多返回
 
+【2026-10-24】云岚API团队解法 [API 返回 tool_calls 后怎么办？执行函数与回传结果的完整循环](https://www.cloudmist.cloud/tool-calls-workflow.html)
+- 把两条调用 ID 和各自结果连线，再故意去掉一条结果，看看为什么不能只回传成功的那条。文中也对照了 Chat Completions 的 tool_call_id 和 Responses 的 call_id。
+
+一次闭环拆成五步：
+- 声明工具及参数结构；
+- 收到调用；
+- 校验并执行；
+- 回传结果；
+- 检查下一轮输出。如果仍有调用，就在应用设定的轮数、时间与费用边界内继续；若得到最终文本，还要检查任务是否完成
+第一轮 content 为空直接判为模型故障，可能只是漏掉了工具分支。
+
+执行前至少检查三个条件：函数名在明确白名单内，JSON 能解析且字段类型正确，当前用户有权进行该操作。不要把模型返回的名字交给 eval、动态导入或任意命令执行；合法 JSON 也不代表它有权查另一个用户的订单。官方接口文档同样要求应用校验函数参数
+
+
 【2023-11-6】如何一次返回多个function？
 
 需要一个小trick：定义一个复合函数 multi_Func，将候选functions 囊括进来
