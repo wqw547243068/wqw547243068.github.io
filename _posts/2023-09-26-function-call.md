@@ -800,6 +800,25 @@ Function Result for get_weather:
 
 ### Function Call 多返回
 
+
+【2026-12-15】支持多工具调用的主流模型
+
+| 阵营 / 部署方式 | 代表模型系列 | 多工具特点与选型提示 |
+| --- | --- | --- |
+| **OpenAI 商业模型** | GPT-4o / GPT-4.1 / GPT-5 / GPT-5.6 / GPT-6 系列及推理模型 | 支持单轮并行调用与多轮工具协同，可按需控制并行开关与推理深度 |
+| **Anthropic Claude** | Claude 3.5 / 3.7 / 4 / 5 / 5.5（Sonnet、Opus、Haiku、Fable 等） | 原生多 `tool_use` 与多 `tool_result` 协同，长链路 Agent 与复杂参数表现稳健 |
+| **Google Gemini** | Gemini 3 系列、Gemini 4 系列（Carbon、Neon、Hydrogen 等） | 原生支持单轮并行与多轮组合函数调用，支持多模态与内置工具协同 |
+| **国内主流云模型** | 通义千问 Qwen2.5 / Qwen3、DeepSeek、豆包、GLM、Kimi、文心、混元等 | 广泛兼容工具调用与多 `tool_calls` 返回格式，高并发与中文/代码场景选择丰富 |
+| **开源 / 本地部署** | Qwen2.5 / Qwen3 系列、Llama 3.1 / 3.3 / 4、DeepSeek 开源系列、Mistral / Gemma 等 | 适合隐私合规或自建推理引擎（vLLM/SGLang/Ollama）；单轮多工具建议选较大参数量（如 30B/32B/70B+）并配好 parser |
+
+MCP（Model Context Protocol）本身是连接模型/Host 与外部工具/数据源的标准化协议，支持多工具注册、跨多个 MCP Server 协同调用，以及主机端并发执行多条工具调用。   
+
+但在实际落地中，多工具调用与“第一条成功、第二条报错”的处理，取决于 Host / Client 编排层与 MCP Server 错误上报方式的配合：   
+1. 多工具与并发调用是如何工作的？多工具发现与跨 Server 组合：MCP Host/Client 可同时连接多个 MCP Server，通过 tools/list 汇总各自暴露的工具定义，交给模型统一决策。   并发执行由 Host/Client 决定：当底层模型单轮输出多条 tool_calls 时，MCP Server 本身通常按收到的 tools/call 请求独立处理；是否并行发出请求、如何收集结果并拼回模型上下文，主要由 Host/Client（或上层 Agent 框架）控制
+2. 第一条完成、第二条报错时，MCP 里的关键机制MCP 规范将工具错误分为两类：   Tool Execution Error（工具执行错误，推荐用于业务/参数/第三方 API 失败）：MCP Server 在结果中返回 isError: true 和可读的错误 content。Host/Client 捕获该条失败后，仍能拿到第一条的正常结果，并把第二条的错误信息作为对应工具结果传回模型，方便模型自我修正、重试或做部分结果降级。   Protocol Error（JSON-RPC 协议层错误）：如未知工具、请求结构非法或传输/会话层异常。若 Host/Client 没有做局部异常隔离，协议层或连接异常可能直接中断整批处理；因此编排层应按单条调用做超时与异常隔离，保证成功那条的结果不丢失。 
+
+多工具调用时，部分失败，怎么办？
+
 【2026-10-24】云岚API团队解法 [API 返回 tool_calls 后怎么办？执行函数与回传结果的完整循环](https://www.cloudmist.cloud/tool-calls-workflow.html)
 - 把两条调用 ID 和各自结果连线，再故意去掉一条结果，看看为什么不能只回传成功的那条。文中也对照了 Chat Completions 的 tool_call_id 和 Responses 的 call_id。
 
