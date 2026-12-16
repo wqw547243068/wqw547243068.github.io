@@ -577,8 +577,6 @@ Agent Gym：离线仿真与极限压测
   - 把专家反馈视作核心资产，沉淀为规则、Prompt 和工具升级
 
 
-
-
 #### 谷歌智能体设计模式
 
 【2025-9-5】Agentic Design Patterns（智能体设计模式）
@@ -638,6 +636,45 @@ Agent Gym：离线仿真与极限压测
 后续章节（共 83 页）
 
 第 19 章 – 第 21 章（未完全展开，但预计涵盖高级主题、案例研究和未来展望）
+
+#### 谷歌生产级Agent
+
+【2026-12-15】Google Cloud 官方生产级 AI Agent 内部架构
+- “大多数人搭的 Agent 跑个 Demo 像神仙。一进真实业务就失忆。幻觉乱飞。跑上十轮直接雪崩”。
+27 分钟拆透从玩具 Demo 跨进无人值守交付的全部卡点，及大厂如何把 Agent 焊死在生产线上。
+“别再死磕提示词了，二流模型配顶级套具（Harness），在生产环境里照样吊打裸奔的顶级大模型”。
+今年还停留在写 Prompt 抽卡的人，注定被留在玩具桌；真正值钱的是能给 AI 搭好循环与护栏的指挥官。
+
+20 个免费开源军火库
+- → 第 1 梯队：Learn 上下文与技能渐进加载。别再把 50 页文档硬塞进系统提示词撑爆窗口了，直接学 AGENTS.md 轻量代码地图、落盘 Markdown 持久化记忆，还有把工作流封成便携文件夹的 Agent Skills 规范，靠发现、激活、执行三阶段按需加载，挂上百个技能也不挤占上下文。
+- → 第 2 梯队：Loop 循环引擎与编排底座。把模型、命令行、文件系统和 MCP 包进可控循环里，直接拉谷歌开源的 ADK、生产级起步包和 LangGraph，再对照 Gemini CLI、Codex 和 Claude Code 源码拆开看大厂怎么管状态与沙箱边界。
+- → 第 3 梯队：Guard 确定性硬护栏与 Review 多模态审查。先把规则写进模型没权限改的 Git Hooks、类型检查、密钥扫描与依赖锁死里，报错最多回传重试 3 次就停机交给人；
+再把写代码和审代码彻底拆开，拉起全新空白上下文的独立审查 Agent 配合 Playwright 无头浏览器自动录屏走查，连 UI 按钮重叠都能揪出来。
+- → 第 4 梯队：Score 轨迹打分与多轮压测台架。Agent 每次跑出来的路径都不一样，不能只看最后那句回复，得用 Promptfoo、Phoenix、DeepEval 把工具调用顺序、中间轨迹、多轮临时改口（比如从退 101 号单中途改退 202 号单）和多 Agent 交接全跑成自动化回归测试。
+
+| 序号 | 梯队 | 名称 | 核心描述 |
+|------|------|------|----------|
+| 1 | 第1梯队：Learn | [Agent Skills 官方规范](https://github.com/agentskills/agentskills) | 搞懂技能文件夹与三阶段渐进加载标准 |
+| 2 | 第1梯队：Learn | [Google 官方 Agent Skills 库](https://github.com/google/skills) | 谷歌把云架构与开发规范封好的现成技能包 |
+| 3 | 第1梯队：Learn | [Anthropic 官方 Skills 范例](https://github.com/anthropics/skills) | 直接照抄怎么用 SKILL.md 加脚本封装团队工作流 |
+| 4 | 第1梯队：Learn | [MCP 官方 Servers 合集](https://github.com/modelcontextprotocol/servers) | 让循环里的模型按需安全接入本地文件与外部工具 |
+| 5 | 第2梯队：Loop | [Google Gemini CLI](https://github.com/google-gemini/gemini-cli) | 谷歌开源终端 Agent 源码，拆开看真实 Harness 怎么管上下文 |
+| 6 | 第2梯队：Loop | [Google ADK (Python)](https://github.com/google/adk-python) | 谷歌开源代码优先 Agent 开发套件，内置循环编排与本地评测 |
+| 7 | 第2梯队：Loop | [Google ADK 实战样本库](https://github.com/google/adk-recipes) | 覆盖多行业场景的多智能体参考实现，拉下来就能改 |
+| 8 | 第2梯队：Loop | [Google Agent Starter Pack](https://github.com/GoogleCloudPlatform/agent-starter-pack) | 生产级 Agent 起步模板，自带 CI/CD、部署与可观测流水线（已归档，建议转向 Agents CLI） |
+| 9 | 第2梯队：Loop | [OpenAI Codex CLI](https://github.com/openai/codex) | 对比看 OpenAI 怎么设计本地终端编码循环与沙箱执行边界 |
+| 10 | 第2梯队：Loop | [Anthropic Claude Code](https://github.com/anthropics/claude-code) | 终端软件工程智能体标杆，看工具链与上下文协同怎么落地 |
+| 11 | 第2梯队：Loop | [LangGraph](https://github.com/langchain-ai/langgraph) | 把确定性代码节点和 Agent 节点编成状态图，精准控制长任务记忆与回退 |
+| 12 | 第3梯队：Guard | [Google DevRel Demos](https://github.com/GoogleCloudPlatform/devrel-demos) | 视频审查层出镜的官方演示库，含把大 PR 转成可视化架构图的技能 |
+| 13 | 第3梯队：Guard | [Microsoft Playwright MCP](https://github.com/microsoft/playwright-mcp) | 复刻视频里的无头浏览器多尺寸录屏与多模态 UI 自动走查 |
+| 14 | 第3梯队：Guard | [Guardrails AI](https://github.com/guardrails-ai/guardrails) | 给输入输出加上确定性校验器，拦住违规结构与越权调用 |
+| 15 | 第3梯队：Guard | [NVIDIA NeMo Guardrails](https://github.com/NVIDIA-NeMo/Guardrails) | 英伟达开源护栏套件，把业务安全红线写成模型绕不过的硬关卡 |
+| 16 | 第4梯队：Score | [Promptfoo](https://github.com/promptfoo/promptfoo) | 能直接塞进 CI/CD 的本地评测与红队压测工具，改配置换模型前先跑回归分 |
+| 17 | 第4梯队：Score | [Arize Phoenix](https://github.com/Arize-ai/phoenix) | 开源 AI 可观测与 Trace 追踪台，把 Agent 每步工具调用轨迹扒得一清二楚 |
+| 18 | 第4梯队：Score | [DeepEval](https://github.com/confident-ai/deepeval) | 像写 Pytest 单元测试一样测 Agent，原生支持工具选择、参数、顺序与多轮记忆打分 |
+| 19 | 第4梯队：Score | [Langfuse](https://github.com/langfuse/langfuse) | 开源 LLM 工程追踪与评测底座，盯住线上每次循环的 Token 成本、重试与交接损耗 |
+| 20 | 第4梯队：Score | Google Cloud Generative AI | 谷歌官方实操 Notebook 大本营，配合这堂课从零跑通完整实验（原帖未提供独立链接，常用仓库为 [GoogleCloudPlatform/generative-ai](https://github.com/GoogleCloudPlatform/generative-ai)） |
+
 
 #### 斯坦福agent课程
 
