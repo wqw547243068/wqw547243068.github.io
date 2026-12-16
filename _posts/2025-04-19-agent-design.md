@@ -674,6 +674,38 @@ Agent Gym：离线仿真与极限压测
 30. Use training-time safeguards (harmlessness SFT/RL) + inference classifiers.
 31. Start small, start smart: prototype with simple tools on capable models, then optimize.
 
+#### Anthropic 官方文章
+
+【2026-12-15】Anthropic 官方文章总结
+
+
+| 序号 | 分类 | 文章标题 | 链接 |
+|------|------|----------|------|
+| 1 | Agent 设计模式 | 构建高效的 Agent | [Building effective agents](https://www.anthropic.com/research/building-effective-agents) |
+| 2 | Agent 设计模式 | 多 Agent 研究系统 | [How we built our multi-agent research system](https://www.anthropic.com/research/multi-agent-research-system) |
+| 3 | Agent 设计模式 | 上下文工程 | [Effective context engineering for AI agents](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents) |
+| 4 | Agent 设计模式 | 上下文检索 | [Contextual retrieval in AI systems](https://www.anthropic.com/research/contextual-retrieval) |
+| 5 | Agent 工具设计 | 为 Agent 编写工具 | [Writing effective tools for AI agents](https://www.anthropic.com/research/writing-tools-for-agents) |
+| 6 | Agent 工具设计 | 高级工具调用 | [Advanced tool use（相关）](https://www.anthropic.com/engineering) |
+| 7 | Agent 工具设计 | 用 MCP 执行代码 | [Code execution with MCP for efficient agents](https://www.anthropic.com/research/code-execution-with-mcp) |
+| 8 | Agent 工具设计 | Agent Skills | [Equipping agents with Agent Skills](https://www.anthropic.com/research/equipping-agents-for-the-real-world-with-agent-skills) |
+| 9 | Agent 运行外壳（Harness）与评测 | 长时运行 Agent 的 Harness | [Effective harnesses for long-running agents](https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents) |
+| 10 | Agent 运行外壳（Harness）与评测 | 应用开发用 Harness | [Building always-on agents](https://claude.com/resources/articles/building-always-on-agents) |
+| 11 | Agent 运行外壳（Harness）与评测 | 托管 Agent 扩展架构 | [Scaling Managed Agents with stable interfaces](https://www.anthropic.com/research/managed-agents) |
+| 12 | Agent 运行外壳（Harness）与评测 | 拆解 Agent 评测 | [Demystifying evals for AI agents](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents) |
+| 13 | Agent 安全与隔离 | Claude Code 沙箱隔离 | [Making Claude Code safer with sandboxing](https://www.anthropic.com/research/claude-code-sandboxing) |
+| 14 | Agent 安全与隔离 | Claude Code 自动模式 | [Auto mode for Claude Code](https://claude.com/resources/articles/auto-mode) |
+| 15 | Agent 安全与隔离 | 如何限制 Claude 的执行范围 | [How we contain Claude across products](https://www.anthropic.com/research/how-we-contain-claude) |
+| 16 | Agent 安全与隔离 | 机密推理 | [Confidential Inference via trusted VMs](https://www.anthropic.com/research/confidential-inference-trusted-vms) |
+| 17 | 大规模 Agent 生产实战 | 编程基准里的基础设施噪音 | [Infrastructure noise in agentic coding evals](https://www.anthropic.com/research/infrastructure-noise) |
+| 18 | 大规模 Agent 生产实战 | 用 16 个 Claude 写 C 编译器 | [Building a C compiler with parallel Claudes](https://www.anthropic.com/research/building-c-compiler) |
+| 19 | 大规模 Agent 生产实战 | 把 Messages API 迁到 Rust | [Migrating our Messages API to Rust](https://www.anthropic.com/research/migrating-api-to-rust) |
+| 20 | 大规模 Agent 生产实战 | 重写版本控制系统 | [Redesigning source control at Anthropic](https://www.anthropic.com/research/redesigning-source-control) |
+
+**官方总入口**：[Anthropic Engineering](https://www.anthropic.com/engineering)
+
+
+
 ### Agent 模式
 
 Agent（智能体）是指能够自主感知环境、推理并采取行动以完成目标的 AI 系统。
