@@ -495,9 +495,9 @@ Hinton
 
 #### 原理
 
-JEPA：通往世界模型的另一条路线，但距离通用智能还有多远？
+[JEPA](https://github.com/facebookresearch/jepa)：通往世界模型的另一条路线，但距离通用智能还有多远？
 
-[JEPA](github.com/keon/jepa)（Joint Embedding Predictive Architecture，联合嵌入预测架构）是 Yann LeCun 推动的 AI 技术路线。
+[JEPA](https://github.com/facebookresearch/jepa)（Joint Embedding Predictive Architecture，联合嵌入预测架构）是 Yann LeCun 推动的 AI 技术路线。
 
 核心思想 与 GPT 不同：
 - GPT 通过预测下一个 Token 学习语言
@@ -505,7 +505,7 @@ JEPA：通往世界模型的另一条路线，但距离通用智能还有多远�
 
 JEPA 试图让 AI 从生成内容转向理解和预测世界。
 
-- [Awesome JEPA](https://github.com/AbdelStark/awesome-jepa)（JEPA研究最全面的整理列表）: `I-JEPA`，`V-JEPA`，`V-JEPA 2` + `V-JEPA 2-AC`，`V-JEPA 2.1`，`C-JEPA`，`LeWorldModel` 等算法开源实现
+- [Awesome JEPA](https://github.com/AbdelStark/awesome-jepa)（JEPA研究最全面的整理列表）: `I-JEPA`，`V-JEPA`，`V-JEPA 2` + `V-JEPA 2-AC`，`V-JEPA 2.1`，`C-JEPA`，`LeWorldModel` 等算法开源实现, [JEPA](github.com/keon/jepa)
 
 
 #### 难点
