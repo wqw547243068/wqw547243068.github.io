@@ -13,6 +13,7 @@ permalink: /paper
 * content
 {:toc}
 
+
 # 最新技术
 
 【2022-3-29】[爱可可微博](https://weibo.com/u/1402400261)
@@ -180,6 +181,7 @@ Sophon 这个词是三体里面智子的意思。
 
 
 【2023-11-7】例行更新 arxiv 论文： [xiximayou-arxiv](https://taishan1994.github.io/xiximayou-arxiv/)
+
 
 #### arXiv-Search
 
@@ -705,7 +707,46 @@ Hermes 自己完成：
 
 - 【2020-7-4】【论文写作相关资源大列表】’Paper Writing' by wangdongdut [GitHub](https://github.com/wangdongdut/PaperWriting)
 
-### 工具
+### Skill
+
+#### Supervisor-Skills
+
+【2026-12-15】博导十年科研心得、顶会发文经历、审稿门道，全被 Supervisor-Skills 炼成AI Skills。
+- 项目：[Supervisor-Skills](https://github.com/HKUSTDial/Supervisor-Skills)
+
+从 Idea 构思、文献深挖、论文动笔、润色打磨、科研画图，到投稿前的自查和 Rebuttal 应答，科研流程大致都罩住了。
+
+SIGMOD、VLDB、ICML、NeurIPS 等顶会上熬出来的方法论，如今 Claude Code、Codex 抬手就能调用。
+
+### Agent
+
+【2026-12-16】好用的科研Agent
+1. AgentLaboratory
+  - 多角色分工：博士生、博后、工程师、教授Agent
+  - Paper检索、实验设计、代码、Paper、审稿评审
+  - 适合完整科研流程，从idea到Paper一站式跑通
+2. OpenAI4S
+  - 开源复刻版Claude Science，MIT协议
+  - 30+科研技能，搜Paper、跑数据分析、画图、生成报告
+  - 可本地部署，支持科研产物版本管理，适合工科
+3. AutoResearch-Claw
+  - Karpathy提出的自主科研Agent
+  - 选题构思、自动跑实验、写Paper、绘制图表
+  - 可直接生成可运行实验代码，非常适合机器学习方向
+3.睡后全自动科研Agent [creao](https://agent.creao.ai/install/140196b8-9973-4a88-821f-f9ec353386ec?version=777d3b7d-6450-43e0-959b-02bc22b9248c)（By Musol @MMMusol  ）
+  - 基于 GitHub 20k+ Star 的 ARIS 思路改造
+  - 快速对齐想法与方案，
+  - 自动查文献、搭实验、对抗审稿最多 4 轮出初稿
+4. Prime-Agent 近期GitHub很火
+  - 持久记忆+多子Agent并行，长周期科研任务
+  - 不会丢失上下文，可沉淀任务经验，适合复杂长期课题
+5. Academic Research Skills(ARS)
+  - 35个Agent组成科研小队。选题、方法设计、AI审稿
+  - Claude Code插件，两行命令就能安装
+6. AutoResearch-Claw
+  - Karpathy提出的自主科研Agent
+  - 选题构思、自动跑实验、写Paper、绘制图表
+  - 可直接生成可运行实验代码，非常适合机器学习方向
 
 
 #### 【2026-11-17】Google paper-orchestra
