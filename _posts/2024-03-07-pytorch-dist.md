@@ -3,7 +3,7 @@ layout: post
 title:  "Pytorch 分布式实践"
 date:   2024-03-07 19:25:00
 categories: 深度学习
-tags: GPU Tensorflow Pytorch 并行计算 分布式 
+tags: GPU Tensorflow Pytorch 并行计算 分布式 gpu
 excerpt: 分布式训练代码实践知识点
 author: 鹤啸九天
 mathjax: true
@@ -21,6 +21,380 @@ torch.distributed 支持四种内置后端：gloo、mpi、nccl、xccl
 Pytorch 官方资料
 - [分布式通信包 torch.distributed](https://docs.pytorch.ac.cn/docs/stable/distributed.html)
 - [FSDP](https://docs.pytorch.ac.cn/docs/stable/fsdp.html)
+
+## GPU 使用
+
+【2026-12-17】PyTorch 中 GPU 使用方法
+- 模型、输入数据、标签以及计算过程中创建的相关 Tensor 保持在同一个设备上，PyTorch 就能自动完成对应设备上的计算。
+
+
+```python
+device = torch.device(
+    "cuda" if torch.cuda.is_available() else
+    "mps" if torch.backends.mps.is_available() else
+    "cpu"
+)
+model = model.to(device)
+x = x.to(device)
+y = y.to(device)
+output = model(x)
+```
+
+ 常用 API 速查表
+
+| 操作 | API |
+|---|---|
+| 判断 CUDA 是否可用 | `torch.cuda.is_available()` |
+| 判断 Mac GPU 是否可用 | `torch.backends.mps.is_available()` |
+| 查看 GPU 数量 | `torch.cuda.device_count()` |
+| 查看 Tensor 所在设备 | `x.device` |
+| 查看模型参数所在设备 | `next(model.parameters()).device` |
+| 移动 Tensor | `x = x.to(device)` |
+| 移动模型 | `model.to(device)` |
+| 移回 CPU | `x.cpu()` |
+| 创建 GPU Tensor | `torch.randn(3, 4, device=device)` |
+| 转换 NumPy | `x.detach().cpu().numpy()` |
+| 清理 CUDA 缓存 | `torch.cuda.empty_cache()` |
+| 等待 CUDA 计算完成 | `torch.cuda.synchronize()` |
+
+官方文档：[CUDA 使用说明](https://docs.pytorch.org/docs/stable/notes/cuda.html) · [Apple MPS 使用说明](https://docs.pytorch.org/docs/stable/notes/mps.html)
+
+
+### 检查 GPU 可用性
+
+```python
+import torch
+print(torch.__version__) # PyTorch 版本
+print(torch.cuda.is_available()) # NVIDIA GPU 是否可用
+print(torch.cuda.device_count()) # GPU 数量
+print(torch.version.cuda) # CUDA 版本
+if torch.cuda.is_available(): # GPU 名称
+    print(torch.cuda.get_device_name(0))
+```
+
+如果用 Apple 芯片的 Mac，可通过 MPS 使用 GPU：
+
+```python
+print(torch.backends.mps.is_available())
+```
+
+常见设备类型：
+
+| 设备 | PyTorch 表示 |
+|---|---|
+| CPU | `cpu` |
+| NVIDIA GPU | `cuda` |
+| 第一张 NVIDIA GPU | `cuda:0` |
+| 第二张 NVIDIA GPU | `cuda:1` |
+| Apple GPU | `mps` |
+
+### 自动选择设备
+
+代码开头统一定义 `device`。
+
+```python
+import torch
+
+if torch.cuda.is_available():
+    device = torch.device("cuda")
+elif torch.backends.mps.is_available():
+    device = torch.device("mps")
+else:
+    device = torch.device("cpu")
+print(f"当前计算设备: {device}")
+```
+
+同一套代码在 NVIDIA GPU、Mac 和 CPU 上运行。
+
+### Tensor 如何使用 GPU
+
+方式一：创建后移动到 GPU
+
+```python
+x = torch.randn(3, 4)
+x = x.to(device)
+print(x.device)
+```
+
+方式二：直接在 GPU 上创建（推荐）
+
+```python
+x = torch.randn(3, 4, device=device)
+y = torch.ones(3, 4, device=device)
+z = torch.zeros(3, 4, device=device)
+```
+
+方式三：使用 `.cuda()`
+
+仅适用于 CUDA 环境。
+
+```python
+x = torch.randn(3, 4).cuda()
+```
+
+推荐用 `.to(device)`，设备兼容性更好。
+
+### CPU 和 GPU 之间的数据移动
+
+```text
+          CPU 内存
+         Tensor x
+             │
+             │ x.to(device)
+             ▼
+          GPU 显存
+         Tensor x
+             │
+             │ 矩阵乘法、卷积、反向传播
+             ▼
+         Tensor y
+             │
+             │ y.cpu()
+             ▼
+          CPU 内存
+```
+
+```python
+x = x.to(device) # CPU → GPU
+x = x.cpu() # GPU → CPU
+arr = x.detach().cpu().numpy() # 转换为 NumPy
+```
+
+注意
+- Tensor 的 `.to()` 在需要迁移设备时会返回新的 Tensor。
+
+```python
+x.to(device) # 错误：没有接收返回值
+x = x.to(device) # 正确
+```
+
+
+### GPU 矩阵运算
+
+```python
+import torch
+
+device = torch.device(
+    "cuda" if torch.cuda.is_available() else
+    "mps" if torch.backends.mps.is_available() else
+    "cpu"
+)
+a = torch.randn(1024, 1024, device=device)
+b = torch.randn(1024, 1024, device=device)
+c = a @ b # 矩阵乘法
+print(c.shape)
+print(c.device)
+```
+
+当 `a` 和 `b` 都在 GPU 上时，矩阵乘法就会在 GPU 上执行，结果 `c` 也会保留在 GPU 上。
+
+### 神经网络如何使用 GPU
+
+整体流程
+
+```text
+CPU                                GPU
+┌──────────────┐
+│ Dataset      │
+│ DataLoader   │
+└──────┬───────┘
+       │
+       │ x.to(device)
+       │ y.to(device)
+       ▼
+                         ┌──────────────────┐
+                         │ 输入数据 X、标签 Y │
+                         └────────┬─────────┘
+                                  ▼
+                         ┌──────────────────┐
+                         │ Model 前向传播    │
+                         └────────┬─────────┘
+                                  ▼
+                         ┌──────────────────┐
+                         │ Loss 损失计算     │
+                         └────────┬─────────┘
+                                  ▼
+                         ┌──────────────────┐
+                         │ backward 反向传播 │
+                         └────────┬─────────┘
+                                  ▼
+                         ┌──────────────────┐
+                         │ step 参数更新     │
+                         └──────────────────┘
+```
+
+完整可运行示例
+
+```python
+import torch
+import torch.nn as nn
+import torch.optim as optim
+
+# 1. 选择设备
+device = torch.device(
+    "cuda" if torch.cuda.is_available() else
+    "mps" if torch.backends.mps.is_available() else
+    "cpu"
+)
+
+print("使用设备:", device)
+
+# 2. 创建模型并移动到 GPU
+model = nn.Sequential(
+    nn.Linear(10, 128),
+    nn.ReLU(),
+    nn.Linear(128, 1)
+).to(device)
+
+# 3. 定义损失函数和优化器
+criterion = nn.MSELoss()
+optimizer = optim.Adam(model.parameters(), lr=0.01)
+
+# 4. 在 GPU 上创建模拟训练数据
+x = torch.randn(1000, 10, device=device)
+y = x.sum(dim=1, keepdim=True)
+
+# 5. 模型训练
+for epoch in range(100):
+    optimizer.zero_grad()
+    output = model(x) # 前向传播
+    loss = criterion(output, y) # 计算损失
+    loss.backward() # 反向传播
+    optimizer.step() # 更新参数
+    if epoch % 10 == 0:
+        print(f"Epoch {epoch}, Loss: {loss.item():.6f}")
+print("模型所在设备:", next(model.parameters()).device)
+```
+
+和 CPU 训练相比，最关键的改动只有三个：
+
+```python
+model = model.to(device)
+x = x.to(device)
+y = y.to(device)
+```
+
+### 配合 DataLoader 使用 GPU
+
+实际训练中，数据集通常比较大，无法一次性全部放入显存，因此需要按 Batch 搬运。
+
+```python
+from torch.utils.data import DataLoader
+
+loader = DataLoader(
+    dataset,
+    batch_size=64,
+    shuffle=True,
+    pin_memory=(device.type == "cuda")
+)
+
+model = model.to(device)
+for epoch in range(10):
+    for x, y in loader:
+        # 每个 batch 移动到 GPU
+        x = x.to(device, non_blocking=True)
+        y = y.to(device, non_blocking=True)
+        optimizer.zero_grad()
+        output = model(x)
+        loss = criterion(output, y)
+        loss.backward()
+        optimizer.step()
+```
+
+其中：
+
+| 参数 | 作用 |
+|---|---|
+| `batch_size` | 每次参与训练的样本数 |
+| `num_workers` | 数据加载工作进程数量 |
+| `pin_memory=True` | 使用锁页内存，有助于提高 CPU 到 CUDA 的传输效率 |
+| `non_blocking=True` | 尽可能异步地执行数据传输 |
+
+
+
+### 查看 GPU 显存使用情况
+
+适用于 NVIDIA CUDA 环境。
+
+（1）命令行查看
+
+```bash
+nvidia-smi
+nvidia-smi -l 1 # 每秒刷新一次
+```
+
+（2）PyTorch 中查看
+
+```python
+# 当前 Tensor 占用的显存
+print(torch.cuda.memory_allocated() / 1024**3, "GB")
+# PyTorch 缓存分配器保留的显存
+print(torch.cuda.memory_reserved() / 1024**3, "GB")
+# 峰值显存
+print(torch.cuda.max_memory_allocated() / 1024**3, "GB")
+# GPU 总显存
+print(
+    torch.cuda.get_device_properties(0).total_memory
+    / 1024**3,
+    "GB"
+)
+```
+
+### 释放显存
+
+```python
+del x
+del y
+torch.cuda.empty_cache()
+```
+
+`empty_cache()` 只能释放未被使用的缓存显存，仍有引用的 Tensor 所占显存不会被释放。
+
+
+### 常见报错
+
+#### 报错一：CPU 和 GPU 混用
+
+```text
+Expected all tensors to be on the same device
+```
+
+例如：
+
+```python
+a = torch.randn(3, 3, device="cuda")
+b = torch.randn(3, 3)
+c = a + b  # 报错
+```
+
+解决：
+
+```python
+b = b.to(a.device)
+c = a + b
+```
+
+#### 报错二：显存不足
+
+```text
+CUDA out of memory
+```
+
+常见解决方式：
+- 减小 `batch_size`。
+- 减小输入序列长度。
+- 使用混合精度训练。
+- 使用梯度累积。
+- 推理时使用 `torch.inference_mode()`。
+- 避免长期保存带有计算图的 Tensor。
+
+#### 报错三：GPU Tensor 无法直接转换为 NumPy
+
+```python
+x.numpy() # 错误
+x.detach().cpu().numpy() # 正确
+```
+
 
 ## 分布式基础
 
