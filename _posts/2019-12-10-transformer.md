@@ -3,7 +3,7 @@ layout: post
 title:  Transformer 知识点汇总
 date:   2019-12-10 16:52:00
 categories: 深度学习 
-tags: 深度学习 NLP Transformer BERT GPT Attention BeamSearch seq2seq 杨植麟 XLNet 循环智能 roformer rwkv 苏剑林 检索 芯片 序列化 注意力 三蓝一棕 帕累托 retnet yoco kan 通用逼近定理 叠加定理 样条 可视化 ttt 三蓝一棕 大脑
+tags: 深度学习 NLP Transformer BERT GPT Attention BeamSearch seq2seq 杨植麟 XLNet 循环智能 roformer rwkv 苏剑林 检索 芯片 序列化 注意力 三蓝一棕 帕累托 retnet yoco kan 通用逼近定理 叠加定理 样条 可视化 ttt 三蓝一棕 大脑 位置编码
 excerpt: Attention is all you need!
 mathjax: true
 permalink: /transformer
@@ -1499,7 +1499,9 @@ def sequence_mask(seq):
 
 至此，mask相关的问题解决了。
 
-## Positional encoding 是什么？
+## 位置编码
+
+Positional encoding 位置编码
 
 【2021-8-25】[面经：什么是Transformer位置编码？](https://blog.csdn.net/Datawhale/article/details/119582757)
 
@@ -1590,7 +1592,6 @@ Transformer位置编码可视化
 
 ### 位置编码分类
 
-***位置编码分类***
 
 位置编码分为两个类型：`函数型`和`表格型`
 - `函数型`：通过输入token位置信息得到相应的位置编码；
@@ -1612,7 +1613,7 @@ Transformer位置编码可视化
   - 问题：虽说可以表示出相对的距离关系，但是也有局限。
     - 只能的到**相对**关系，无法得到**方向关系**。对于两个token谁在谁的前面/后面，无法判断。
 
-Transformer位置编码采用`函数型`，GPT-3论文给出公式：
+Transformer 位置编码采用`函数型`，GPT-3论文给出公式：
 - ![公式](https://img-blog.csdnimg.cn/img_convert/0eed794d556ddb9a75bb2e39cf2791b7.png)
 - 注意：每一个Token的位置信息编码不是数字，而是一个不同频率分割出来，和文本一样维度的向量。不同频率是通过Wn来表示。
 - 得到位置向量P之后，将和模型的embedding向量相加，得到进入Transformer模型的最终表示 ![公式](https://img-blog.csdnimg.cn/img_convert/c096e564bb2b7b833c96769511a704a5.png), 其中，$w_i=1/10000^{2i/d_{model}}$,  t是每个token的位置，比如说是位置1，位置2，以及位置n
@@ -1621,11 +1622,12 @@ transformer怎么做呢？论文的实现很有意思，使用正余弦函数。
 - $$PE(pos,2i) = sin(pos/10000^{2i/d_{model}}) $$
 - $$PE(pos,2i+1) = cos(pos/10000^{2i/d_{model}})$$
 
-其中，`pos`是指词语在序列中的位置。可以看出，在**偶数位置，使用正弦编码，在奇数位置，使用余弦编码**。
+其中，`pos` 指词语在序列中的位置。可以看出，在**偶数位置，使用正弦编码，在奇数位置，使用余弦编码**。
 
-上面公式中的$d_{model}$是模型的维度，论文默认是`512`。
+公式中 $d_{model}$ 是模型的维度，论文默认 `512`。
 
-这个编码公式的意思就是：给定词语的位置$\text{pos}$，我们可以把它编码成$d_{model}$维的向量！也就是说，位置编码的每一个维度对应正弦曲线，波长构成了从$2\pi$$到$$10000*2\pi$的等比序列。
+编码公式：
+- 给定词语的位置$\text{pos}$，我们可以把它编码成$d_{model}$维的向量，位置编码每个维度对应正弦曲线，波长构成从 $2\pi$ 到 $10000*2\pi$ 的等比序列。
 
 上面的位置编码是**绝对位置编码**。但是词语的**相对位置**也非常重要。这就是论文为什么要使用三角函数的原因！
 
@@ -1633,13 +1635,13 @@ transformer怎么做呢？论文的实现很有意思，使用正余弦函数。
 - $$sin(\alpha+\beta) = sin\alpha cos\beta + cos\alpha sin\beta$$
 - $$cos(\alpha+\beta) = cos\alpha cos\beta - sin\alpha sin\beta$$
 
-上面的公式说明，对于词汇之间的位置偏移`k`，$PE(pos+k)$可以表示成$PE(pos)$和$PE(k)$的组合形式，这就是表达相对位置的能力！
+公式说明，对于词汇之间的位置偏移`k`，$PE(pos+k)$可以表示成$PE(pos)$和$PE(k)$的组合形式，这就是表达相对位置的能力
 
-以上就是$PE$的所有秘密。说完了positional encoding，那么我们还有一个与之处于同一地位的**word embedding**。
+以上就是 PE 的所有秘密。说完 positional encoding，还有与之处于同一地位的**word embedding**。
 
-**Word embedding**大家都很熟悉了，它是对序列中的词汇的编码，把每一个词汇编码成$d_{model}$维的向量！看到没有，**Postional encoding是对词汇的位置编码，word embedding是对词汇本身编码**
+**Word embedding** 很熟悉了，对序列中的词汇的编码，把每个词汇编码成$d_{model}$维的向量！看到没有，**Postional encoding是对词汇的位置编码，word embedding是对词汇本身编码**
 
-所以，我更喜欢positional encoding的另外一个名字**Positional embedding**
+所以， 更喜欢 positional encoding 另外一个名字 **Positional embedding**
 
 ### 图解位置编码
 
@@ -1649,11 +1651,9 @@ transformer怎么做呢？论文的实现很有意思，使用正余弦函数。
 - ![img](https://pic4.zhimg.com/80/v2-84165bd9ee3ef5cdf52ec6be63bd7dab_1440w.webp)
 
 
+### Postional encoding 实现
 
-
-### Positional encoding 实现
-
-PE的实现也不难，按照论文的公式即可。代码如下：
+PE 实现按照论文的公式即可。
 
 ```python
 import torch
@@ -1707,7 +1707,7 @@ class PositionalEncoding(nn.Module):
         return self.position_encoding(input_pos)
 ```
 
-### Word embedding的实现
+### Word embedding 实现
 
 Word embedding应该是老生常谈了，它实际上就是一个二维浮点矩阵，里面的权重是可训练参数，我们只需要把这个矩阵构建出来就完成了word embedding的工作。
 
