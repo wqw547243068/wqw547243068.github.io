@@ -3,7 +3,7 @@ layout: post
 title:  "机器人控制"
 date:   2025-05-04 19:02:00
 categories: 人工智能
-tags: 具身智能 机器人 机械臂 ros 四元数 欧拉角 openclaw skill huggingface 模拟环境 mujoco skill
+tags: 具身智能 机器人 机械臂 ros 四元数 欧拉角 openclaw skill huggingface 模拟环境 mujoco skill RUA
 excerpt: 机器人控制专题，ROS、感知、规划、行动 模拟器
 author: 鹤啸九天
 mathjax: true
@@ -45,9 +45,12 @@ permalink: /robot_control
 - 覆盖具身智能算法岗的 8 个方向：通识基础、RL 算法、VLA / 模仿学习、世界模型 / Sim2Real、工程落地、腿足机器人运动控制 / 全身控制 / 遥操作、3D 感知 / SLAM / VLN / 零样本 ObjectNav / Embodied VLM、通用工程 coding 与系统设计。 主表题来自牛客、知乎、小红书、一亩三分地等公开面经，同义题合并后频次 ≥3 才入卷；近期趋势题用 补充 标签，不伪造频次。 每题答案经独立审查后发布。
 
 
-
-
 ## 行动控制
+
+
+【2026-12-16】OpenAI 刚发布的桌面助手 Skydive，上线不到两天就被拿去零算法控制真实**双臂机械臂**
+- 靠实时视频流点网页按钮，66 秒完成抓放。
+- 这背后正是正在爆发的新方向 `RUA`（Robot-Use Agent，机器人使用智能体）。
 
 
 ### Microduck
