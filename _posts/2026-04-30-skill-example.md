@@ -435,6 +435,17 @@ claude plugin install equity-research@claude-for-financial-services
 -  创意探索：canvas-design
 
 
+### APP 设计
+
+【2026-12-18】App 全流程 Skill：`Stringers`（中文叫「什么值得做」，官号 @stringers_cn）。
+
+AI 做工具，但真正拿 Claude Code / Cursor / Codex 写 App 时，最烦的不是写代码，而是反复卡壳的事：做什么方向有需求、怎么让界面没有一股廉价 AI 味、付费墙和商店页怎么抄作业、提审会不会踩雷。
+
+索性把一整套真实数据和设计库全整理出来，做成开源 Skill + 免费免登录网页版，给 AI 直接调用：
+- 54 万款海外 App 商业数据库：查真实下载、估收入、差评痛点和在投广告，找「什么值得做」
+- 300 家知名品牌设计语言 + 301 套原创 iOS UI 风格：附带数千张跨界实装图，挑一套直接喂给 AI
+- 100 个 60fps 原生动效 + 166 套真实付费墙 + 1,000 款赚钱 App 商店页与 ASO + 过审预检 + 814 条高转化广告视频拆解 https://x.com/komako2026/status/2130397751653625903?a=cLC90XUuyopKhAtGKb0&s=19
+
 
 ### UI Ux Pro Max
 
