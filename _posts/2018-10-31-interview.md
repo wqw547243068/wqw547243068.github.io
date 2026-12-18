@@ -472,6 +472,9 @@ AI 驱动的求职工具, 见站内专题 [大模型在求职上应用](chatgpt_
 - ![](https://p3-sign.toutiaoimg.com/tos-cn-i-ezhpy3drpa/04145020ccb64edd9cd1b9ad5ff96987~tplv-obj:960:1269.image?_iz=97245&from=post&x-expires=1705449600&x-signature=Gd1CxDIz2sbLm13aoxk%2Fc%2FcfKkA%3D)
 - ![](https://p3-sign.toutiaoimg.com/tos-cn-i-ezhpy3drpa/09cff525e3c84cb49deed535d282a6c0~tplv-obj:960:1280.image?_iz=97245&from=post&x-expires=1705449600&x-signature=Z9B1uc0TGFLR%2FrTtc96dUhzgjRE%3D)
 
+总结
+- 介意：1️⃣部门编制优化，裁撤比例推测排名2️⃣不续签被裁
+- 不介意：1️⃣部门整体裁撤2️⃣所有人都不续
 
 |耿直回答|高情商回答|分析||
 |---|---|---|---|
