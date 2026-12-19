@@ -3,7 +3,7 @@ layout: post
 title:   LLM 算力中转站
 date:   2026-05-10 16:52:00
 categories: 大模型
-tags: token 算力 中转站
+tags: token 算力 中转站 openrouter litellm
 excerpt: LLM 大模型算力中转站， 如 openrouter等
 mathjax: true
 permalink: /llm_router
@@ -295,11 +295,22 @@ Easy Router 主打"零加价、正版无兑水"，瞄准愿意为稳定性付费
 
 特朗普家族搞了个 [WorldClaw](https://worldclaw.ai/)，最贵套餐 9999 美元，送 100 万 AI 积分加一台硬件设备，还有机会抽海湖庄园私人聚会门票一张。结算方式必须用他家的稳定币 USD1 或者锁仓 WLFI 代币。买 API 他赚一次，换 USD1 他赚一次，锁 WLFI 他再赚一次。这哥们说过”没有人比我更懂 token”，看来 crypto token 和 AI token 他都没落下。
 
+
+## 中转站平台
+
+总结
+- OpenRouter 是聚合 API 平台，本身提供一批零费用（$0）的免费模型与自动路由（如带 :free 后缀的模型或 openrouter/free）。
+- LiteLLM 是开源的统一 SDK / AI 网关，本身不托管免费模型，而是把各家大模型接口统一成 OpenAI 兼容格式。
+
+通过 LiteLLM 连接 OpenRouter 的免费模型、各厂商的免费额度接口（如 Groq、Google AI Studio 等），或者本地免费开源模型（如 Ollama 跑的模型）。
+
+
 ### OpenRouter
 
 [OpenRouter](https://openrouter.ai/) 专注于将用户请求智能路由到不同的AI模型，并提供统一的访问接口。像“路由器”，根据预设规则或用户自定义策略，将用户请求自动分配至最合适的AI模型。大大简化了与AI模型交互的过程，降低了开发者的集成复杂度。
 - 申请 [Key](https://openrouter.ai/workspaces/default/keys)
 
+OpenRouter 是聚合 API 平台，本身提供一批零费用（$0）的免费模型与自动路由（如带 :free 后缀的模型或 openrouter/free）
 
 #### 特点
 
@@ -308,6 +319,17 @@ Easy Router 主打"零加价、正版无兑水"，瞄准愿意为稳定性付费
 ‌- 统一API‌：OpenRouter的API与OpenAI的聊天API高度兼容，用户只需更换API密钥和基础URL，就能轻松切换模型，无需修改代码。
 ‌- 价格与性能优化‌：OpenRouter通过比较不同模型的定价和性能，帮助用户找到性价比最高的选项。它还会根据用户的需求（如低成本或高吞吐量）自动路由请求到最佳提供商。
 ‌- 自动路由与回退机制‌：通过“Auto Router”功能，OpenRouter会根据输入提示选择最适合的模型。如果某个模型或提供商不可用，它会自动尝试其他替代模型，确保服务不中断。
+
+
+#### 免费模型
+
+OpenRouter 上有不少单价为 $0 的免费模型（模型 ID 带 `:free` 后缀，也含 openrouter/free 免费路由器），涵盖推理、多模态、工具调用等能力（例如 nvidia/nemotron-3-ultra-550b-a55b:free、nvidia/nemotron-3.5-super-vl:free、google/gemma-4-31b-it:free、liquid/lfm-3-1.7b:free 等）。   
+
+使用免费模型的关键限制与注意点：
+- 免费名单会变动：免费模型及额度可能随时调整或下线，建议在 OpenRouter 控制台或 openrouter.ai/collections/free-models 实时确认可用 ID。
+- 请求频次限制：未充值账户的每日免费请求上限较低（常见为每天 50 次左右），一次性购买少量额度（如 $10）通常可提升每日请求上限，而调用 :free 模型本身仍为 $0。
+- 隐私与数据策略：部分免费渠道可能允许服务商记录或用于训练，且需在账户隐私设置中允许相应路由，请勿发送敏感或隐私数据。  
+
 
 #### 接入方式
 
