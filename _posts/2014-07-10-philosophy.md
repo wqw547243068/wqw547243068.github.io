@@ -716,6 +716,10 @@ permalink: /philosophy
   - ![](https://p3.itc.cn/q_70/images03/20210414/ff016e531abb4e17afd5b023ff487b19.jpeg)
   - ![](https://p7.itc.cn/q_70/images03/20210414/7976796c972547fa89563f6b245d0d3c.jpeg)
 
+#### AI 应用
+
+【2026-12-20】八字算命，[玉虚宫](https://yuxugong.net/)，10w用户
+
 ### 风水
 
 - 【2021-3-28】 北大教授，中国第一风水大师于希贤教授的[基础风水概论](https://weibo.com/tv/show/1034:4618758740967574)。非常有趣的北大风水学课程！帮助大家了解中国传统文化。
