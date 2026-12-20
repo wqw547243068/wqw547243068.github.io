@@ -63,14 +63,68 @@ Agent用得越久，反而越乱，始终停留在“一次性工具”的阶段
 | [Arkon](https://github.com/nduckmink/arkon) |   【2026-5-1】   |    | 企业级 AI 知识中枢 | MCP+Skill+Claude Code | 结构化+技能编排    | 企业落地、团队协作 | ✅ MCP、Skill、Claude Code | 开源自托管 |
 | OpenHuman    | 【2026-5-13】  | - | 全自动个人知识库      | -   | - | -    | -    | -  |
 
-
-
 📌 Arkon：企业级开源 AI 知识库
 
 🎯 核心价值
 - 支持 MCP、Skill、Claude Code 等 AI 工具集成
 - 比 LLM Wiki、Graphify、GBrain 更贴合企业落地场景
 - 完整的企业级知识管理解决方案
+
+### 图谱工具总结
+
+【2026-12-20】典型项目定位速览
+
+| 项目 | 技术栈 | 主要定位 | 许可证 |
+|---|---|---|---|
+| **ontology-anything** | Rust（CLI + HTTP + gRPC） | 多模态文件 → 可校验、带溯源的本体/属性图，偏**抽取引擎** | 见仓库 LICENSE |
+| **TrustGraph** | Python（Apache 2.0） | 上下文编排层：实体/关系事实存入超图 + 向量，面向 Agent 检索与治理  | Apache-2.0 |
+| **Semantica** | Python 库 | 图原生语义基础设施：上下文图、确定性推理、决策追溯与本体管理  | 开源（以仓库为准） |
+| **open-ontologies** | Rust 单二进制 | 生产本体变更的 Terraform 式生命周期：plan / 爆炸半径 / apply / drift / rollback，附可复核证明  | MIT（镜像站标注） |
+| **OntoCast** | Python ≥3.12（库 + HTTP 服务） | 本体引导的 RDF 三元组抽取，本体与事实协同生成  | Apache-2.0 |
+
+关键维度对比
+
+| 维度 | ontology-anything | TrustGraph | Semantica | open-ontologies | OntoCast |
+|---|---|---|---|---|---|
+| **核心产出** | 属性图 / JSON-LD / Turtle / Neo4j CSV / GraphML / Mermaid / MCP 知识库  | RDF 命名图 + 超图 + 嵌入，供图遍历与检索  | 上下文图 + 知识图谱 + 决策记录，存储可换  | 本体变更计划、OWL/RDFS 推理、SHACL 校验、回滚与证明  | Turtle/RDF 三元组 + 同步演化的本体  |
+| **输入模态** | 极广：文本/PDF/Office/HWP/邮件/压缩包/SQLite/源码/聊天/日历/地图/图片/音频/视频  | 文档与数据文件入图，强调抽取后存储与检索  | 文档、API、数据库等多源接入  | CSV→DuckDB→RDF 的数据装载，重点不在多模态抽取  | PDF/Office/HTML 等文档（doc-processing 为可选扩展），以文本切块为主  |
+| **Schema/本体** | strict/hybrid/auto/open 四模式；可读 OWL/SHACL/JSON Schema/GraphQL/SQL DDL 等  | BYOO 自带本体，OWL 层次与约束、SHACL-AF 策略过滤  | 本体管理 + 确定性前向链/Rete/Datalog/SPARQL 推理  | 本体才是主角：OWL RL 后果推演、SHACL 校验、对齐  | 给本体就按本体抽；不给则边读边生成，本体补丁式合并版本化  |
+| **溯源/可信** | 每条事实带页码/单元格/时间戳/原文引用；不通过证据校验进 `held`；报告 0.00% 不支持事实  | 答案可追溯到超图节点、源文档与推理步骤，PROV-O 标准  | 按 W3C PROV-O 逐事实挂溯源，可导出 JSON/CSV/RDF 审计  | 每次变更附可由审计者重跑的 Lean 4 证明/收据  | RDF 1.2 溯源回链原文段落，输出时可剥离  |
+| **防幻觉机制** | 符号快路径 + 引用核验 + 决策模型校验 + 零-UFR 门禁；失败事实留 `held` 及原因  | 结构化上下文替代大段文本，策略层过滤可见知识  | 推理与图层确定性，模型不进推理回路，路径可解释  | 形式化推理与变更后果检查，不负责语言抽取保真度  | render-and-critique 循环、结构检查、SHACL 校验、无需额外模型的确定性修补  |
+| **可插拔性** | 算法/证据校验器/输出格式三旋钮；可接自研算法与校验脚本；模型后端可换  | W3C RDF-star/OWL/SHACL/SPARQL + MCP，标准可移植  | 存储可换：Oxigraph/Blazegraph/Jena/RDF4J/Neo4j/FalkorDB/AGE/Neptune + 向量库  | MCP 暴露构建、推理、对齐、生命周期工具  | 模型提供商可选 OpenAI/Anthropic/Google/Ollama；可嵌入 LangChain/LangGraph  |
+| **部署形态** | 无状态 CLI / HTTP / gRPC / Docker；大文件异步 Job  | API Gateway + 原生 Agent Runtime，行为可追踪  | Python 库，叠加在现有 LangChain/LlamaIndex 之上  | 单二进制，无 JVM/Python 依赖  | 内存默认；持久化用 Jena Fuseki，按租户/项目分区；库或服务均可  |
+
+各自最适合什么
+
+**ontology-anything**
+- 想要一个**抽得多、抽得快、出处可核对**的引擎：桌面文件夹、表格、代码、聊天、音视频丢进去直接出图；
+- 需要多格式落地（RDF 系、Neo4j、Mermaid、MCP 知识库），且希望抽取策略和校验器可替换；
+- 不擅长的部分：它本身不提供图上的复杂推理、策略治理或长期存储编排，下游要接 TrustGraph/Semantica 或 MCP 存储。
+
+**TrustGraph**
+- 重点是 **Agent 的上下文编排与可控检索**：把结构化知识、超图事件、向量和策略放在同一层，用 SPARQL/SHACL 约束模型能看到什么；
+- 适合合规敏感、需要"答案来自哪个节点、哪条推理链"的企业知识库；
+- 多模态原始文件的广度不如 ontology-anything，抽取之外的图治理和运行时是其强项 。
+
+**Semantica**
+- 想要**确定性推理 + 决策可审计**：前向链、Rete、Datalog、SPARQL 在模型之外跑，决策链可追溯；
+- 存储后端多，RDF 图库和属性图库都能接；定位是 LangChain/LlamaIndex 之上的问责层，不是文件抽取器 。
+
+**open-ontologies**
+- 面向**生产本体的变更管理**：改一条 `rdfs:domain` 前先看 901 条新后果，apply 后监控漂移，出错可回滚；
+- 不做文档批量抽取，也不是图谱存储；和抽取类项目是上下游关系——抽取出图后，用它治理本体演进 。
+
+**OntoCast**
+- 体量轻、Python 生态亲和：本体与事实协同演化，补丁式更新实体关系，可直接嵌进 LangChain/LangGraph；
+- 输出 RDF，SHACL 校验，跨块实体合并；输入以文档为主，多模态和格式覆盖窄于 ontology-anything 。
+
+选型建议
+1. **只需"文件 → 带溯源的结构化图"**：首选 ontology-anything 或 OntoCast；要多模态、多格式、Rust 性能与可插拔抽选 ontology-anything，要 Python 库、轻量嵌入现有 Agent 选 OntoCast。
+2. **"图上检索 + 策略过滤 + Agent 运行时"**：TrustGraph。
+3. **"确定性推理 + 决策审计 + 多存储后端"**：Semantica。
+4. **"本体版本治理、变更爆炸半径、回滚与形式化证明"**：open-ontologies。
+5. **现实中常是组合**：ontology-anything/OntoCast 负责抽取 → TrustGraph 或 Semantica 负责存储、检索与推理 → open-ontologies 负责本体变更治理；这也正是 ontology-anything README 里三部曲（抽取 → Lean 校验 → MCP 服务）的思路 。
+
 
 
 ## 【2025-9-8】腾讯 WeKnora
@@ -493,8 +547,78 @@ TrustGraph 的 RAG Query 有哪些模式？
 
 TrustGraph 的功能并不集中在一个问答窗口中。项目提供了 14 种 Workflow，覆盖知识接入、本体管理、数据探索、查询问答和 Agent 运营。
 
+## 【2026-12-18】Ontology Anything
+
+【2026-12-18】Ontology Anything 把各种杂乱的资料转换成带有原文证据的知识图谱。
+- PDF、Word、Excel、图片、音频、视频均可处理
+- 自动提取实体、关系和知识
+- 支持追溯原文页码、表格单元格、音频时间戳
+- 支持本地模型，部分结构化数据甚至不用调用大模型
+= 支持 CLI、HTTP、gRPC 接入
+
+资料
+- [GitHub](https://github.com/gogoymh/ontology-anything)
+- Rust 开发，Apache-2.0 开源协议。
+
+![](https://github.com/gogoymh/ontology-anything/raw/main/docs/trilogy/ontology-anything/how-light.svg)
+
+最有商业价值的是企业知识库和行业专属 AI Agent。
+
+不仅让 AI 知道答案，还能追溯答案从哪里来。
 
 
+把**任意类型的数据**（文本、文档、图片、音频、视频等）抽取成经过校验、schema 约束、并带**来源溯源（provenance）**的本体（Ontology）/知识图谱。
+
+实现为**无状态的 Rust 微服务**，同时提供 CLI、HTTP 和 gRPC 三种接入形态 。
+
+### 特点
+
+核心特点
+1. 输入模态极广：覆盖纯文本与 Markdown、CSV/JSON/YAML/TOML/XML/HTML、PDF、Word/Excel/PPT（含 97-2003 旧版）、HWP/HWPX、EPUB、EML/MBOX/Outlook MSG、ODT/ODS/ODP/RTF、ZIP/TAR 压缩包、SQLite 与 SQL 脚本、源码、聊天导出（Slack/Discord/Telegram/KakaoTalk/WhatsApp）、日历 ICS、名片 vCard、RSS/Atom、BibTeX、GeoJSON/GPX/KML、Parquet，以及图片、音频、视频；视频依赖 ffmpeg 抽帧 。
+2. Schema-first（模式优先）
+  - 实体类型、属性、枚举、基数、约束全部来自你提供的 schema；
+  - 四种模式：`strict`（严格按你的 schema）、`hybrid`（模型建议的扩展放在旁边）、`auto`（自动归纳 schema）、`open`（不约束，便于和 strict 结果做 diff）；
+  - 可直接从 Turtle/N-Triples/RDF/JSON-LD/OWL/SQL DDL/JSON Schema/GraphQL SDL/SHACL/OBO Foundry 等多种格式读入 schema 。
+3.  grounded provenance（逐条事实可回溯）：每个实体和关系都保留出处：字符偏移、PDF 页码、幻灯片、表格单元格、帧/时间戳等，并附可核对的原文引用；输出格式不同，溯源字段的载体不同，但都会带上 。
+4. 先证后出（Proof before output），压制幻觉
+  - 表格、纯声明性句子可由 Rust 确定性解析，**零模型调用**；
+  - 模型抽出的事实必须在引用的原文中找到依据，否则进入 `held`（搁置）并给出原因（如证据缺失、类型冲突、低一致率、仅推断、违反 schema 等），不会被静默丢弃；
+  - README 报告公开基准上不支持的事实占比 0.00%（0 / 2,757），Re-DocRED 实体 F1 0.889、关系 F1 0.620，CrossRE、KLUE-NER、RED-FM 等多语言基准也给出了对比指标 。
+5. 三个可替换的旋钮（Swap Anything）
+  - **抽取算法**：内置 17 条 pipeline（默认 `grounded_v17`，回溯到 `map_reduce_v1`），也可用 Python/JS/Ruby/Shell/二进制脚本接入自研算法；
+  - **证据校验器**：`exact`（默认）、`fuzzy`（容错大小写/空格/Unicode）、`off`，或自定义校验程序；
+  - **输出格式**：`property_graph`、`json_ld`、`turtle`、`neo4j_csv`、`graphml`、`mermaid`、`auto_ontology_mcp`；算法和格式自由组合 。
+6. 不绑定模型
+  - 通过 `ModelProvider` 切换 AI 后端（含 OpenRouter），可按请求指定模型；默认骨干是 `google/gemini-3-flash-preview`（LLM/VLM）+ TypeSafe `Jev` 决策模型做关系校验；决策 API 不可用时自动降级为纯 LLM 路径 。
+7. 工程化与部署友好
+  - 信号量背压，过载返回 429 而不是无限排队；大媒体走异步 Job API（磁盘流式落盘，上限 512 MB）；
+  - BLAKE3 结果缓存，相同请求直接命中；
+  - 提供 Docker（内置 ffmpeg）、CLI 子命令 `extract` / `serve` / `doctor` / `skill install`；JSON 走 stdout、日志走 stderr，方便接 `jq` 流水线 。
+8. Agent 与生态衔接
+  - 自带开放格式的 Agent Skill，可安装到 Claude Code、Codex、Gemini CLI、Grok、Cursor、Copilot、Windsurf、OpenCode 等；
+  - 是作者所称 **"Ontology Trilogy"** 三部曲的第 I 部：本项目负责抽取，第 II 部 Meta Ontology Lean 用 Lean 校验跨本体映射，第 III 部 Auto Ontology MCP 把本体和事实存进可被 AI 助手 SQL 查询、检索引用的知识库；三者互读互写 。
+9. 语言与多语言：基准覆盖 7 种语言，韩语有专门的词干/助词/标题归一化、韩语独立集合路由；编码支持 UTF-8/16 及 CP949、Shift_JIS、GBK、EUC-KR、Latin-1 等 legacy 编码 。
+
+适用场景
+- 企业知识库与 RAG  grounding、知识图谱构建、数据治理、AI Agent 长期记忆、多模态语料结构化抽取；需要可追溯、可校验、能落到 RDF/Neo4j/Mermaid 等下游存储的团队可以评估 。
+
+差异化：**多模态输入统一收口**、**事实必须过溯源校验（held 机制防幻觉）**、**算法/校验器/格式三层可插拔**；
+
+技术栈选 Rust 也是为了确定性解析和服务性能。
+
+
+### 安装使用
+
+安装：
+> 「请根据以下 GitHub 项目(https://github.com/gogoymh/ontology-anything)，检查当前运行环境，按照官方文档完成安装，并使用示例文件测试知识图谱提取功能，最后提供中文使用教程。」
+
+使用
+
+```sh
+ontology-anything extract examples/team.csv --offline                                     # schema induced from the columns
+ontology-anything extract examples/team.csv --schema examples/team.schema.yaml --offline  # or your own types
+ontology-anything extract examples/mixed/ --offline --merge -f mermaid                   # a folder merged into one graph
+```
 
 
 # 结束
