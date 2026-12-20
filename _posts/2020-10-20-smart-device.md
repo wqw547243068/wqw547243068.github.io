@@ -3,9 +3,9 @@ layout: post
 title:  "智能硬件-Smart Device"
 date:   2020-10-20 20:30:00
 categories: 技术工具 新技术
-tags: Web HTTP MQTT IoT 物联网 智能家居 5G 智能音箱 纳什均衡 ZigBee adb otg 手机  电脑协同 分屏 边缘计算 硬件 对话 大模型 传感器 聆思 对话
+tags: Web HTTP MQTT IoT 物联网 智能家居 5G 智能音箱 纳什均衡 ZigBee adb otg 手机  电脑协同 分屏 边缘计算 硬件 对话 大模型 传感器 聆思 对话 嵌入式
 author : 鹤啸九天 
-excerpt: 智能硬件应用，如智能家居相关知识点
+excerpt: 嵌入式设备、智能硬件应用，如智能家居相关知识点
 mathjax: true
 permalink: /smart_device
 ---
@@ -314,6 +314,151 @@ Home Assistant的发展速度极快，截至目前，已经可以兼容上千种
 
 - Zigbee、WIFI、bluetooth之间的区别和联系[图](https://imgconvert.csdnimg.cn/aHR0cDovL3MzLjUxY3RvLmNvbS93eWZzMDIvTTAwLzZGLzg5L3dLaW9tMVdmTlh5VHRYM2VBQUlkZC12MmFWQTE1Ny5qcGc?x-oss-process=image/format,png)
 - ![](https://imgconvert.csdnimg.cn/aHR0cDovL3MzLjUxY3RvLmNvbS93eWZzMDIvTTAwLzZGLzg5L3dLaW9tMVdmTlh5VHRYM2VBQUlkZC12MmFWQTE1Ny5qcGc?x-oss-process=image/format,png)
+
+## 嵌入式设备
+
+
+### 主流开发板
+
+【2026-12-20】主流嵌入式硬件开发板对比
+
+| 平台 | 算力 | 功耗 | 开发难度 | 常用开发语言 | 核心优势 |
+|---|---|---|---|---|---|
+| Arduino | 低 | 低 | 简单 | C/C++ | 快速入门 |
+| ESP32 | 中低 | 低 | 较简单 | C/C++、MicroPython | 无线物联网 |
+| STM32 | 中低至中 | 低 | 较高 | C/C++ | 工业实时控制 |
+| Nordic | 中低 | 极低 | 较高 | C/C++ | 低功耗无线通信 |
+| Raspberry Pi Pico | 中低 | 低 | 较简单 | C/C++、MicroPython | 灵活的硬件接口 |
+| 树莓派 | 高 | 中 | 中等 | Python、C++、JavaScript 等 | Linux 软件生态 |
+| 香橙派 | 高 | 中 | 中等 | Python、C++ 等 | 性价比、NPU 加速 |
+| NVIDIA Jetson | 很高 | 较高 | 较高 | Python、C++、CUDA | 边缘 AI 推理 |
+
+个人优先4个平台：`ESP32-S3`、`STM32`、`树莓派 5`、`Jetson Orin Nano Super`。分别覆盖四大开发场景:
+- **物联网**： `ESP32-S3`
+- **实时控制**：`STM32`
+- **Linux 应用**：`树莓派 5`
+- **边缘 AI**：`Jetson Orin Nano Super`
+
+| 对比维度 | 物联网 | 实时控制 | Linux 微型电脑 | 边缘 AI |
+|---|---|---|---|---|
+| 代表硬件 | ESP32-S3 | STM32 | 树莓派 5 | NVIDIA Jetson |
+| 核心能力 | 无线通信 | 精确控制 | 通用计算 | AI 推理 |
+| 操作系统 | FreeRTOS | 裸机、RTOS | Linux | Linux |
+| 编程语言 | C/C++、MicroPython | C/C++ | Python、C++ 等 | Python、C++、CUDA |
+| 功耗 | 低 | 低 | 中 | 较高 |
+| 开发难度 | ★★ | ★★★ | ★★★ | ★★★★ |
+| 典型应用 | 智能家居 | 工业设备 | 自动化服务器 | AI 机器人 |
+
+
+### 选型指南
+
+按项目快速选型
+
+| 应用场景 | 推荐硬件 |
+|---|---|
+| 智能插座、开关、温湿度计 | ESP32-C3 |
+| 智能家居、Matter 设备 | ESP32-C6 |
+| AI 语音助手、小智 AI | ESP32-S3 |
+| 智能手表、可穿戴设备 | nRF52840 |
+| 智能中控屏 | ESP32-P4 |
+| 无人机、电机、工业控制 | STM32 |
+| 编程教育、电子 DIY | Arduino、micro:bit |
+| Home Assistant 智能家居服务器 | 树莓派 5 |
+| 本地 AI 小模型、视觉识别 | 香橙派 5、Jetson |
+| AI 机器人、具身智能 | Jetson + STM32 / ESP32 |
+| 私有服务器、Docker、自动化 | 树莓派、香橙派 |
+
+
+### 实时控制（MCU）
+
+适用于工业自动化、电机、无人机、机械臂、仪器仪表、人机交互。
+
+| 硬件型号 | 主频 | 参考价格 | 主要用途 |
+|---|---:|---:|---|
+| STC89C52 | 8051 架构 | ¥10–50 | 基础单片机 |
+| Arduino UNO R3 | 16 MHz | ¥20–80 | 电子原型 |
+| Arduino Mega 2560 | 16 MHz | ¥40–100 | 多接口控制 |
+| Arduino UNO R4 WiFi | 48 MHz | ¥219 | 自动化控制 |
+| STM32F103 | 72 MHz | ¥15–40 | 通用嵌入式控制 |
+| **STM32F446** | **180 MHz** | **¥100–200** | 电机、机器人控制 |
+| STM32H743 | 480 MHz | ¥100–400 | 高性能工业控制 |
+| Raspberry Pi Pico 2 | 150 MHz 双核 | ¥30–60 | 精确定时、外设控制 |
+| ESP32-P4 | 400 MHz 双核 | ¥100–150 | 工业触摸屏、多媒体 |
+| micro:bit V2 | 64 MHz | ¥135–165 | 编程教育 |
+
+**首选 STM32F103、STM32F446、STM32H743。**
+
+### 物联网（IoT）
+
+适用于智能家居、无线传感器、智能穿戴、AI 语音终端。
+
+| 硬件型号 | 主频 | 无线通信 | 参考价格 | 主要用途 |
+|---|---|---|---:|---|
+| ESP8266 | 160 MHz | Wi-Fi 4 | ¥8–20 | 低成本联网 |
+| ESP32 | 240 MHz 双核 | Wi-Fi 4、蓝牙 | ¥15–40 | 通用物联网 |
+| ESP32-C2 | 120 MHz | Wi-Fi 4、BLE 5 | ¥15–60 | 低成本智能设备 |
+| ESP32-C3 | 160 MHz | Wi-Fi 4、BLE 5 | ¥10–30 | 智能开关、传感器 |
+| **ESP32-S3** | **240 MHz 双核** | Wi-Fi 4、BLE 5 | **¥25–60** | AI 语音、轻量视觉 |
+| ESP32-S2 | 240 MHz | Wi-Fi 4 | ¥20–60 | USB 智能外设 |
+| ESP32-C5 | 240 MHz | 双频 Wi-Fi 6、BLE 5 | ¥45–80 | 双频无线设备 |
+| ESP32-C6 | 160 MHz | Wi-Fi 6、BLE 5、Zigbee | ¥25–75 | Matter 智能家居 |
+| ESP32-C61 | 160 MHz | Wi-Fi 6、BLE 5 | ¥30–80 | 新一代物联网 |
+| ESP32-H2 | 96 MHz | BLE 5、Zigbee、Thread | ¥20–35 | 低功耗传感器 |
+| nRF52840 | 64 MHz | BLE、Zigbee、Thread | ¥70–400 | 可穿戴设备 |
+| Raspberry Pi Pico 2 W | 150 MHz 双核 | Wi-Fi、BLE | ¥79–85 | 无线控制 |
+
+**首选 ESP32-S3、ESP32-C3、ESP32-C6。**
+
+参考来源：[乐鑫官方开发板](https://www.espressif.com/zh-hans/products/devkits)、[芯片规格](https://docs.espressif.com/projects/esp-techpedia/en/latest/esp-friends/get-started/board-selection.html)、[微雪电子商城](https://dd.waveshare.net/left_column/ESP32-Board-Kit.htm)。
+
+<img width="540" height="931" alt="QQ_1797734618549" src="https://github.com/user-attachments/assets/ec4cb900-0473-4ff0-9ce3-5c3ccc7ad601" />
+
+
+### Linux 微型计算机（SBC）
+
+适用于家庭服务器、智能家居中枢、Docker、Web 服务、自动化系统。
+
+| 硬件型号 | 处理器 | 内存 | 参考预算 | 主要用途 |
+|---|---|---|---:|---|
+| Raspberry Pi Zero 2 W | 四核 ARM | 512MB | ¥120–180 | 轻量网关 |
+| Raspberry Pi 4B | 四核 ARM | 4GB | ¥550–750 | 家庭服务器 |
+| **Raspberry Pi 5** | **四核 ARM** | **4GB** | **¥650–900** | 综合计算、机器人 |
+| Orange Pi 5 | 八核 RK3588S | 4–16GB 等 | ¥400–900 | 高性能 Linux 应用 |
+| Radxa ROCK 5B | 八核 RK3588 | 4–16GB 等 | ¥700–1500 | 多媒体、边缘计算 |
+| LattePanda 3 Delta | Intel N5105 | 8GB | ¥1500–2500 | Windows/Linux 应用 |
+
+**首选树莓派 5、香橙派 5。**
+
+
+### 边缘人工智能（Edge AI）
+
+微型电脑与边缘 AI 开发板
+
+运行 Linux，支持 Python、Docker、Web 服务、计算机视觉及更复杂的 AI 应用。
+
+边缘人工智能（Edge AI）适用于本地 AI 推理、机器视觉、智能机器人、具身智能。
+
+| 硬件型号 | AI 加速能力 | 参考预算 | 主要用途 |
+|---|---|---:|---|
+| ESP32-S3 | 向量指令加速 | ¥25–60 | TinyML、语音唤醒 |
+| ESP32-P4 | AI 指令加速 | ¥100–150 | 轻量图像处理 |
+| Orange Pi 5 | 6 TOPS NPU | ¥400–900 | 目标检测、AI 摄像头 |
+| Radxa ROCK 5B | 6 TOPS NPU | ¥700–1500 | 边缘视觉推理 |
+| **Jetson Orin Nano Super** | **最高 67 TOPS** | **¥2070（官方参考价）** | 本地 AI 模型、机器人 |
+
+**首选 Jetson Orin Nano Super、香橙派 5。**
+
+| 品牌 | 代表型号 | 主要配置 | 参考预算 | 主要用途 |
+|---|---|---|---:|---|
+| 树莓派 | Raspberry Pi Zero 2 W | 四核、512MB | ¥120–180 | 轻量服务器、便携设备 |
+| 树莓派 | Raspberry Pi 4B | 四核、4GB | ¥550–750 | 家庭服务器、网关 |
+| **树莓派** | **Raspberry Pi 5** | 四核、4GB | **¥650–900** | Linux、机器人、自动化 |
+| 香橙派 | Orange Pi 5 | 八核 RK3588S、6 TOPS NPU | ¥400–900 | AI 视觉、边缘计算 |
+| 瑞莎 | ROCK 5B | 八核 RK3588、6 TOPS NPU | ¥700–1500 | 高性能边缘计算 |
+| 英伟达 | Jetson Orin Nano Super | 8GB、最高 67 TOPS | ¥2070（官方参考价） | 本地 AI、视觉识别、机器人 |
+| LattePanda | LattePanda 3 Delta | Intel N5105 | ¥1500–2500 | Windows、工业自动化 |
+
+参考来源：[树莓派价格调整](https://www.tomshardware.com/raspberry-pi/component-shortages-drive-raspberry-pi-prices-up-to-23-percent-escalating-lpddr4-lpddr5-costs-trigger-the-third-price-hike-of-the-year)、[香橙派](https://spotpear.cn/index.php/index/product/detail/id/1324.html)、[NVIDIA](https://wwwstage.nvidia.cn/autonomous-machines/embedded-systems/jetson-orin/nano-super-developer-kit/)。
 
 
 ## 传感器
