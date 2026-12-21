@@ -3,7 +3,7 @@ layout: post
 title:   LLM 算力中转站
 date:   2026-05-10 16:52:00
 categories: 大模型
-tags: token 算力 中转站 openrouter litellm
+tags: token 算力 中转站 openrouter litellm 英伟达
 excerpt: LLM 大模型算力中转站， 如 openrouter等
 mathjax: true
 permalink: /llm_router
@@ -416,6 +416,53 @@ completion = client.chat.completions.create(
 )
 
 print(completion.choices[0].message.content)
+```
+
+### NVIDIA
+
+【2026-12-21】英伟达也有模型中转服务，包含[免费模型](https://build.nvidia.com/models)
+- [glm-5-3-flash](https://build.nvidia.com/z-ai/glm-5-3-flash)
+- Kimi 3.1: [kimi-k3_1-pro](https://build.nvidia.com/moonshotai/kimi-k3_1-pro?setup=agents)
+
+```py
+import requests
+
+invoke_url = "https://integrate.api.nvidia.com/v1/chat/completions"
+stream = True
+
+headers = {
+    "Authorization": "Bearer $NVIDIA_API_KEY",
+    "Accept": "text/event-stream" if stream else "application/json",
+}
+
+payload = {
+  "model": "z-ai/glm-5.3-flash",
+  "max_tokens": 1024,
+  "stream": stream,
+  "temperature": 0.5,
+  "top_p": 1,
+  "frequency_penalty": 0,
+  "presence_penalty": 0,
+  "seed": 0,
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a helpful assistant."
+    },
+    {
+      "role": "user",
+      "content": "Which number is larger, 9.11 or 9.8?"
+    }
+  ]
+}
+
+response = requests.post(invoke_url, headers=headers, json=payload, stream=stream)
+if stream:
+    for line in response.iter_lines():
+        if line:
+            print(line.decode("utf-8"))
+else:
+    print(response.json())
 ```
 
 
