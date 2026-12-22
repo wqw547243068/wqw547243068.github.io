@@ -54,6 +54,12 @@ LLM 训练/微调工具
 - Unsloth：资源受限或追求极致效率的首选，大数据量微调速度显著领先，适合快速迭代和单卡优化。
 - ms-SWIFT：适用于ModelScope生态用户，依赖官方集成技术，可能在参数高效微调场景中表现突出
 
+选型
+- 跟 ModelScope 生态 / 多模态 / 超大模型全参 → ms-swift；
+- 要免代码 WebUI、社区资料最多 → LLaMA-Factory；
+- 单卡抠显存抢速度 → unsloth；
+- 深度改 RL 算法 → verl / TRL。
+
 作者：[zjp](https://juejin.cn/post/7493052429229850662)
 
 【2026-9-11】实测
