@@ -1,10 +1,10 @@
 ---
 layout: post
-title:  大模型工具调用 LLM Function Call 
+title:  LLM Function Call & MCP
 date:   2023-09-26 16:52:00
 categories: 大模型
 tags: gpt openai 函数调用 插件 plugin tool mcp 工具 rl
-excerpt: OpenAI Function call 开发、函数调用知识总结
+excerpt: Function call/MCP 开发、函数调用知识总结
 mathjax: true
 permalink: /function
 ---
@@ -35,6 +35,92 @@ GPT模型本身并不支持与外部系统、数据库或文件的实时交互�
 - [一文学会 OpenAI 的函数调用功能 Function Calling](https://zhuanlan.zhihu.com/p/641239259)
 - [OpenAI开发系列（十一）：Function calling功能的实际应用流程与案例解析](https://zhuanlan.zhihu.com/p/645501247)
 - [OpenAI开发系列（十二）：Function calling功能的流程优化与多轮对话实现](https://zhuanlan.zhihu.com/p/645732735)
+
+
+## Function Call vs MCP
+
+【2026-12-22】`RESTful API`、`Function Calling` 和 `MCP` 解决不同层面的问题，实际项目中经常一起使用。
+
+斯坦福课程：
+- 第一代 `RESTful API`：是面向人的 REST API：有端点和文档；每个服务各自鉴权；模型得自己读文档，手写请求；没有机器可读的约定。例子是 GET /v1/weather?city=SF。
+- 第二代 `Function Calling`：面向模型的函数调用：每个工具一份 JSON schema；模型输出工具名和参数；由 harness 校验参数并分发调用；schema 写在代码库里。例子是 {"name":"get_weather","arguments":{"city":"SF"}}。
+- 第三代 `MCP`：面向生态的 MCP：一套协议，任何客户端都能用；服务器暴露工具，资源和提示；在运行时发现有哪些工具；写一次，在不同的宿主应用里复用。例子是先 tools/list 再 tools/call。
+
+Function Calling 指大模型工具调用机制。
+
+| 对比项 | RESTful API | Function Calling | MCP |
+|---|---|---|---|
+| 核心问题 | 程序如何访问业务数据和功能 | 模型如何选择工具、生成调用参数 | AI 应用如何统一发现、连接和调用外部能力 |
+| 本质 | API 架构风格 | 模型与应用之间的工具调用机制 | 客户端与服务端之间的开放协议 |
+| 典型形式 | `GET /news?limit=5` | `get_news({"limit":5})` | `tools/list`、`tools/call` |
+| 谁执行业务逻辑 | API 服务端 | 应用或平台执行器 | MCP Server 或其下游系统 |
+| 工具如何提供 | 接口文档，常配合 OpenAPI | 应用向模型提交工具定义 | 客户端向 Server 获取工具列表和描述 |
+| 通信方式 | 通常基于 HTTP | 依赖模型 API 和运行框架 | 通常为 stdio 或 Streamable HTTP |
+| 主要价值 | 通用业务接口 | 让模型参与决定调用什么 | 让工具跨 AI 应用复用 |
+
+REST 强调资源、统一接口、无状态交互等约束；并非所有返回 JSON 的 HTTP API 都符合 REST。[REST 原始定义](https://www-dev.ics.uci.edu/~fielding/pubs/dissertation/rest_arch_style.htm)
+
+**用“查询最新 AI 新闻”理解三者**
+
+假设已经有新闻服务：
+
+```http
+GET /api/news?category=ai&limit=5
+```
+
+这是业务 API。普通网页、手机 App 和后台程序都可以调用。
+
+接入大模型时，你可以向模型提供一个工具定义：
+
+```json
+{
+  "name": "get_ai_news",
+  "description": "查询最新 AI 新闻",
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "limit": {"type": "integer"}
+    },
+    "required": ["limit"]
+  }
+}
+```
+
+用户说“给我五条最新 AI 新闻”，模型生成工具调用及参数。**应用负责执行 HTTP 请求，再将结果交回模型生成回答。**模型输出调用请求，本身不等于业务操作已经执行。[Function Calling 官方说明](https://developers.openai.com/api/docs/guides/function-calling)
+
+如果希望这项能力方便地接入多个 AI 应用，可以再提供一个 MCP Server，暴露 `get_ai_news` 工具。支持 MCP 的客户端通过协议发现工具并调用，Server 内部继续访问原来的新闻 API。MCP 还可提供资源和提示模板，并包含初始化与能力协商机制。[MCP 官方规范](https://modelcontextprotocol.io/specification/2025-06-18)
+
+常见组合如下：
+
+```mermaid
+flowchart LR
+    U[用户] --> A[AI 应用]
+    A <-->|工具定义、调用请求和结果| L[大模型]
+    A -->|通过 MCP Client 调用| M[MCP Server]
+    M -->|HTTP 请求| R[REST API]
+    R --> D[(业务数据)]
+```
+
+常见架构。应用也可以直接调用 REST API；MCP Server 也可以直接执行本地函数或查询数据库。
+
+各自边界
+- **REST API 不负责让模型理解业务。**你仍需提供清晰的工具描述、参数和结果映射。
+- **Function Calling 不自动提供业务连接。**鉴权、执行、超时、重试和结果回传通常需要应用或平台处理。
+- **MCP 不保证模型一定选对工具。**它统一连接和调用方式，工具设计、权限控制及业务正确性仍需实现。
+- **MCP 不会自动消除模型厂商差异。**宿主应用通常仍需将 MCP 工具转换成对应模型可用的工具定义。
+
+怎么选择
+
+| 场景 | 实践选择 |
+|---|---|
+| 给网页、App 和其他系统提供业务能力 | 先提供 REST API |
+| 自己开发一个 AI 助手，只调用少量固定接口 | Function Calling 直接对接 API |
+| 同一套工具需要供多个支持 MCP 的 AI 应用使用 | 增加 MCP Server |
+| 已有成熟 REST API，希望开放给 AI 使用 | 保留 API，在上层增加 MCP 适配 |
+| 只供本机 AI 使用的文件、脚本或开发工具 | 可直接做 stdio MCP，无需先建 REST API |
+
+
+
 
 ## Function call 介绍
 
