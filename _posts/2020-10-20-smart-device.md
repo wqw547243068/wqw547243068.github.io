@@ -3,7 +3,7 @@ layout: post
 title:  "智能硬件-Smart Device"
 date:   2020-10-20 20:30:00
 categories: 技术工具 新技术
-tags: Web HTTP MQTT IoT 物联网 智能家居 5G 智能音箱 纳什均衡 ZigBee adb otg 手机  电脑协同 分屏 边缘计算 硬件 对话 大模型 传感器 聆思 对话 嵌入式
+tags: Web HTTP MQTT IoT 物联网 智能家居 5G 智能音箱 纳什均衡 ZigBee adb otg 手机  电脑协同 分屏 边缘计算 硬件 对话 大模型 传感器 聆思 对话 嵌入式 vibe
 author : 鹤啸九天 
 excerpt: 嵌入式设备、智能硬件应用，如智能家居相关知识点
 mathjax: true
@@ -230,7 +230,7 @@ AI 硬件企业聚焦贴身、高频、持续感知场景，以健康管理、�
 
 ### 贝壳
 
-- 2019年6月，贝壳就成立了一只硬件团队Ke IoT Lab，主要围绕人、房、店三大核心数据触点，并在当年推出了智能硬件产品“贝刻手环”
+- 2019年6月，贝壳就成立硬件团队Ke IoT Lab，主要围绕人、房、店三大核心数据触点，并在当年推出了智能硬件产品“贝刻手环”
 - 2020年11月发布了升级款产品“贝刻手环Air”，一款面向房产经纪从业人员的智能手环产品。
 - 【2021-7-7】[贝壳发布智能家居品牌,让家装公司产品升级更高效](https://t.cj.sina.com.cn/articles/view/7504419610/1bf4c5b1a00100u6ow)
 
@@ -316,6 +316,36 @@ Home Assistant的发展速度极快，截至目前，已经可以兼容上千种
 - ![](https://imgconvert.csdnimg.cn/aHR0cDovL3MzLjUxY3RvLmNvbS93eWZzMDIvTTAwLzZGLzg5L3dLaW9tMVdmTlh5VHRYM2VBQUlkZC12MmFWQTE1Ny5qcGc?x-oss-process=image/format,png)
 
 ## 嵌入式设备
+
+
+### 工具
+
+
+#### OpenPE
+
+【2026-12-22】加州大学伯克利分校、MIT、UCLA、格拉斯哥大学、埃因霍温理工大学和西湖大学的研究人员联合开发了一款开源软件：OpenPE。面向电力电子工程师的 AI Native EDA 工作台。
+- GitHub：[OpenPE](https://github.com/Open-Power-Electronics/OpenPE)
+- 将 Codex、Claude Code、DeepSeek Harness 等 AI Agent 直接接入硬件设计环境，让 AI 具备读取、理解和修改工程文件的能力。
+
+目前已经集成功能：
+- 原理图设计与 PCB 布局
+- 元器件封装与三维建模
+- SPICE 电路瞬态仿真
+- PCB 热仿真
+- 寄生电阻、电感提取
+- EMC 电磁兼容风险分析
+- 电源完整性分析
+- 原生 KiCad 10 工程文件支持
+
+工程师还可以通过自然语言提出设计需求，让 Agent 参与工程修改，并对修改结果进行审核。
+
+未来 PCB 设计领域很可能迎来一场类似于软件编程的生产力革命。
+
+大量重复性的原理图绘制、元器件封装制作、PCB 布局布线、设计规则检查以及仿真调试工作，都有望逐步被 AI 自动化，设计效率也将得到大幅提升。
+
+部分低技术含量、重复性的工程工作可能会被淘汰，而工程师的核心竞争力将更多地集中在拓扑创新、系统设计、工程判断和实验验证上。
+
+Vibe Coding 已经开始改变软件开发，下一个会不会是 Vibe PCB？
 
 
 ### 主流开发板
@@ -459,6 +489,9 @@ Home Assistant的发展速度极快，截至目前，已经可以兼容上千种
 | LattePanda | LattePanda 3 Delta | Intel N5105 | ¥1500–2500 | Windows、工业自动化 |
 
 参考来源：[树莓派价格调整](https://www.tomshardware.com/raspberry-pi/component-shortages-drive-raspberry-pi-prices-up-to-23-percent-escalating-lpddr4-lpddr5-costs-trigger-the-third-price-hike-of-the-year)、[香橙派](https://spotpear.cn/index.php/index/product/detail/id/1324.html)、[NVIDIA](https://wwwstage.nvidia.cn/autonomous-machines/embedded-systems/jetson-orin/nano-super-developer-kit/)。
+
+
+
 
 
 ## 传感器
