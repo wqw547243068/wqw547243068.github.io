@@ -1,4 +1,30 @@
-
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DECODE — 把编码还原为文字</title>
+<style>
+:root{--paper:#f5f3ec;--ink:#233a33;--muted:#747d73;--line:#dcded3;--green:#245b45;--lime:#d9ed9a}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:"Trebuchet MS","Microsoft YaHei",sans-serif}body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.2;background-image:radial-gradient(#a8ab9a .6px,transparent .6px);background-size:7px 7px}main{position:relative;max-width:1240px;margin:auto;padding:36px 48px}header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:25px}.brand{font-size:20px;font-weight:800;letter-spacing:3px}.brand b{display:inline-grid;place-items:center;background:var(--ink);color:var(--lime);width:32px;height:32px;margin-right:12px;border-radius:9px;letter-spacing:0}.local{font-size:12px;color:var(--muted)}.local:before{content:"";display:inline-block;width:7px;height:7px;background:#629358;border-radius:50%;margin-right:8px}.intro{padding:55px 0 34px;display:flex;justify-content:space-between;gap:25px;align-items:flex-end}.eyebrow{font:11px Consolas,monospace;letter-spacing:2px;color:var(--green)}h1{font-size:clamp(30px,4vw,48px);letter-spacing:-2px;margin:14px 0 15px;font-weight:600}p{color:var(--muted);line-height:1.8;font-size:14px;margin:0}.pipeline{display:flex;align-items:center;gap:12px;white-space:nowrap;font:12px Consolas,monospace;padding-bottom:5px}.pipeline span{border:1px solid var(--line);padding:9px 12px;border-radius:6px}.pipeline em{font-style:normal;color:#8c978a}.workspace{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:#fffef9;box-shadow:0 16px 50px #233a3306}.editors{display:grid;grid-template-columns:1fr 1fr}.panel{min-width:0;padding:24px}.panel+.panel{border-left:1px solid var(--line);background:#fafbf6}.panelhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;gap:10px}.label{font-size:14px;font-weight:700}.number{font:11px Consolas,monospace;color:#8a9385;margin-right:10px}.actions{display:flex;gap:14px}button{font:inherit;cursor:pointer;transition:background .2s,transform .2s}button:active{transform:translateY(1px)}.textbtn{background:none;border:0;color:var(--muted);font-size:12px;padding:4px}.textbtn:hover{color:var(--green)}button:disabled{opacity:.4;cursor:default}textarea{width:100%;height:280px;resize:vertical;border:0;outline:none;background:transparent;color:var(--ink);font:14px/1.9 Consolas,"Microsoft YaHei",monospace;overflow-wrap:anywhere}textarea::placeholder{color:#a0a69a}textarea:focus-visible{outline:2px solid #7b9d80;outline-offset:6px;border-radius:3px}.panelbottom{display:flex;justify-content:space-between;color:#899182;font:11px Consolas,monospace;margin-top:15px}.toolbar{border-top:1px solid var(--line);padding:20px 24px;display:flex;justify-content:space-between;align-items:center;gap:20px}.options{display:flex;align-items:center;gap:9px;font-size:12px;color:var(--muted);cursor:pointer}input{accent-color:var(--green);width:15px;height:15px}.primary{background:var(--green);border:0;color:white;border-radius:9px;padding:13px 25px;font-size:14px;min-width:150px}.primary:hover{background:#184630}.primary span{margin-left:24px;color:var(--lime)}.feedback{padding:0 24px;color:#a33d2e;font-size:13px;line-height:1.7}.feedback:not(:empty){padding-bottom:18px}details{margin-top:18px;border:1px solid var(--line);border-radius:10px;background:#ffffff55}summary{padding:17px 20px;cursor:pointer;color:var(--muted);font-size:12px}pre{margin:0;padding:0 20px 20px;white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.8 Consolas,monospace;color:var(--ink);max-height:240px;overflow:auto}.notes{display:grid;grid-template-columns:repeat(3,1fr);gap:36px;margin-top:35px;padding-bottom:36px}.note{border-top:1px solid var(--line);padding-top:17px}.note strong{font-size:12px;font-weight:500}.note p{font-size:12px;margin-top:8px;line-height:1.9}footer{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:20px;color:#94998d;font:10px Consolas,"Microsoft YaHei",monospace;letter-spacing:1px}.toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);padding:12px 22px;border-radius:30px;background:var(--ink);color:white;font-size:13px;box-shadow:0 8px 30px #0002}.toast:empty{display:none}:focus-visible{outline:2px solid var(--green);outline-offset:3px}@media(max-width:800px){main{padding:24px}.intro{display:block;padding-top:36px}.pipeline{margin-top:24px}.notes{gap:20px}.editors{grid-template-columns:1fr}.panel+.panel{border-left:0;border-top:1px solid var(--line)}textarea{height:180px}.toolbar{flex-wrap:wrap}.primary{margin-left:auto}h1{letter-spacing:-1px}}@media(max-width:480px){main{padding:20px 15px}.local{font-size:10px}.brand{font-size:16px}.brand b{margin-right:7px}.panel{padding:20px}.notes{grid-template-columns:1fr;gap:16px}.primary{width:100%}.pipeline{font-size:11px;gap:8px}footer{font-size:9px;letter-spacing:0}}
+[hidden]{display:none!important}.pipeline{flex-wrap:wrap}.pipeline select{font:600 15px "Microsoft YaHei";background:#fffef9;color:var(--green);border:1px solid #99ad99;border-radius:9px;padding:12px 18px;cursor:pointer}.primary{margin-left:auto}
+.panelhead,.actions{flex-wrap:wrap}.actions{gap:8px}#importUrl{color:var(--green);font-weight:bold}
+dialog{width:min(460px,92vw);border:1px solid var(--line);border-radius:16px;padding:26px;color:var(--ink);background:#fffef9;box-shadow:0 20px 80px #10291e33}
+dialog::backdrop{background:#12291f66}dialog h2{font-size:20px;margin:0 0 12px}dialog p{font-size:13px}
+#sourceUrl{width:100%;height:44px;margin:16px 0;padding:10px;border:1px solid #aebbae;border-radius:7px;background:white;font:14px Consolas,monospace}
+#fetchError{color:#a33d2e}.dialogButtons{display:flex;align-items:center;margin-top:16px}#cancelImport{font-size:14px}
+@media(max-width:960px){.intro{display:block}.pipeline{margin-top:20px}}
+@media(max-width:800px){
+ .textbtn{min-height:44px;font-size:14px}.actions{gap:12px}
+ .panelhead{margin-bottom:10px}.intro{padding:26px 0 18px}
+ .pipeline select{flex:1;min-width:0;font-size:16px}
+ textarea,#sourceUrl{font-size:16px}textarea{height:clamp(130px,23vh,215px)}
+ .toolbar{gap:10px;padding:12px 20px}.options{min-height:40px}.primary{min-height:46px}
+ #hint{display:none}.toast{width:max-content;max-width:90vw}
+ }
+@media(max-width:520px){
+ .panel:first-child .panelhead{display:block}.actions{justify-content:space-between;margin-top:6px}
+ .panel{padding:16px}.toolbar .primary{width:100%}.pipeline{font-size:13px}
+ .eyebrow,footer span:last-child{display:none}dialog{padding:20px}
  }
 .workspace{background:linear-gradient(145deg,#efefe6,#e5e9df);box-shadow:inset 0 1px #fff,0 3px 0 #cdd3c7,0 18px 38px -18px #233a3340}
 .editors{gap:20px;padding:20px 20px 26px;perspective:1300px}
@@ -19,6 +45,92 @@
 @media(max-width:800px){.editors{padding:12px 10px 18px;gap:16px;grid-template-columns:minmax(0,1fr)}.panel{padding:15px}}
 @media(prefers-reduced-motion:reduce){.workspace *,.workspace *:after{animation:none!important;transition:none!important;transform:none!important}}
 </style>
+</head>
+<body>
+<main>
+ <header><div class="brand"><b>↳</b>DECODE</div><div class="local">本地处理 · 无需上传</div></header>
+ <section class="intro"><div><div class="eyebrow">A LITTLE TOOL FOR CLEARER TEXT</div><h1>让文字，回归可读。</h1><p>选择解码方式，粘贴内容，或点击「试试示例」。</p></div><label class="pipeline">解码方式<select id="mode" autocomplete="off"><option value="bu">Base64 → URL（默认）</option><option value="ub">URL → Base64</option><option value="b">Base64</option><option value="u">URL</option><option value="hex">十六进制 Hex</option><option value="unicode">Unicode 转义</option><option value="bin">二进制 Binary</option></select></label></section>
+ <section class="workspace" aria-label="解码工作区">
+  <div class="editors">
+   <div class="panel"><div class="panelhead"><label class="label" for="input"><span class="number">01</span>编码内容</label><div class="actions"><button class="textbtn" id="importUrl" aria-haspopup="dialog">从 URL 导入</button><button class="textbtn" id="sample">试试示例</button><button class="textbtn" id="clear">清空</button></div></div><textarea id="input" spellcheck="false" placeholder="在这里粘贴 Base64 编码…" aria-describedby="hint" autofocus></textarea><div class="panelbottom"><span id="inputCount">0 字符</span><span id="hint">Ctrl / ⌘ + Enter 解码</span></div></div>
+   <div class="panel"><div class="panelhead"><label class="label" for="output"><span class="number">02</span>解码结果</label><button class="textbtn" id="copy" disabled>复制结果 ↗</button></div><textarea id="output" readonly placeholder="清晰的文字，即将在这里出现。"></textarea><div class="panelbottom"><span id="outputCount">0 字符</span><span id="status" role="status">等待输入</span></div></div>
+  </div>
+  <div class="toolbar"><label class="options"><input type="checkbox" id="plus">将 URL 中的 + 转为空格</label><button class="primary" id="decode">开始解码<span>↗</span></button></div>
+  <div class="feedback" id="error" role="alert"></div>
+ </section>
+ <details><summary>查看中间结果 · Base64 解码后</summary><pre id="intermediate">完成解码后，这里将显示第一步的文本。</pre></details>
+ <section class="notes"><div class="note"><strong>01 — 顺序明确</strong><p>组合模式按箭头顺序解码，可展开查看第一步的结果。</p></div><div class="note"><strong>02 — 多一点兼容</strong><p>支持 UTF-8 中文、URL-safe Base64，以及缺少末尾补位的输入。</p></div><div class="note"><strong>03 — 隐私留在本地</strong><p>解码在本地完成。仅导入时访问指定链接，不上传输入框内容。</p></div></section>
+ <footer><span>DECODE / SIMPLE BY DESIGN</span><span>把复杂留给工具，把清晰留给你。</span></footer>
+</main><div class="toast" id="toast" role="status"></div>
+<dialog id="importDialog" aria-labelledby="importHeading">
+<form id="importForm" novalidate>
+<h2 id="importHeading">从 URL 导入</h2>
+<p>输入文本直链。读取成功后将替换输入框内容，并按当前方式解码。</p>
+<input id="sourceUrl" type="url" aria-label="文本链接" placeholder="https://gq.takewhile.win/subsubsub/sXFEMKdZd7jL5Era" autocomplete="off" autofocus>
+<p>目标网站需允许跨域读取。导入时不携带登录凭据。</p>
+<p id="fetchError" role="alert"></p>
+<div class="dialogButtons"><button type="button" class="textbtn" id="cancelImport">取消</button><button class="primary" id="fetchText">导入并解码</button></div>
+</form></dialog>
+<script>
+const $ = id => document.getElementById(id);
+let toastTimer;
+const modal=$('importDialog');
+let pending;
+$('importUrl').onclick=()=>{
+ $('fetchError').textContent='';
+ modal.showModal();
+ $('sourceUrl').select();
+};
+$('cancelImport').onclick=()=>modal.close();
+modal.onclose=()=>pending?.abort();
+$('importForm').onsubmit=async event=>{
+ event.preventDefault();
+ if(pending)return;
+ const error=$('fetchError'), button=$('fetchText');
+ error.textContent='';
+ let url;
+ try{
+  url=new URL($('sourceUrl').value.trim());
+  if(!['http:','https:'].includes(url.protocol)||url.username||url.password)throw Error();
+ }catch{
+  error.textContent='请输入完整的 HTTP 或 HTTPS 链接，且不要包含用户名或密码。';
+  return;
+ }
+ const controller=pending=new AbortController();
+ const timer=setTimeout(()=>controller.abort(),15000);
+ button.disabled=true;
+ button.textContent='正在读取…';
+ $('sourceUrl').readOnly=true;
+ try{
+  const response=await fetch(url,{signal:controller.signal,credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store'});
+  if(!response.ok)throw Error('读取失败，服务器返回 HTTP '+response.status+'。');
+  const content=await response.text();
+  if(!content.trim())throw Error('链接返回的内容为空，请检查地址。');
+  if(!modal.open||controller.signal.aborted)return;
+  $('input').value=content;
+  $('input').dispatchEvent(new Event('input'));
+  modal.close();
+  run();
+  notify('已导入链接内容');
+ }catch(e){
+  error.textContent=controller.signal.aborted?'读取超时，请重试。':e instanceof TypeError?'无法读取链接。请检查网络和跨域权限，或在浏览器打开链接后手动复制文本。':e.message;
+ }finally{
+  clearTimeout(timer);
+  pending=null;
+  button.disabled=false;
+  button.textContent='导入并解码';
+  $('sourceUrl').readOnly=false;
+ }
+};
+function notify(message){$('toast').textContent=message;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').textContent='',2200)}
+function resetResult(){ $('output').value='';$('outputCount').textContent='0 字符';$('copy').disabled=true;$('error').textContent='';$('status').textContent='等待解码';$('intermediate').textContent='完成解码后，这里将显示第一步的文本。' }
+function decodeBase64(value){
+ let normalized=value.replace(/\s/g,'').replace(/-/g,'+').replace(/_/g,'/');
+ if(!/^[A-Za-z0-9+/]*={0,2}$/.test(normalized)||normalized.length%4===1)throw new Error('Base64 格式无效，请检查字符或内容是否完整。');
+ if(normalized.includes('=')&&normalized.length%4!==0)throw new Error('Base64 补位无效，请检查末尾的 =。');
+ normalized=normalized.padEnd(Math.ceil(normalized.length/4)*4,'=');
+ let binary;try{binary=atob(normalized)}catch{throw new Error('Base64 格式无效，请检查输入内容。')}
+ try{return new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(binary,c=>c.charCodeAt(0)))}catch{throw new Error('Base64 已解码，但内容不是有效的 UTF-8 文本。此工具适用于文字内容。')}
 }
 const cards=document.querySelector('.editors');
 function animateCards(state){
@@ -28,8 +140,70 @@ function animateCards(state){
 }
 $('input').addEventListener('input',()=>cards.classList.remove('success','failure'));
 function run(){
+ resetResult();
+ if(!$('input').value.trim()){$('error').textContent='请先输入需要解码的内容。';$('input').focus();return}
+ try{
+  const mode=$('mode').value;
+  let result=$('input').value;
+  const steps=mode==='bu'||mode==='ub' ? [...mode] : [mode];
+  for(const [index,step] of steps.entries()){
+   result=decodeStep(step,result);
+   if(index===0 && steps.length===2)$('intermediate').textContent=result;
+  }
   $('output').value=result;$('outputCount').textContent=Array.from(result).length+' 字符';$('status').textContent='✓ 解码完成';$('copy').disabled=result.length===0;
   animateCards('success');
- }catch(error){$('error').textContent=error.message;$('status').textContent='解码失败'}
  }catch(error){$('error').textContent=error.message;$('status').textContent='解码失败';animateCards('failure')}
 }
+$('decode').addEventListener('click',run);
+$('input').addEventListener('input',()=>{resetResult();$('inputCount').textContent=Array.from($('input').value).length+' 字符';$('status').textContent=$('input').value?'等待解码':'等待输入'});
+$('plus').addEventListener('change',()=>{if($('input').value.trim())run()});
+const examples={
+ bu:['Base64 编码','SGVsbG8lMjBXb3JsZA=='],
+ ub:['URL 转义后的 Base64','SGVsbG8%3D'],
+ b:['Base64 编码','5L2g5aW9'],
+ u:['URL 百分号编码','%E4%BD%A0%E5%A5%BD%20World'],
+ hex:['十六进制 UTF-8 字节','E4 BD A0 E5 A5 BD'],
+ unicode:['Unicode 转义文本','\\u4F60\\u597D'],
+ bin:['二进制 UTF-8 字节','01001000 01101001']
+};
+function decodeStep(step,value){
+ if(step==='b')return decodeBase64(value);
+ if(step==='u'){
+  try{return decodeURIComponent($('plus').checked?value.replace(/\+/g,' '):value)}
+  catch{throw Error('URL 解码失败，请检查 % 转义和 UTF-8 字节。')}
+ }
+ if(step==='unicode'){
+  return value.replace(/\\u(?:\{([a-f\d]{1,6})\}|([a-f\d]{4}))|\\u/gi,(match,a,b)=>{
+   const code=parseInt(a||b,16);
+   if(!Number.isFinite(code)||code>0x10ffff)throw Error('Unicode 转义无效，请使用 \\u4F60 或 \\u{1F600} 格式。');
+   return String.fromCodePoint(code);
+  });
+ }
+ const hex=step==='hex', data=value.replace(/\s/g,'');
+ const chunks=data.match(hex?/[a-f\d]{2}/gi:/[01]{8}/g);
+ if(!chunks||chunks.join('')!==data)throw Error(hex?'每个字节需要两位十六进制数。':'每个字节需要八位二进制数。');
+ try{return new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(chunks,x=>parseInt(x,hex?16:2)))}
+ catch{throw Error('这些字节无法组成有效的 UTF-8 文本。')}
+}
+function selectMode(){
+ const mode=$('mode').value;
+ $('input').placeholder='请粘贴'+examples[mode][0]+'，例如 '+examples[mode][1];
+ $('plus').parentElement.hidden=!['bu','ub','u'].includes(mode);
+ document.querySelector('details').hidden=!['bu','ub'].includes(mode);
+ document.querySelector('summary').textContent='查看中间结果 · '+(mode==='ub'?'URL':'Base64')+' 解码后';
+ if($('input').value.trim())run();
+ else{resetResult();$('status').textContent='等待输入'}
+}
+$('mode').addEventListener('change',selectMode);
+selectMode();
+$('sample').addEventListener('click',()=>{$('input').value=examples[$('mode').value][1];$('input').dispatchEvent(new Event('input'));run()});
+$('clear').addEventListener('click',()=>{$('input').value='';$('input').dispatchEvent(new Event('input'));$('input').focus()});
+document.addEventListener('keydown',event=>{if(modal.open)return;if((event.ctrlKey||event.metaKey)&&event.key==='Enter'){event.preventDefault();run()}});
+$('copy').addEventListener('click',async()=>{
+ try{await navigator.clipboard.writeText($('output').value);notify('结果已复制')}catch{
+  $('output').focus();$('output').select();try{if(!document.execCommand('copy'))throw new Error();notify('结果已复制')}catch{notify('请按 Ctrl / ⌘ + C 复制选中的结果')}
+ }
+});
+</script>
+</body>
+</html>
