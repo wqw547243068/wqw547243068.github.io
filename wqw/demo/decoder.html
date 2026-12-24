@@ -1,62 +1,35 @@
-<!doctype html>
-<html lang="zh-CN">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>DECODE — 把编码还原为文字</title>
-<style>
-:root{--paper:#f5f3ec;--ink:#233a33;--muted:#747d73;--line:#dcded3;--green:#245b45;--lime:#d9ed9a}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:"Trebuchet MS","Microsoft YaHei",sans-serif}body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.2;background-image:radial-gradient(#a8ab9a .6px,transparent .6px);background-size:7px 7px}main{position:relative;max-width:1240px;margin:auto;padding:36px 48px}header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:25px}.brand{font-size:20px;font-weight:800;letter-spacing:3px}.brand b{display:inline-grid;place-items:center;background:var(--ink);color:var(--lime);width:32px;height:32px;margin-right:12px;border-radius:9px;letter-spacing:0}.local{font-size:12px;color:var(--muted)}.local:before{content:"";display:inline-block;width:7px;height:7px;background:#629358;border-radius:50%;margin-right:8px}.intro{padding:55px 0 34
-</style>
-</head>
-<body>
-<main>
- <header><div class="brand"><b>↳</b>DECODE</div><div class="local">本地处理 · 无需上传</div></header>
- <section class="intro"><div><div class="eyebrow">A LITTLE TOOL FOR CLEARER TEXT</div><h1>让文字，回归可读。</h1><p>粘贴编码内容，按顺序完成 Base64 与 URL 解码。</p></div><div class="pipeline" aria-label="解码顺序"><span>01 / Base64</span><em>→</em><span>02 / URL</span><em>→</em> 文本</div></section>
- <section class="workspace" aria-label="解码工作区">
-  <div class="editors">
-   <div class="panel"><div class="panelhead"><label class="label" for="input"><span class="number">01</span>编码内容</label><div class="actions"><button class="textbtn" id="sample">试试示例</button><button class="textbtn" id="clear">清空</button></div></div><textarea id="input" spellcheck="false" placeholder="在这里粘贴 Base64 编码…" aria-describedby="hint" autofocus></textarea><div class="panelbottom"><span id="inputCount">0 字符</span><span id="hint">Ctrl / ⌘ + Enter 解码</span></div></div>
-   <div class="panel"><div class="panelhead"><label class="label" for="output"><span class="number">02</span>解码结果</label><button class="textbtn" id="copy" disabled>复制结果 ↗</button></div><textarea id="output" readonly placeholder="清晰的文字，即将在这里出现。"></textarea><div class="panelbottom"><span id="outputCount">0 字符</span><span id="status" role="status">等待输入</span></div></div>
-  </div>
-  <div class="toolbar"><label class="options"><input type="checkbox" id="plus">将 URL 中的 + 转为空格</label><button class="primary" id="decode">开始解码<span>↗</span></button></div>
-  <div class="feedback" id="error" role="alert"></div>
- </section>
- <details><summary>查看中间结果 · Base64 解码后</summary><pre id="intermediate">完成解码后，这里将显示第一步的文本。</pre></details>
- <section class="notes"><div class="note"><strong>01 — 顺序明确</strong><p>先还原 Base64，再解析 URL 百分号编码。中间结果可展开查看。</p></div><div class="note"><strong>02 — 多一点兼容</strong><p>支持 UTF-8 中文、URL-safe Base64，以及缺少末尾补位的输入。</p></div><div class="note"><strong>03 — 隐私留在本地</strong><p>无需网络，无需登录。不上传输入，也不保存解码历史。</p></div></section>
- <footer><span>DECODE / SIMPLE BY DESIGN</span><span>把复杂留给工具，把清晰留给你。</span></footer>
-</main><div class="toast" id="toast" role="status"></div>
-<script>
-const $ = id => document.getElementById(id);
-let toastTimer;
-function notify(message){$('toast').textContent=message;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').textContent='',2200)}
-function resetResult(){ $('output').value='';$('outputCount').textContent='0 字符';$('copy').disabled=true;$('error').textContent='';$('status').textContent='等待解码';$('intermediate').textContent='完成解码后，这里将显示第一步的文本。' }
-function decodeBase64(value){
- let normalized=value.replace(/\s/g,'').replace(/-/g,'+').replace(/_/g,'/');
- if(!/^[A-Za-z0-9+/]*={0,2}$/.test(normalized)||normalized.length%4===1)throw new Error('Base64 格式无效，请检查字符或内容是否完整。');
- if(normalized.includes('=')&&normalized.length%4!==0)throw new Error('Base64 补位无效，请检查末尾的 =。');
- normalized=normalized.padEnd(Math.ceil(normalized.length/4)*4,'=');
- let binary;try{binary=atob(normalized)}catch{throw new Error('Base64 格式无效，请检查输入内容。')}
- try{return new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(binary,c=>c.charCodeAt(0)))}catch{throw new Error('Base64 已解码，但内容不是有效的 UTF-8 文本。此工具适用于文字内容。')}
-}
-function run(){
- resetResult();
- if(!$('input').value.trim()){$('error').textContent='请先输入需要解码的内容。';$('input').focus();return}
- try{
-  const first=decodeBase64($('input').value);$('intermediate').textContent=first;
-  let result;try{result=decodeURIComponent($('plus').checked?first.replace(/\+/g,' '):first)}catch{throw new Error('Base64 解码成功，但 URL 编码无效。请展开中间结果，检查 % 转义或 UTF-8 字节。')}
-  $('output').value=result;$('outputCount').textContent=Array.from(result).length+' 字符';$('status').textContent='✓ 解码完成';$('copy').disabled=result.length===0;
- }catch(error){$('error').textContent=error.message;$('status').textContent='解码失败'}
-}
-$('decode').addEventListener('click',run);
-$('input').addEventListener('input',()=>{resetResult();$('inputCount').textContent=Array.from($('input').value).length+' 字符';$('status').textContent=$('input').value?'等待解码':'等待输入'});
-$('plus').addEventListener('change',()=>{if($('input').value.trim())run()});
-$('sample').addEventListener('click',()=>{$('input').value=btoa(encodeURIComponent('你好，世界！\n让每一段编码，都有清晰的答案。'));$('input').dispatchEvent(new Event('input'));run()});
-$('clear').addEventListener('click',()=>{$('input').value='';$('input').dispatchEvent(new Event('input'));$('input').focus()});
-document.addEventListener('keydown',event=>{if((event.ctrlKey||event.metaKey)&&event.key==='Enter'){event.preventDefault();run()}});
-$('copy').addEventListener('click',async()=>{
- try{await navigator.clipboard.writeText($('output').value);notify('结果已复制')}catch{
-  $('output').focus();$('output').select();try{if(!document.execCommand('copy'))throw new Error();notify('结果已复制')}catch{notify('请按 Ctrl / ⌘ + C 复制选中的结果')}
+
  }
-});
-</script>
-</body>
-</html>
+.workspace{background:linear-gradient(145deg,#efefe6,#e5e9df);box-shadow:inset 0 1px #fff,0 3px 0 #cdd3c7,0 18px 38px -18px #233a3340}
+.editors{gap:20px;padding:20px 20px 26px;perspective:1300px}
+.panel,.panel+.panel{position:relative;border:1px solid #d4dbce;border-radius:14px;background:linear-gradient(155deg,#fff,#fffdf6);box-shadow:inset 0 1px white,0 4px 0 #d4d8cb,0 12px 18px -8px #243e3333;transition:transform .23s,box-shadow .23s}
+.panel+.panel{background:linear-gradient(145deg,#fcfff9,#f1f7ed);box-shadow:inset 0 1px white,0 4px 0 #c3d2bf,0 12px 18px -8px #243e3333}
+.toolbar,.feedback{background:#fffef9}
+.primary{box-shadow:0 3px 0 #143d2d,0 7px 12px #143d2d21}
+.primary:active{transform:translateY(2px);box-shadow:0 1px 0 #143d2d}
+@media(hover:hover) and (pointer:fine){.panel:hover{transform:translateY(-3px);box-shadow:0 6px 0 #cbd5c5,0 17px 24px -10px #243e3340}}
+.success .panel:first-child{animation:pressCard .36s ease}
+.success .panel+.panel{animation:revealCard .58s cubic-bezier(.2,.75,.26,1) both}
+.success .panel+.panel:after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(115deg,transparent 40%,#dbf4ac66 50%,transparent 60%) 100% 0/300% 100%;animation:shine .65s ease-out both}
+.failure .panel:first-child{animation:shakeCard .32s ease}
+@keyframes pressCard{45%{transform:translateY(4px) rotateY(2deg) scale(.986)}}
+@keyframes revealCard{0%,16%{transform:rotateX(-13deg) translateY(9px) scale(.965);opacity:.48}72%{transform:rotateX(2deg) translateY(-3px)}100%{transform:none;opacity:1}}
+@keyframes shine{to{background-position:0 0}}
+@keyframes shakeCard{25%,75%{transform:translateX(-3px)}50%{transform:translateX(3px)}}
+@media(max-width:800px){.editors{padding:12px 10px 18px;gap:16px;grid-template-columns:minmax(0,1fr)}.panel{padding:15px}}
+@media(prefers-reduced-motion:reduce){.workspace *,.workspace *:after{animation:none!important;transition:none!important;transform:none!important}}
+</style>
+}
+const cards=document.querySelector('.editors');
+function animateCards(state){
+ cards.classList.remove('success','failure');
+ void cards.offsetWidth;
+ cards.classList.add(state);
+}
+$('input').addEventListener('input',()=>cards.classList.remove('success','failure'));
+function run(){
+  $('output').value=result;$('outputCount').textContent=Array.from(result).length+' 字符';$('status').textContent='✓ 解码完成';$('copy').disabled=result.length===0;
+  animateCards('success');
+ }catch(error){$('error').textContent=error.message;$('status').textContent='解码失败'}
+ }catch(error){$('error').textContent=error.message;$('status').textContent='解码失败';animateCards('failure')}
+}
