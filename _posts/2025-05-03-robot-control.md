@@ -17,7 +17,6 @@ permalink: /robot_control
 # 机器人控制
 
 
-
 ## 学习教程
 
 站内专题
@@ -295,7 +294,9 @@ NodeHexa - 六足机器人（支持四足构型）：一架动作灵活、支持
 
 12岁山东日照莒县女孩`张雨馨`，就读于莒县三中。
 
-12月5日，在上海举行的DDC2026地瓜机器人黑客松比赛现场，张雨馨和仿生蝴蝶从近6000名全球参赛者中脱颖而出，获得二等奖及3万元奖金。
+12月5日，在上海举行的DDC [2026地瓜机器人黑客松比赛现场](https://www.bilibili.com/video/BV1dFCEzTE99/)，张雨馨和仿生蝴蝶从近6000名全球参赛者中脱颖而出，获得二等奖及3万元奖金。
+
+<iframe src="//player.bilibili.com/player.html?isOutside=true&aid=117760738728375&bvid=BV1dFCEzTE99&cid=44329537171&p=1" scrolling="no" border="0" frameborder="no" framespacing="0" allowfullscreen="true"  height="600" width="100%"></iframe>
 
 张雨馨的仿生蝴蝶没有采用旋翼结构，而是模拟自然界蝴蝶的扑翼飞行方式。
 
