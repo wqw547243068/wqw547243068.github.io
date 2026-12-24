@@ -126,6 +126,27 @@ Physical AI 真正普及的标志，可能不是街上出现多少台人形机�
 
 PS：Microduck 实际使用的是 RK3566 芯片
 
+#### 开源复现总结
+
+【2026-12-11】 [microduck 原版](https://github.com/pollen-robotics/microduck) [5个月复现版本](https://mp.weixin.qq.com/s/dO_m4qLVX4fy7v2eixjw_g)
+
+X 用户 Drunk(@Liu_zhongxisn) 的社区复刻和改版项目整理: 这只鸭子已经被网友攒出了 5 个版本, 从浏览器里的虚拟拆解,到会前滚翻的实物,全都有人做出来了,而且仓库全部公开。
+- 1、[HeyPCB](https://heypcb.ai/microduck) 在浏览器里拆鸭子(零硬件门槛)
+  - 把鸭子的电路板、机械结构、接线、装配全部搬进同一个网页工程。想改一版自己的设计,从这里看起最省事,一个元件都不用买。
+- 2、XGO-Duck 陆吾 Arduino 版(原版复刻的母本)
+  - 嘉立创鸭子是从这个版本改出来。陆吾用 Arduino UNO Q 带 15 个飞特舵机, 连鸭嘴都能单独控制。仓库里有可直接打印的结构件、零件清单和图解装配手册。
+  - 仓库: [xgoduck_hardware](https://github.com/LuwuDynamics/xgoduck_hardware)
+- 3、EasyDuck 嘉立创泰山派版(国产板复刻)
+  - 立创开发板团队在陆吾 XGO-Duck 的基础上换了泰山派 1M, 让小鸭在板子上自己跑行走模型,浏览器或手柄就能控制。控制软件开源,硬件工程和制作教程放在了立创开源广场。
+  - 软件仓库: [easyduck](https://github.com/jlckfb/easyduck)
+  - 硬件工程: [project_xyaqiktm](https://oshwhub.com/li-chuang-kai-fa-ban/project_xyaqiktm)
+- 4、AI-FanGe 树莓派版保姆教程(照着做就能装) 
+  - 树莓派 Zero 2 W。打印件怎么装、舵机怎么接、系统镜像怎么刷全写了出来,走路模型预装好。仓库开头就是整只鸭子的结构爆炸图,往下还有迈步的实机动图。
+  - 仓库: [Microduck-build-tutorial](https://github.com/AI-FanGe/Microduck-build-tutorial)
+- 5、fanhao375 会前滚翻的版本(玩法上限)
+  - 用瑞莎 ZERO 3W 和 15 个飞特 HD-1910 舵机,能在桌上走,还能往前翻一圈再自己站起来。作者做了一张可旋转的 3D 接线图,点到哪一步,对应的线就亮起来,自己装配时可以对照。
+  - 仓库: [microduck-replica](https://github.com/fanhao375/microduck-replica)
+
 
 #### 实现方法
 
@@ -140,6 +161,8 @@ PS：Microduck 实际使用的是 RK3566 芯片
   - 系统环境：Ubuntu 24.04 + NVIDIA 显卡
   - 推荐版本组合：Isaac Sim 6.0.1 搭配 Isaac Lab 3.0.0 beta2
   - 适合：物理仿真环境下完整模拟鸭子运动，训练强化学习运动策略，实现行走、翻滚、踢球等复杂动作，完成 “仿真训练→策略调试” 完整闭环。
+
+
 
 
 #### Open Duck Mini
