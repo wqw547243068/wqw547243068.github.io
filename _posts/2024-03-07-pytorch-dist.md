@@ -59,6 +59,40 @@ output = model(x)
 
 官方文档：[CUDA 使用说明](https://docs.pytorch.org/docs/stable/notes/cuda.html) · [Apple MPS 使用说明](https://docs.pytorch.org/docs/stable/notes/mps.html)
 
+```py
+import torch
+
+# https://docs.pytorch.ac.cn/docs/2.13/cuda.html
+
+print('GPU信息检测')
+torch.cuda.is_available() # True，是否启用gpu
+cuda_gpu =torch.cuda.is_available()
+
+# torch.cuda.empty_cache() # 清理GPU缓存
+
+if cuda_gpu:
+    gpu_num = torch.cuda.device_count()
+    print(f"恭喜, 有 {gpu_num} GPU!")
+    print('当前GPU编号: ', torch.cuda.current_device())#0
+    print('轮数\t编号\t型号\t温度\t设备地址') # 型号 'GeForce GTX 950M'、NVIDIA RTX A6000
+    print(torch.cuda.device_memory_used())
+    for i in range(gpu_num):
+        # 设置当前GPU
+        torch.cuda.set_device(i)
+        # 当前GPU信息
+        gpu_id = torch.cuda.current_device() # GPU 编号
+        gpu_type = torch.cuda.get_device_name(0) # GPU 型号
+        gpu_temp = torch.cuda.temperature(0) # GPU 型号
+        gpu_address = torch.cuda.device(i)
+        gpu_memory = torch.cuda.memory_summary(abbreviated=True)
+        gpu_memory_allocated = torch.cuda.memory_allocated() / 1024**2 # "MB 已分配"
+        gpu_memory_reserved = torch.cuda.memory_reserved()  / 1024**2 # "MB 已预留(PyTorch 缓存池)"
+        print(f'{i=}\t{gpu_id}\t{gpu_type}\t{gpu_temp}\t{gpu_address}')#<torch.cuda.device at 0x7efce0b3be0>
+    torch.cuda.set_device(0) # 恢复默认值
+    print('当前GPU编号: ', torch.cuda.current_device())#0
+else:
+    print("人生苦短，早用 GPU")
+```
 
 ### 检查 GPU 可用性
 
