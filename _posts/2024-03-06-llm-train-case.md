@@ -169,6 +169,12 @@ Parameters vs FLOPs: Scaling Laws for Optimal Sparsity for Mixture-of-Experts La
 主要从网页、数学、代码、通用四个方面讨论现有开源数据集。
 
 
+【2026-12-25】[OpenFrontier-10K](https://huggingface.co/datasets/aimar00/OpenFrontier-10K)，专门给小模型做后训练的数据集。
+
+用 Fable 5.2、Opus 5.5 和 Gemini 4 Neon 跑了大量高难度任务，整理出 10,051 条经过程序验证的 SFT 样本，97.4% 都带完整的推理过程。
+
+甚至连这些顶级模型做错的答案都给你留着，和正确答案配成对做 DPO。除此之外，还开源了 2,084 条带有 reward 和 advantage 标注的 rollout，供 GRPO 等强化学习实验使用。
+
 #### 3.1 网页
 
 网页数据将构成预训练中的核心语料。
