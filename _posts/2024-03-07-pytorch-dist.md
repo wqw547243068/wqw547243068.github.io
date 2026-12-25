@@ -59,6 +59,10 @@ output = model(x)
 
 官方文档：[CUDA 使用说明](https://docs.pytorch.org/docs/stable/notes/cuda.html) · [Apple MPS 使用说明](https://docs.pytorch.org/docs/stable/notes/mps.html)
 
+### 实测
+
+【2026-12-25】
+
 ```py
 import torch
 
@@ -93,6 +97,20 @@ if cuda_gpu:
 else:
     print("人生苦短，早用 GPU")
 ```
+
+输出
+
+```sh
+GPU信息检测
+恭喜, 有 2 GPU!
+当前GPU编号:  0
+轮数	编号	型号	温度	设备地址
+3014656
+i=0	0	NVIDIA RTX A6000	31	<torch.cuda.device object at 0x7f530a9e07d0>
+i=1	1	NVIDIA RTX A6000	32	<torch.cuda.device object at 0x7f52c418a660>
+当前GPU编号:  0
+```
+
 
 ### 检查 GPU 可用性
 
