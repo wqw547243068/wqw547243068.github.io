@@ -317,6 +317,17 @@ Home Assistant的发展速度极快，截至目前，已经可以兼容上千种
 
 ## 嵌入式设备
 
+### 单片机知识
+
+【2026-12-28】[小蔡Coding 系列视频](https://search.bilibili.com/all)
+- [四种电路板有什么区别？](https://www.bilibili.com/video/BV1jwSjzSESj)
+- [PCB是什么？小白从零看懂](https://www.bilibili.com/video/BV1LBkYzyEWs/)
+
+<iframe src="//player.bilibili.com/player.html?isOutside=true&aid=117851369244939&bvid=BV1jwSjzSESj&cid=44791892296&p=1" scrolling="no" border="0" frameborder="no" framespacing="0" allowfullscreen="true"></iframe>
+
+[PCB是什么？小白从零看懂](https://www.bilibili.com/video/BV1LBkYzyEWs/)
+
+<iframe src="//player.bilibili.com/player.html?isOutside=true&aid=117733358373737&bvid=BV1LBkYzyEWs&cid=44195776785&p=1" scrolling="no" border="0" frameborder="no" framespacing="0" allowfullscreen="true"></iframe>
 
 ### 工具
 
