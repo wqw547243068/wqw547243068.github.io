@@ -63,9 +63,10 @@ permalink: /ddpm
 ### 教程
 
 
+【2026-12-28】MIT 6.S184 《[Flow Matching and Diffusion Models](http://diffusion.csail.mit.edu/2026/index.html)》：2026 新版带完整讲义（arXiv:2506.02070）和 3 个 Colab 动手实验，5 讲从 ODE/SDE、Flow Matching、Score Matching/CFG、DiT/Latent Space 一路推到离散扩散 CTMC，结尾从零搭出 Latent Diffusion。
+
 视频
 - [扩散模型的原理是什么？为什么可以用它生成图片、视频、音乐等内容？](https://www.bilibili.com/video/BV1fS7nznEUf/)
- 
 
 <iframe src="//player.bilibili.com/player.html?isOutside=true&aid=114595750485272&bvid=BV1fS7nznEUf&cid=30226189134&p=1" scrolling="no" border="0" frameborder="no" framespacing="0" allowfullscreen="true"></iframe>
 
