@@ -256,7 +256,7 @@ Business Insider 统计数据显示，BAT 三家里，员工平均在职时长�
   - [ai-money-maker-handbook](https://github.com/XiaomingX/ai-money-maker-handbook)
 - 2）Awesome Remote Job —— 远程工作资源大全，收录远程招聘网站、Remote 公司、面试、社区、工具等，想找海外远程工作的很实用。 
   - [awesome-remote-job](https://github.com/lukasz-madon/awesome-remote-job)
-
+- 【2026-12-28】[BackDoor](https://backdoorai.app/remote-jobs)
 
 ### 挣钱行业
 
