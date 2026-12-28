@@ -301,6 +301,16 @@ AnyCar 系统包括: 数据收集、模型训练、微调部署。
 但这个创意本身就很让人振奋。原来让一台双足机器人能走路、能看见周围环境，所需的最低算力，可能就藏在你早已换下来的那部旧手机里。
 
 
+### 【2026-12-28】 XIAO-Robot-Lab 比 PhoneBot 好
+
+【2026-12-28】[小红书](https://www.xiaohongshu.com/explore/6b2fe958000000000901aa8e) AYproject 的 XIAO-Robot-Lab 开源项目，把旧安卓手机变成带 OLED 表情、语音互动和机械臂的桌面小机器人。
+- GitHub 代码仓库：[AYproject/XIAO-Robot-Lab](https://github.com/AYproject/XIAO-Robot-Lab)，直接搜这个仓库名就能找到
+- 手机 App：需要在 Google Play 商店搜索 "Spark Robot" 下载安装，用安卓手机登录即可使用
+- 硬件部分：3D 打印的机身支架和底盘需要自己打印或购买，项目仓库里有相关说明
+
+项目是完全开源，代码、固件和 APK 都可以免费下载，有一定动手基础就能自己搭一台
+
+
 ### 【2026-10-12】蜘蛛机器人
 
 NodeHexa - 六足机器人（支持四足构型）：一架动作灵活、支持基于智能体语音交互的开源六足机器人
