@@ -3,7 +3,7 @@ layout: post
 title:  "Pytorch 分布式实践"
 date:   2024-03-07 19:25:00
 categories: 深度学习
-tags: GPU Tensorflow Pytorch 并行计算 分布式 gpu
+tags: GPU Tensorflow Pytorch 并行计算 分布式 gpu cuda
 excerpt: 分布式训练代码实践知识点
 author: 鹤啸九天
 mathjax: true
@@ -26,7 +26,6 @@ Pytorch 官方资料
 
 【2026-12-17】PyTorch 中 GPU 使用方法
 - 模型、输入数据、标签以及计算过程中创建的相关 Tensor 保持在同一个设备上，PyTorch 就能自动完成对应设备上的计算。
-
 
 ```python
 device = torch.device(
@@ -446,6 +445,48 @@ CUDA out of memory
 x.numpy() # 错误
 x.detach().cpu().numpy() # 正确
 ```
+
+### CUDA 编程
+
+【2026-12-22】[AI Infra 必修课：手写算子，打通 CUDA 到 PyTorch 的全链路实战](https://mp.weixin.qq.com/s/CQg_Q4z1gdE49z1mu-0Ctg)
+
+以大模型最核心的矩阵乘法（GEMM，即 nn.Linear 底层引擎）为主线，手搓支持多精度的自定义 GPU 算子。完整实现前向乘积与反向梯度求导，自底向上走通从 CUDA C++ 核函数到顶层 PyTorch 调用的全栈闭环。
+
+PyTorch 底层框架与基础设施
+
+<img width="900" height="100%" alt="image" src="https://github.com/user-attachments/assets/79fd2fee-14a9-43e6-a84d-8ae7985149b4" />
+
+大模型训练与推理（如 vLLM）中，Python 只是 PyTorch 的“遥控器”，其真正的躯干和大脑完全由 `C++` 构建。编写自定义算子无需从零管理驱动、显存碎片或反向调度——PyTorch 底层已提供完整的 C++ 基础设施。
+
+结合架构图自顶向下看，PyTorch 为自定义算子提供了以下 6 大核心机制
+- cpp_extension 构建套件（异构编译打包）：自动探测 CUDA 与 PyTorch 路径，对齐 C++ ABI 标志，协同 nvcc 与 g++ 编译出 Python 可直接加载的 .so 动态库。（API：CUDAExtension、BuildExtension、`torch.ops.load_library()`）
+- Autograd 自动微分引擎（动态计算图大脑）：提供标准求导基类。前向拦截输入并保存上下文，反向自动将算子接入全局求导链。（API：`torch::autograd::Function`、`ctx->save_for_backward()`）
+- Dispatcher 调度中枢（多维位掩码路由）：依据张量设备与求导属性，按切面（AutogradCUDA → CUDA）动态分发调用，实现求导与计算彻底解耦。（API：TORCH_LIBRARY、TORCH_LIBRARY_IMPL）
+- ATen 张量引擎（数据结构与显存池）：torch::Tensor 仅是元数据外壳。ATen 负责合法性校验、向显存池申请无碎片空间，并剥出显存裸指针。（API：`torch::empty()`、`data_ptr()`、`TORCH_CHECK()`）
+- ATen Dispatch 分发器（运行时精度分发）：根据张量数据类型在运行时自动匹配 C++ 模板分支，省去冗长的类型判断。（API：`AT_DISPATCH_FLOATING_TYPES_AND2(...)`）
+- c10 基础底座库（硬件流与半精度底座）：将核函数发射至 PyTorch 当前活跃的 CUDA Stream 按序执行，并提供跨平台半精度映射。（API：`c10::cuda::getCurrentCUDAStream()`、at::Half、at::BFloat16）
+
+Python 调用如何穿透到硅片？
+
+<img width="900" height="100%" alt="image" src="https://github.com/user-attachments/assets/2b0ce50d-9d20-4533-8c89-3cb5c545af84" />
+
+一条计算指令如何从 Python 穿透控制面并落入 GPU 硅片：
+- 常规算子会走左侧 torch.compile 或 cuBLAS；
+- 而手写自定义算子走的是右侧旁路——由 PyTorch/ATen 直接驱动手写 CUDA C++ Kernel，直通底层发射接口并落入硬件执行。
+
+自顶向下看，整条调用链路横跨六层异构架构，运行时动作如下：
+- Python 顶层接口层（用户交互与集成）：加载底层 .so 共享库，暴露标准的 torch.ops 接口，接收张量并触发前向计算与反向求导。
+- 自动微分层（Autograd 动态计算图编织）：前向拦截输入并挂载 grad_fn 上下文；调用 backward() 时逆向遍历计算图并唤醒求导计算。
+- 核心调度中枢（Dispatcher & c10 位掩码路由）：依据张量的 DispatchKey（先命中 AutogradCUDA 建图，剥离后再路由至 CUDA 切面），精准转发给底层 C++ 实现。
+- 核心张量引擎层（ATen 视图与显存池管理）：校验设备、内存对齐与连续性，向显存池申请输出空间，匹配运行精度（FP32/FP16/BF16），剥出裸指针与活跃 cudaStream_t。
+- 定制 Kernel 计算层（CUDA C++ 并行算法核心）：配置 Grid/Block 线程网格，利用 128-bit SIMD 向量化访存合并内存事务，单指令吞吐多数据以压榨显存带宽。
+- 硬件、驱动与编译层（GPU SM & nvcc 硅片执行）：编译期由 nvcc 生成原生 SASS 机器码；运行期驱动将任务压入异步流，由 SM 调度 Warp 执行乘加指令并将结果写回显存（HBM）。
+
+💡 工程映射：把 CUDA 代码变成 torch.ops 的 4 个核心模块
+- 硬件执行层：.cu 核函数，对应第 1、2 层，编写运行在 GPU SM 上的核函数与启动器，负责并行网格配置、128-bit 向量化访存与核心数学计算。
+- 宿主胶水层：.cpp ATen 封装，对应第 3 层，运行在 CPU 端，负责张量校验、输出显存申请，并剥出底层裸指针（data_ptr）与 cudaStream_t 传递给核函数。
+- 框架分发与求导层：TORCH_LIBRARY 注册，对应第 4、5 层，通过注册宏与 torch::autograd::Function 绑定 CUDA 与 AutogradCUDA 双切面，赋予算子原生自动求导、动态图追踪与设备路由能力。
+- 混合编译层：setup.py 构建脚本，对应第 6 层封装，利用 cpp_extension 协同调用 g++ 与 nvcc，将源码编译打包为 Python 可直接加载的 .so 动态库。
 
 
 ## 分布式基础
