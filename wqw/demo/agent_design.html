@@ -1,0 +1,1539 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent 架构设计模式总结 · 从 ReAct 到多 Agent 协作</title>
+<meta name="description" content="面向工程落地的 Agent 架构设计模式地图：选型指南、单 Agent 推理模式、工作流编排、多 Agent 协作、上下文与安全治理。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<script>document.documentElement.classList.add('js');</script>
+<style>
+:root{
+  --bg:#0e0e11; --surface:#15151a; --surface-2:#1b1b21; --surface-3:#22222a;
+  --line:#262630; --line-2:#34343f;
+  --ink:#f2efe6; --ink-2:#b9b5aa; --muted:#7c7870;
+  --gold:#d9a84e; --gold-2:#f1cc7a; --gold-soft:rgba(217,168,78,.14); --gold-line:rgba(217,168,78,.45);
+  --fit:#5fc09a; --fit-soft:rgba(95,192,154,.15); --fit-ink:#9fe3c4;
+  --warn:#ec6f5a; --warn-soft:rgba(236,111,90,.16); --warn-ink:#f5b3a6;
+  --display:"Space Grotesk","Noto Sans SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  --sans:"Noto Sans SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --max:1440px;
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth; background:var(--bg)}
+body{
+  margin:0; color:var(--ink); font-family:var(--sans); font-size:16px; line-height:1.75;
+  -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+  background:radial-gradient(900px 420px at 50% -120px, rgba(217,168,78,.11), transparent 70%) var(--bg);
+}
+body::before{
+  content:""; position:fixed; inset:0; pointer-events:none; z-index:0; opacity:.045; mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+.wrap{max-width:var(--max); margin:0 auto; padding:0 48px; position:relative; z-index:1}
+h1,h2,h3{font-family:var(--display); font-weight:900; letter-spacing:-.015em; margin:0; line-height:1.2}
+a{color:var(--gold); text-decoration:none; background:linear-gradient(var(--gold),var(--gold)) no-repeat 0 100%/0 1px; transition:background-size .25s var(--ease), color .2s}
+a:hover{color:var(--gold-2); background-size:100% 1px}
+code{font-family:var(--mono); font-size:.86em; background:var(--surface-2); padding:1px 6px; border-radius:4px; color:var(--gold-2)}
+::selection{background:rgba(217,168,78,.35)}
+.wrap > *{position:relative}
+
+/* ---------- Key points ---------- */
+.k{padding:1px 5px; border-radius:4px; font-weight:500; -webkit-box-decoration-break:clone; box-decoration-break:clone}
+.k-core{background:var(--gold-soft); color:var(--gold-2)}
+.k-fit{background:var(--fit-soft); color:var(--fit-ink)}
+.k-warn{background:var(--warn-soft); color:var(--warn-ink)}
+.legend{display:flex; flex-wrap:wrap; gap:8px 18px; font-family:var(--mono); font-size:12px; color:var(--ink-2); margin:0 0 26px}
+.legend span{display:inline-flex; align-items:center; gap:8px}
+.legend i{width:12px; height:12px; border-radius:3px}
+.legend .c1{background:var(--gold-soft); border:1px solid var(--gold-line)}
+.legend .c2{background:var(--fit-soft); border:1px solid var(--fit)}
+.legend .c3{background:var(--warn-soft); border:1px solid var(--warn)}
+
+/* ---------- Hero ---------- */
+.hero{position:relative; overflow:hidden; border-bottom:1px solid var(--line)}
+.hero .wrap{padding-top:88px; padding-bottom:64px}
+.hero-grid{display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr); gap:64px; align-items:end}
+.kicker{font-family:var(--mono); font-size:12px; letter-spacing:.22em; text-transform:uppercase; color:var(--gold); margin:0 0 22px; display:flex; align-items:center; gap:14px}
+.kicker::before{content:""; width:40px; height:1px; background:var(--gold-line)}
+.hero h1{font-size:clamp(44px,5.6vw,80px); line-height:1.04; font-weight:900}
+.hero h1 .dot{color:var(--gold)}
+.lede{font-size:18px; color:var(--ink-2); max-width:640px; margin:24px 0 0; line-height:1.8}
+.meta{display:flex; flex-wrap:wrap; gap:8px 22px; margin-top:26px; font-family:var(--mono); font-size:12px; color:var(--muted)}
+.toolbar{display:flex; gap:10px; margin-top:30px}
+.btn{font-family:var(--mono); font-size:12px; color:var(--ink); background:transparent; border:1px solid var(--line-2); border-radius:999px; padding:9px 18px; cursor:pointer; transition:all .25s var(--ease)}
+.btn:hover{border-color:var(--gold); color:var(--gold-2)}
+.hero-art{margin:0; background:var(--surface); border:1px solid var(--line-2); border-radius:16px; padding:22px 22px 12px; box-shadow:inset 0 1px 0 rgba(255,255,255,.05), 0 30px 80px -50px rgba(0,0,0,.9); cursor:pointer; position:relative}
+.hero-art figcaption{font-family:var(--mono); font-size:11px; color:var(--muted); text-align:center; margin-top:12px; line-height:1.6}
+.dg-legend{display:flex; flex-wrap:wrap; gap:6px 16px; justify-content:center; margin-top:12px; font-family:var(--mono); font-size:11px; color:var(--ink-2)}
+.dg-legend i{display:inline-block; width:12px; height:12px; border-radius:3px; margin-right:6px; vertical-align:-2px}
+.dg-legend .k1{background:var(--ink)} .dg-legend .k2{background:var(--surface-3); border:1px solid var(--line-2)}
+.dg-legend .k3{background:var(--gold-soft); border:1px solid var(--gold-line)}
+.replay-hint{position:absolute; top:10px; right:12px; font-family:var(--mono); font-size:10px; letter-spacing:.1em; color:var(--muted); opacity:0; transition:opacity .2s}
+.hero-art:hover .replay-hint, figure.dgw:hover::after{opacity:1}
+
+/* ---------- Layout ---------- */
+.layout{display:grid; grid-template-columns:216px minmax(0,1fr); gap:64px; padding:56px 0 40px}
+.layout > main{min-width:0} /* let the table/figure grids shrink instead of overflowing the column */
+.tbl-wrap{max-width:100%}
+.toc{position:sticky; top:28px; align-self:start; font-size:13px}
+.toc .toc-t{font-family:var(--mono); font-size:11px; letter-spacing:.22em; color:var(--muted); margin:0 0 14px}
+.toc ol{list-style:none; margin:0; padding:0; border-left:1px solid var(--line)}
+.toc li{margin:0}
+.toc a{display:block; padding:6px 14px; color:var(--ink-2); background:none; border-bottom:0; border-left:2px solid transparent; margin-left:-1px; transition:color .2s, border-color .2s}
+.toc a:hover{color:var(--ink); background:none}
+.toc a.on{color:var(--gold-2); border-left-color:var(--gold); font-weight:500}
+.toc ol ol{margin:2px 0 6px 14px; border-left:0}
+.toc ol ol a{padding:3px 10px; font-size:12px; color:var(--muted)}
+.toc ol ol a.on{color:var(--ink)}
+
+/* ---------- Sections ---------- */
+section{margin-bottom:96px; scroll-margin-top:24px}
+.sec-h{display:flex; align-items:baseline; gap:18px; font-size:clamp(30px,3.2vw,44px); margin-bottom:10px}
+.sec-h .num{font-family:var(--mono); font-size:12px; letter-spacing:.2em; color:var(--gold); font-weight:500; transform:translateY(-6px)}
+.sec-h::after{content:""; flex:1; height:1px; background:var(--line-2); transform:translateY(-8px); position:relative}
+.sec-d{color:var(--ink-2); max-width:760px; margin:0 0 36px; font-size:15.5px}
+.sub-h{display:flex; align-items:baseline; gap:14px; font-size:26px; font-weight:900; margin:52px 0 8px; scroll-margin-top:24px}
+.sub-h .num{font-family:var(--mono); font-size:13px; color:var(--gold); font-weight:500}
+.sub-d{color:var(--ink-2); font-size:14.5px; margin:0 0 24px; max-width:780px}
+.callout{border-left:2px solid var(--gold); background:var(--surface); padding:16px 20px; margin:24px 0 0; font-size:14.5px; color:var(--ink-2); border-radius:0 10px 10px 0}
+.callout strong{color:var(--ink)}
+
+/* ---------- Cards ---------- */
+.grid4{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:18px}
+.card{background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:22px 22px 20px; box-shadow:inset 0 1px 0 rgba(255,255,255,.04); transition:border-color .25s}
+.card:hover{border-color:var(--line-2)}
+.card h3{font-size:18px; margin-bottom:8px; font-weight:700}
+.card .tag{font-family:var(--mono); font-size:11px; color:var(--gold); letter-spacing:.12em; margin-bottom:10px}
+.card p{font-size:14px; color:var(--ink-2); margin:0}
+.vs{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px}
+figure.dgw{position:relative; margin:12px 0 6px; cursor:pointer}
+figure.dgw svg, .hero-art svg{max-width:520px; margin:0 auto}
+@media (max-width:820px){ .pat-b figure svg{max-width:380px; margin:0 auto} }
+figure.dgw::after{content:"↻ 重播"; position:absolute; top:6px; right:8px; font-family:var(--mono); font-size:10px; letter-spacing:.1em; color:var(--muted); opacity:0; transition:opacity .2s; pointer-events:none}
+
+/* ---------- Pattern cards ---------- */
+.chips{display:flex; flex-wrap:wrap; gap:8px; margin:0 0 14px}
+.chip{font-family:var(--mono); font-size:12px; padding:7px 14px; border-radius:999px; border:1px solid var(--line-2); background:transparent; color:var(--ink); cursor:pointer; transition:all .2s var(--ease)}
+.chip:hover{border-color:var(--gold-line); color:var(--gold-2)}
+.chip[aria-pressed="true"]{background:var(--gold); color:#141414; border-color:var(--gold)}
+.pat{background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:28px 30px 26px; margin-bottom:20px; scroll-margin-top:24px; box-shadow:inset 0 1px 0 rgba(255,255,255,.04); transition:border-color .25s, box-shadow .25s}
+.pat:hover{border-color:var(--line-2); box-shadow:inset 0 1px 0 rgba(255,255,255,.05), 0 20px 50px -40px rgba(0,0,0,.8)}
+.pat[hidden]{display:none}
+.pat.flash{border-color:var(--gold); box-shadow:0 0 0 3px var(--gold-soft)}
+.pat-h{display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:8px 16px; align-items:baseline; margin-bottom:20px; padding-bottom:14px; border-bottom:1px solid var(--line)}
+.pat-h .idx{font-family:var(--mono); font-size:11px; color:var(--gold); letter-spacing:.12em; white-space:nowrap}
+.pat-h h3{font-size:26px; font-weight:900}
+.pat-h h3 .en{font-family:var(--mono); font-size:12px; color:var(--muted); font-weight:500; margin-left:12px; letter-spacing:.04em}
+.pat-h .badges{display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end}
+.badge{font-family:var(--mono); font-size:10.5px; color:var(--ink-2); border:1px solid var(--line-2); border-radius:4px; padding:2px 7px; white-space:nowrap}
+.pat-b{display:block}
+.pat-b figure{margin:0 0 24px; background:var(--bg); border:1px solid var(--line); border-radius:12px; padding:22px 16px 12px; text-align:center}
+.pat-b figure svg{max-width:520px; margin:0 auto}
+.pat-b figure figcaption{font-family:var(--mono); font-size:11px; color:var(--muted); margin-top:10px; line-height:1.6; text-align:center}
+.pat-b .lead{font-size:17px; color:var(--ink); margin:0 0 14px; line-height:1.65; font-weight:500; max-width:1000px}
+dl.spec{display:grid; grid-template-columns:60px minmax(0,1fr) 60px minmax(0,1fr); gap:12px 40px; font-size:14px}
+dl.spec dt{font-family:var(--mono); font-size:11px; color:var(--gold); padding-top:4px; letter-spacing:.08em}
+dl.spec dd{margin:0; color:var(--ink-2); line-height:1.7}
+dl.spec dd b{color:var(--ink); font-weight:500}
+
+/* ---------- Diagrams ---------- */
+.dg{display:block; width:100%; height:auto}
+.dg .n{fill:var(--surface-2); stroke:var(--line-2); stroke-width:1}
+.dg .nk{fill:var(--ink); stroke:var(--ink); stroke-width:1}
+.dg .na{fill:var(--gold-soft); stroke:var(--gold-line); stroke-width:1}
+.dg .nt{fill:var(--fit-soft); stroke:var(--fit); stroke-width:1}
+.dg .t{font-family:var(--sans); font-size:12px; font-weight:500; fill:var(--ink); text-anchor:middle}
+.dg .tk{fill:#111114}
+.dg .lbl{font-family:var(--mono); font-size:10.5px; fill:var(--muted); text-anchor:middle}
+.dg .lbl.s{text-anchor:start}
+.dg .l{fill:none; stroke:var(--ink-2); stroke-width:1.2; marker-end:url(#ah)}
+.dg .lb{fill:none; stroke:var(--ink-2); stroke-width:1.2; marker-start:url(#ah); marker-end:url(#ah)}
+.dg .ld{fill:none; stroke:var(--gold); stroke-width:1.2; stroke-dasharray:4 3; marker-end:url(#ahd)}
+.mk{fill:var(--ink-2)} .mk-acc{fill:var(--gold)}
+.pulse{fill:none; stroke:var(--gold-2); stroke-width:2.4; stroke-linecap:round; stroke-dasharray:14 86; stroke-dashoffset:0; opacity:0; pointer-events:none}
+.pulse-d{stroke:var(--gold); stroke-width:2; stroke-dasharray:10 90}
+
+/* ---------- Panorama (architecture landscape) ---------- */
+.pano{margin:0 0 40px; background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:18px 20px 10px; overflow-x:auto; position:relative; cursor:pointer; box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+.pano svg{display:block; min-width:1000px; width:100%; height:auto}
+.pano::after{content:"↻ 重播"; position:absolute; top:12px; right:16px; font-family:var(--mono); font-size:10px; letter-spacing:.1em; color:var(--muted); opacity:0; transition:opacity .2s; pointer-events:none}
+.pano:hover::after{opacity:1}
+.pn-h{font-family:var(--mono); font-size:10.5px; fill:var(--muted); text-anchor:start}
+.dg .lane{fill:var(--bg); stroke:var(--line); stroke-width:1}
+.lane-l{font-family:var(--mono); font-size:20px; font-weight:500; text-anchor:start}
+.lane-n{font-family:var(--sans); font-size:11px; fill:var(--ink-2); text-anchor:start}
+.cA{fill:var(--gold)} .cB{fill:var(--fit)} .cC{fill:var(--ink-2)} .cD{fill:var(--warn)} .cE{fill:var(--gold-2)}
+.mn{cursor:pointer; outline:none}
+.mr{fill:var(--surface); stroke:var(--line-2); stroke-width:1; transition:fill .2s, stroke .2s}
+.mtop{fill:none; stroke-width:2}
+.mtop.cA{stroke:var(--gold)} .mtop.cB{stroke:var(--fit)} .mtop.cC{stroke:var(--ink-2)} .mtop.cD{stroke:var(--warn)} .mtop.cE{stroke:var(--gold-2)}
+.js .dg .mtop{opacity:0}
+.in .dg .mtop{animation:fade .4s ease-out forwards; animation-delay:calc(var(--i,0)*80ms + 60ms)}
+.mn:hover .mr, .mn:focus .mr, .mn.hl .mr{stroke:var(--gold); fill:var(--surface-3)}
+.mn-name{font-family:var(--display); font-size:12.5px; font-weight:700; fill:var(--ink); text-anchor:start}
+.mn-date{font-family:var(--mono); font-size:10px; fill:var(--muted); text-anchor:start}
+.mn-plus{font-family:var(--sans); font-size:11px; fill:var(--fit-ink); text-anchor:start}
+.mn-minus{font-family:var(--sans); font-size:11px; fill:var(--warn-ink); text-anchor:start}
+.pe{fill:none; stroke:var(--gold); stroke-width:1.2; stroke-dasharray:5 4; marker-end:url(#ahd); transition:opacity .2s}
+.in .pe{animation:peflow 1.1s linear infinite}
+@keyframes peflow{to{stroke-dashoffset:-9}}
+.pl{font-family:var(--mono); font-size:10px; fill:var(--gold-2); text-anchor:middle}
+.pano.dim .mn{opacity:.3}
+.pano.dim .mn.hl{opacity:1}
+.pano.dim .pe{opacity:0}
+.pano.dim .pe.hl{opacity:1}
+.pano.dim .pl{visibility:hidden}
+.pano.dim .pl.hl{visibility:visible}
+.js .pe{opacity:0; transition:opacity .4s .9s}
+.in .pe{opacity:1; transition-delay:0s}
+.pano.dim .pe{transition-delay:0s}
+.js .dg rect.lane{transform:none}
+.in .dg rect.lane{animation:fade .6s ease-out forwards; animation-delay:0ms}
+
+/* diagram motion (JS adds .in when in view) */
+.js .dg rect, .js .dg polygon{opacity:0; transform:scale(.94); transform-box:fill-box; transform-origin:center}
+.js .dg text{opacity:0}
+.js .dg .l, .js .dg .lb{stroke-dasharray:1; stroke-dashoffset:1}
+.js .dg .ld{opacity:0}
+.in .dg rect, .in .dg polygon{animation:node .55s var(--ease) forwards; animation-delay:calc(var(--i,0)*80ms + 60ms)}
+.in .dg text{animation:fade .45s ease-out forwards; animation-delay:calc(var(--i,0)*80ms + 200ms)}
+.in .dg .l, .in .dg .lb{animation:draw .6s ease-out forwards; animation-delay:calc(var(--j,0)*70ms + 420ms)}
+.in .dg .ld{animation:fade .4s ease-out forwards; animation-delay:calc(var(--j,0)*70ms + 480ms)}
+.in .pulse{opacity:0; animation:comet 2.6s linear infinite; animation-delay:1.1s}
+.in .pulse-d{animation:cometD 3.2s linear infinite; animation-delay:1.4s}
+@keyframes node{to{opacity:1; transform:none}}
+@keyframes fade{to{opacity:1}}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes comet{0%{stroke-dashoffset:0; opacity:0} 10%{opacity:1} 88%{opacity:1} 100%{stroke-dashoffset:-86; opacity:0}}
+@keyframes cometD{0%{stroke-dashoffset:0; opacity:0} 10%{opacity:1} 88%{opacity:1} 100%{stroke-dashoffset:-90; opacity:0}}
+
+/* scroll reveal */
+.js .reveal{opacity:0; transform:translateY(14px); transition:opacity .6s var(--ease), transform .6s var(--ease)}
+.js .reveal.in{opacity:1; transform:none}
+.js .hero-text > *{animation:rise .8s var(--ease) both}
+.js .hero-text > *:nth-child(2){animation-delay:.08s} .js .hero-text > *:nth-child(3){animation-delay:.16s}
+.js .hero-text > *:nth-child(4){animation-delay:.24s} .js .hero-text > *:nth-child(5){animation-delay:.32s}
+@keyframes rise{from{opacity:0; transform:translateY(16px)} to{opacity:1; transform:none}}
+
+/* ---------- Table ---------- */
+.tbl-wrap{overflow-x:auto; border:1px solid var(--line); border-radius:14px; background:var(--surface)}
+table{border-collapse:collapse; width:100%; font-size:13.5px; min-width:760px}
+th,td{text-align:left; padding:12px 16px; border-bottom:1px solid var(--line); vertical-align:top; line-height:1.55}
+th{font-family:var(--mono); font-size:10.5px; letter-spacing:.14em; color:var(--gold); font-weight:500; background:var(--surface-2); white-space:nowrap}
+tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:var(--surface-2)}
+td.p{font-weight:500; color:var(--ink); white-space:nowrap}
+td .lvl{font-family:var(--mono); font-size:11px; color:var(--ink-2)}
+.pill{display:inline-block; font-family:var(--mono); font-size:10.5px; padding:1px 7px; border-radius:4px; border:1px solid var(--line-2); color:var(--ink-2)}
+.pill.y{border-color:var(--gold-line); color:var(--gold-2); background:var(--gold-soft)}
+.pill.t{border-color:var(--fit); color:var(--fit-ink); background:var(--fit-soft)}
+.pill.n{border-color:var(--warn); color:var(--warn-ink); background:var(--warn-soft)}
+
+/* ---------- Decision tree ---------- */
+.dtree{background:var(--surface); border:1px solid var(--line); border-radius:16px; overflow:hidden; box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+.dtree-bar{display:flex; justify-content:space-between; align-items:center; gap:12px; padding:14px 20px; border-bottom:1px solid var(--line); font-family:var(--mono); font-size:12px; color:var(--ink-2); line-height:1.6}
+.dtree-crumb b{color:var(--gold-2); font-weight:500}
+.dtree-svg{overflow-x:auto; padding:10px 14px 6px}
+.dtree-svg svg{display:block; width:100%; min-width:960px; height:auto}
+.dg .qn{fill:var(--surface); stroke:var(--line-2); transition:opacity .25s, stroke .2s}
+.dg .qn.cur{stroke:var(--gold); stroke-width:1.6}
+.dg .lf{fill:var(--surface-2); stroke:var(--line-2); cursor:pointer; transition:opacity .25s, fill .2s, stroke .2s}
+.dg .lf:hover{stroke:var(--gold-line)}
+.dg .lf.on{fill:var(--gold-soft); stroke:var(--gold)}
+.dg .qt{font-family:var(--sans); font-size:11.5px; font-weight:500; fill:var(--ink); text-anchor:middle}
+.dg .lt{font-family:var(--display); font-size:12.5px; font-weight:700; fill:var(--ink); text-anchor:middle}
+.dg .e{fill:none; stroke:var(--line-2); stroke-width:1.3; marker-end:url(#ah); transition:opacity .3s}
+.dg .e.on{stroke:var(--gold); stroke-width:2; stroke-dasharray:7 5; animation:flow 1s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-12}}
+.js .dg .e{opacity:0}
+.in .dg .e{opacity:1}
+.dtree.dim .dg .qn, .dtree.dim .dg .lf, .dtree.dim .dg .e, .dtree.dim .dg .el, .dtree.dim .dg .qt, .dtree.dim .dg .lt{opacity:.3; transition:opacity .25s}
+.dtree.dim .dg .qn.on, .dtree.dim .dg .lf.on, .dtree.dim .dg .e.on, .dtree.dim .dg .el.on, .dtree.dim .dg .qt.on, .dtree.dim .dg .lt.on{opacity:1}
+.dg .hit{fill:none; stroke:transparent; stroke-width:24; pointer-events:stroke; cursor:pointer; outline:none}
+.dg .hit:focus-visible{stroke:var(--gold-soft)}
+.dg .el{font-family:var(--mono); font-size:11px; fill:var(--ink-2); text-anchor:middle; cursor:pointer; transition:opacity .25s}
+.dg .el:hover{fill:var(--gold-2)}
+.dg .el.on{fill:var(--gold-2); font-weight:500}
+.dtree-leaf{padding:18px 22px 20px; border-top:1px solid var(--line); background:linear-gradient(135deg, var(--gold-soft), transparent 70%) var(--surface)}
+.dtree-leaf[hidden]{display:none}
+.dtree-leaf .dl-k{font-family:var(--mono); font-size:11px; letter-spacing:.2em; color:var(--gold); text-transform:uppercase; margin:0 0 6px}
+.dtree-leaf .dl-t{font-family:var(--display); font-size:22px; font-weight:900; margin:0 0 6px; color:var(--ink)}
+.dtree-leaf .dl-why{margin:0 0 14px; color:var(--ink-2); font-size:14.5px; max-width:760px}
+.dtree-leaf .dl-items{display:flex; flex-wrap:wrap; gap:10px}
+
+/* ---------- Table → modal ---------- */
+.tbl-hint{font-family:var(--mono); font-size:11.5px; color:var(--muted); margin:12px 2px 0}
+table tbody tr[data-target]{cursor:pointer}
+table tbody tr[data-target] td.p{color:var(--gold-2)}
+table tbody tr[data-target] td.p::after{content:" ↗"; font-family:var(--mono); font-size:11px; color:var(--muted)}
+table tbody tr[data-target]:hover td.p::after{color:var(--gold-2)}
+table tbody tr[data-target]:focus-visible{outline:2px solid var(--gold); outline-offset:-2px}
+.visually-hidden{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
+html:has(dialog[open]){overflow:hidden}
+.modal{width:min(920px, calc(100vw - 32px)); max-height:calc(100vh - 48px); overflow:auto; background:var(--surface); color:var(--ink); border:1px solid var(--line-2); border-radius:16px; padding:0; box-shadow:0 40px 120px -30px rgba(0,0,0,.9); margin:auto}
+.modal::backdrop{background:rgba(8,8,10,.72); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px)}
+.modal[open]{animation:modalIn .28s var(--ease)}
+@keyframes modalIn{from{opacity:0; transform:translateY(14px) scale(.985)} to{opacity:1; transform:none}}
+.modal-head{position:sticky; top:0; z-index:1; display:flex; align-items:center; justify-content:space-between; gap:16px; padding:16px 24px; background:var(--surface); border-bottom:1px solid var(--line)}
+.modal-kicker{font-family:var(--mono); font-size:11px; letter-spacing:.2em; color:var(--gold); margin:0; text-transform:uppercase}
+.modal-body{padding:14px 24px 4px}
+.modal-body .pat{border:0; background:transparent; padding:0; margin:0; box-shadow:none}
+.modal-body .pat figure svg{max-width:460px}
+.modal-body dl.spec{grid-template-columns:60px minmax(0,1fr); max-width:760px}
+.btn:focus-visible{outline:2px solid var(--gold); outline-offset:2px}
+.modal-foot{position:sticky; bottom:0; z-index:1; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 24px; background:var(--surface); border-top:1px solid var(--line)}
+.modal-nav{display:flex; gap:8px}
+.btn-gold{border-color:var(--gold); color:var(--gold-2)}
+.btn-gold:hover{background:var(--gold); color:#141414}
+@media (max-width:640px){
+  .modal{width:calc(100vw - 20px); max-height:calc(100vh - 24px)}
+  .modal-head,.modal-body,.modal-foot{padding-left:14px; padding-right:14px}
+  .modal-foot{flex-wrap:wrap}
+}
+@media (prefers-reduced-motion: reduce){.modal[open]{animation:none}}
+
+/* ---------- Practices & refs ---------- */
+.prac{counter-reset:pc; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px}
+.prac .card{counter-increment:pc; position:relative; padding-top:34px}
+.prac .card::before{content:counter(pc,decimal-leading-zero); position:absolute; top:20px; left:22px; font-family:var(--mono); font-size:11px; color:var(--gold); letter-spacing:.12em}
+.prac .card h3{font-size:16px}
+ol.refs{padding:0; margin:0; list-style:none; counter-reset:rf; columns:2; column-gap:40px}
+ol.refs li{counter-increment:rf; break-inside:avoid; margin-bottom:12px; font-size:14px; color:var(--ink-2); padding-left:36px; position:relative}
+ol.refs li::before{content:counter(rf,decimal-leading-zero); position:absolute; left:0; top:4px; font-family:var(--mono); font-size:11px; color:var(--gold)}
+ol.refs b{color:var(--ink); font-weight:500}
+ol.refs .a{display:block; font-family:var(--mono); font-size:11.5px; color:var(--muted); margin-top:2px}
+ol.refs .a a{color:var(--ink-2)} ol.refs .a a:hover{color:var(--gold-2)}
+footer{border-top:1px solid var(--line); padding:28px 0 56px; color:var(--muted); font-family:var(--mono); font-size:12px; display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap}
+
+/* ---------- Responsive ---------- */
+@media (max-width:1180px){
+  .grid4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .prac{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:900px){
+  dl.spec{grid-template-columns:60px minmax(0,1fr)}
+}
+@media (max-width:1024px){
+  .layout{grid-template-columns:1fr; gap:28px; padding-top:32px}
+  .toc{position:static}
+  .toc ol{display:flex; flex-wrap:wrap; gap:6px; border-left:0}
+  .toc a{padding:6px 12px; border:1px solid var(--line); border-radius:999px; margin-left:0}
+  .toc a.on{border-color:var(--gold-line); border-left:1px solid var(--gold-line)}
+  .toc ol ol{display:none}
+  .hero-grid{grid-template-columns:1fr; gap:36px}
+}
+@media (max-width:820px){
+  .wrap{padding:0 20px}
+  .hero .wrap{padding-top:56px}
+  .pat-h{grid-template-columns:auto minmax(0,1fr)}
+  .pat-h .badges{grid-column:1 / -1; justify-content:flex-start}
+  .grid2,.vs,.pick{grid-template-columns:1fr}
+  .pick-out{border-left:0; padding-left:0; border-top:1px solid var(--line); padding-top:22px}
+  .prac,.grid4{grid-template-columns:1fr}
+  ol.refs{columns:1}
+  .sec-h::after{display:none}
+}
+@media (prefers-reduced-motion: reduce){
+  .js .dg rect, .js .dg polygon, .js .dg text, .js .dg .l, .js .dg .lb, .js .dg .ld, .js .dg .mtop, .js .pe{opacity:1 !important; transform:none !important; animation:none !important; stroke-dashoffset:0 !important; transition:none !important}
+  .js .dg .l, .js .dg .lb{stroke-dasharray:none !important}
+  .pulse{display:none}
+  .js .reveal, .js .hero-text > *{opacity:1 !important; transform:none !important; animation:none !important; transition:none !important}
+  html{scroll-behavior:auto}
+}
+@media print{
+  :root{--bg:#fff; --surface:#fff; --surface-2:#f3f3f3; --surface-3:#eee; --line:#ddd; --line-2:#bbb; --ink:#111; --ink-2:#333; --muted:#666; --gold:#8a6a20; --gold-2:#6b5218; --gold-soft:#f6eedb; --gold-line:#b59a55; --fit-soft:#e3f4ee; --fit:#2d8a6a; --warn-soft:#fde7e3; --warn:#b84a38; --fit-ink:#1d6b50; --warn-ink:#8a2f20}
+  body{background:#fff} body::before{display:none}
+  .toc,.chips,.toolbar,.replay-hint,figure.dgw::after{display:none !important}
+  .layout{grid-template-columns:1fr}
+  .js .dg rect,.js .dg polygon,.js .dg text,.js .dg .l,.js .dg .lb,.js .dg .ld,.js .dg .mtop,.js .pe,.js .reveal{opacity:1 !important; transform:none !important; animation:none !important; stroke-dashoffset:0 !important; transition:none !important}
+  .js .dg .l, .js .dg .lb{stroke-dasharray:none !important}
+  .pulse{display:none}
+  .pat,.card,.pick,.tbl-wrap,.motto,.pano{break-inside:avoid; box-shadow:none}
+  .pano{overflow:visible} .pano svg{min-width:0}
+  .hero-art{box-shadow:none}
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="mk"/></marker>
+    <marker id="ahd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="mk-acc"/></marker>
+  </defs>
+</svg>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="hero-grid">
+      <div class="hero-text">
+        <p class="kicker">Agent Architecture · Pattern Catalog · 2026</p>
+        <h1>Agent 架构<br>设计模式<span class="dot">.</span></h1>
+        <p class="lede">从 ReAct 的单 Agent 循环，到工作流编排、多 Agent 协作，再到上下文与安全治理——一份面向工程落地的模式地图。先看选型指南，再按任务形态读模式。</p>
+        <div class="meta"><span>2026-12-31</span><span>21 个模式 · 4 大类</span><span>面向：后端 / 算法 / 架构</span></div>
+        <div class="toolbar"><button class="btn" id="print-btn" type="button">导出 PDF / 打印</button></div>
+      </div>
+      <figure class="hero-art" id="hero-art">
+        <span class="replay-hint">点击重播</span>
+        <svg class="dg" viewBox="0 0 360 190" role="img" aria-label="Agent 主循环：用户目标进入 LLM 决策，行动交给工具执行，观察回流给 LLM，直到满足停止条件输出回复">
+          <rect class="n" x="10" y="22" width="76" height="40" rx="8"/><text class="t" x="48" y="46">用户目标</text>
+          <rect class="nk" x="112" y="22" width="128" height="40" rx="8"/><text class="t tk" x="176" y="46">LLM 决策</text>
+          <rect class="n" x="112" y="122" width="128" height="40" rx="8"/><text class="t" x="176" y="146">工具执行</text>
+          <rect class="na" x="272" y="22" width="78" height="40" rx="8"/><text class="t" x="311" y="46">最终回复</text>
+          <path class="l" d="M86 42H112"/><path class="l" d="M140 62V122"/><path class="l" d="M240 42H272"/>
+          <path class="ld" d="M212 122V62"/>
+          <text class="lbl" x="134" y="95" text-anchor="end">行动</text>
+          <text class="lbl" x="218" y="95" text-anchor="start">观察</text>
+          <text class="lbl" x="176" y="95">循环</text>
+          <text class="lbl" x="176" y="180">直到满足停止条件</text>
+        </svg>
+        <div class="dg-legend"><span><i class="k1"></i>LLM 推理</span><span><i class="k2"></i>工具 / 外部</span><span><i class="k3"></i>反馈 / 输出</span><span>虚线 = 循环回传</span></div>
+        <figcaption>图 0 · Agent 主循环（Agent Loop）——几乎所有 Agent 产品的默认骨架</figcaption>
+      </figure>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="layout">
+    <nav class="toc" aria-label="目录">
+      <p class="toc-t">CONTENTS</p>
+      <ol>
+        <li><a href="#s0">00 概览：Workflow vs Agent</a></li>
+        <li><a href="#s1">01 核心组件</a></li>
+        <li><a href="#s2">02 选型指南</a></li>
+        <li><a href="#s3">03 设计模式</a>
+          <ol>
+            <li><a href="#s3a">A 单 Agent 推理与执行</a></li>
+            <li><a href="#s3b">B 工作流编排</a></li>
+            <li><a href="#s3c">C 多 Agent 协作</a></li>
+            <li><a href="#s3d">D 上下文与治理</a></li>
+          </ol>
+        </li>
+        <li><a href="#s4">04 工程实践要点</a></li>
+        <li><a href="#s5">05 参考</a></li>
+      </ol>
+    </nav>
+
+    <main>
+
+      <!-- 00 -->
+      <section id="s0">
+        <h2 class="sec-h"><span class="num">00</span>概览：先分清 Workflow 与 Agent</h2>
+        <p class="sec-d">选模式之前先回答一个问题：<span class="k k-core">执行路径是由代码预先写死的，还是由 LLM 临场决定的？</span>前者是 Workflow，后者才是 Agent。Anthropic 的建议很直接：<span class="k k-fit">能用 Workflow 解决就不要上 Agent</span>，只有在需要开放灵活性时才付这个成本。</p>
+        <div class="vs">
+          <div class="card reveal">
+            <p class="tag">WORKFLOW · 路径预定义</p>
+            <h3>代码编排 LLM 调用点</h3>
+            <figure class="dgw">
+              <svg class="dg" viewBox="0 0 300 70" role="img" aria-label="工作流：步骤 A、B、C 顺序执行后输出，路径由代码定义">
+                <rect class="nk" x="8" y="18" width="60" height="34" rx="8"/><text class="t tk" x="38" y="40">步骤 A</text>
+                <rect class="nk" x="80" y="18" width="60" height="34" rx="8"/><text class="t tk" x="110" y="40">步骤 B</text>
+                <rect class="nk" x="152" y="18" width="60" height="34" rx="8"/><text class="t tk" x="182" y="40">步骤 C</text>
+                <rect class="na" x="232" y="18" width="60" height="34" rx="8"/><text class="t" x="262" y="40">输出</text>
+                <path class="l" d="M68 35H80"/><path class="l" d="M140 35H152"/><path class="l" d="M212 35H232"/>
+              </svg>
+            </figure>
+            <p>路径固定。<span class="k k-fit">可预测、可测试、成本低、延迟稳定</span>。B 类模式全部属于这一侧。</p>
+          </div>
+          <div class="card reveal">
+            <p class="tag">AGENT · 路径临场决定</p>
+            <h3>LLM 自己控制下一步</h3>
+            <figure class="dgw">
+              <svg class="dg" viewBox="0 0 300 110" role="img" aria-label="智能体：LLM 决策与工具执行循环，直到完成">
+                <rect class="nk" x="12" y="14" width="100" height="34" rx="8"/><text class="t tk" x="62" y="36">LLM 决策</text>
+                <rect class="n" x="170" y="14" width="100" height="34" rx="8"/><text class="t" x="220" y="36">工具执行</text>
+                <path class="l" d="M112 31H170"/>
+                <path class="ld" d="M220 48V76H62V48"/>
+                <text class="lbl" x="141" y="94">LLM 自行决定下一步，循环直到完成</text>
+              </svg>
+            </figure>
+            <p>能应对无法预判的任务。代价是成本、延迟和不确定性，所以<span class="k k-warn">停止条件、边界与可观测性是必需品</span>。A、C 类模式属于这一侧。</p>
+          </div>
+        </div>
+        <div class="callout reveal"><strong>两条判断轴：</strong>① 路径能否预定义（决定 Workflow 还是 Agent）；② 是否需要多视角或上下文隔离（决定单 Agent 还是编排 / 多 Agent）。D 类模式则是任何一侧都需要的底座。</div>
+      </section>
+
+      <!-- 01 -->
+      <section id="s1">
+        <h2 class="sec-h"><span class="num">01</span>核心组件</h2>
+        <p class="sec-d">无论哪种模式，拆开看都是四件事。模式之间的差异，本质是这四件事的<b style="color:var(--ink)">组织方式</b>不同。</p>
+        <div class="grid4">
+          <div class="card reveal"><p class="tag">COMPONENT 1</p><h3>LLM · 决策核心</h3><p>理解任务、拆解、选工具、判断是否完成。Agent 的"智商"和成本上限由它决定；编排里常用<span class="k k-fit">强模型做规划、弱模型做执行</span>。</p></div>
+          <div class="card reveal"><p class="tag">COMPONENT 2</p><h3>工具 · 手脚</h3><p>搜索、读写文件、执行代码、调 API。工具的<span class="k k-core">名字和描述是写给模型看的文档</span>，错误信息是写给模型的反馈。</p></div>
+          <div class="card reveal"><p class="tag">COMPONENT 3</p><h3>记忆 · 状态</h3><p>短期 = 当前上下文窗口；长期 = 外部存储 / 检索。<span class="k k-warn">上下文窗口是稀缺资源</span>，不是免费的 Scratchpad。</p></div>
+          <div class="card reveal"><p class="tag">COMPONENT 4</p><h3>循环控制</h3><p>什么时候继续、什么时候停、失败怎么重试。最容易被忽视、也是线上事故最多的一环：<span class="k k-warn">必须有步数上限与重复动作检测</span>。</p></div>
+        </div>
+      </section>
+
+      <!-- 02 选型指南 -->
+      <section id="s2">
+        <h2 class="sec-h"><span class="num">02</span>选型指南</h2>
+        <p class="sec-d">先看全景图归纳特点与关系，再横向对照，最后按场景挑起点。<span class="k k-core">"路径预定义"= 执行路径是否由代码决定</span>；<span class="k k-core">"上下文压力"= 主上下文的膨胀程度</span>。D 类治理模式是所有方案共用的底座，不列入对照表。</p>
+
+        <h3 class="sub-h"><span class="num">总结</span>全景图 · 特点 · 关系 · 优缺点</h3>
+        <p class="sub-d">五条泳道按功能特性分类（E 为 2025–26 的 Loop 架构三层），每条泳道内按首次发表时间从早到晚排列；<span class="k k-core">派生箭头持续流动</span>，悬停节点高亮其关系，<span class="k k-fit">点击节点弹窗查看卡片</span>。</p>
+        <figure class="pano reveal" id="pano">
+          <svg class="dg" viewBox="0 0 1140 598" role="img" aria-label="架构全景图：五条泳道分别是单 Agent 推理与执行、工作流编排、多 Agent 协作、上下文与治理、Loop 架构，每个节点标注首次发表时间、优点与缺点，虚线箭头表示派生关系">
+            <text class="pn-h ln" x="104" y="16" style="--i:0">发布时间：早 ← 2022 · 2023 · 2024 · 2025 → 晚　·　绿 = 优点　红 = 缺点　·　金色虚线 = 派生 / 演化关系　·　悬停高亮，点击节点弹出卡片</text>
+            <path class="l" d="M104 26H1128"/>
+
+            <!-- lanes -->
+            <rect class="lane" x="0" y="40" width="1140" height="104"/>
+            <text class="lane-l ln cA" x="16" y="88" style="--i:0">A</text><text class="lane-n ln" x="16" y="108" style="--i:0">单 Agent</text><text class="lane-n ln" x="16" y="122" style="--i:0">推理与执行</text>
+            <rect class="lane" x="0" y="150" width="1140" height="104"/>
+            <text class="lane-l ln cB" x="16" y="198" style="--i:0">B</text><text class="lane-n ln" x="16" y="218" style="--i:0">工作流编排</text><text class="lane-n ln" x="16" y="232" style="--i:0">路径预定义</text>
+            <rect class="lane" x="0" y="260" width="1140" height="104"/>
+            <text class="lane-l ln cC" x="16" y="308" style="--i:0">C</text><text class="lane-n ln" x="16" y="328" style="--i:0">多 Agent</text><text class="lane-n ln" x="16" y="342" style="--i:0">协作</text>
+            <rect class="lane" x="0" y="370" width="1140" height="104"/>
+            <text class="lane-l ln cD" x="16" y="418" style="--i:0">D</text><text class="lane-n ln" x="16" y="438" style="--i:0">上下文与治理</text><text class="lane-n ln" x="16" y="452" style="--i:0">通用底座</text>
+            <rect class="lane" x="0" y="480" width="1140" height="104"/>
+            <text class="lane-l ln cE" x="16" y="528" style="--i:0">E</text><text class="lane-n ln" x="16" y="548" style="--i:0">Loop 架构</text><text class="lane-n ln" x="16" y="562" style="--i:0">2025–26 最新</text>
+
+            <!-- Lane A -->
+            <g class="mn" data-id="react" tabindex="0"><rect class="mr" x="107" y="57" width="150" height="70" rx="8"/><path class="mtop cA" d="M115 57H249"/>
+              <text class="mn-name" x="117" y="74">ReAct</text><text class="mn-date" x="117" y="87">2022.10</text>
+              <text class="mn-plus" x="117" y="102">+ 灵活、可解释、主循环</text><text class="mn-minus" x="117" y="115">− 错误累积 · 易死循环</text></g>
+            <g class="mn" data-id="reflect" tabindex="0"><rect class="mr" x="281" y="57" width="150" height="70" rx="8"/><path class="mtop cA" d="M289 57H423"/>
+              <text class="mn-name" x="291" y="74">Reflection</text><text class="mn-date" x="291" y="87">2023.03</text>
+              <text class="mn-plus" x="291" y="102">+ 自我纠错 · 经验复用</text><text class="mn-minus" x="291" y="115">− 需反馈信号 · 成本高</text></g>
+            <g class="mn" data-id="plan" tabindex="0"><rect class="mr" x="455" y="57" width="150" height="70" rx="8"/><path class="mtop cA" d="M463 57H597"/>
+              <text class="mn-name" x="465" y="74">Plan-and-Execute</text><text class="mn-date" x="465" y="87">2023.05</text>
+              <text class="mn-plus" x="465" y="102">+ 全局规划 · 可并行</text><text class="mn-minus" x="465" y="115">− 计划易过时 · 重规划</text></g>
+            <g class="mn" data-id="rewoo" tabindex="0"><rect class="mr" x="629" y="57" width="150" height="70" rx="8"/><path class="mtop cA" d="M637 57H771"/>
+              <text class="mn-name" x="639" y="74">ReWOO</text><text class="mn-date" x="639" y="87">2023.05</text>
+              <text class="mn-plus" x="639" y="102">+ 一次规划 · 省 token</text><text class="mn-minus" x="639" y="115">− 不适应动态环境</text></g>
+            <g class="mn" data-id="lats" tabindex="0"><rect class="mr" x="803" y="57" width="150" height="70" rx="8"/><path class="mtop cA" d="M811 57H945"/>
+              <text class="mn-name" x="813" y="74">树搜索 · LATS</text><text class="mn-date" x="813" y="87">2023.10</text>
+              <text class="mn-plus" x="813" y="102">+ 高正确率 · 可回溯</text><text class="mn-minus" x="813" y="115">− 成本指数增长</text></g>
+            <g class="mn" data-id="compiler" tabindex="0"><rect class="mr" x="977" y="57" width="150" height="70" rx="8"/><path class="mtop cA" d="M985 57H1119"/>
+              <text class="mn-name" x="987" y="74">并行工具调用</text><text class="mn-date" x="987" y="87">2023.12</text>
+              <text class="mn-plus" x="987" y="102">+ 低延迟 · 局部重规划</text><text class="mn-minus" x="987" y="115">− 依赖判断易错</text></g>
+
+            <!-- Lane B -->
+            <g class="mn" data-id="chain" tabindex="0"><rect class="mr" x="104" y="167" width="195" height="70" rx="8"/><path class="mtop cB" d="M112 167H291"/>
+              <text class="mn-name" x="114" y="184">Prompt Chaining</text><text class="mn-date" x="114" y="197">2024.12</text>
+              <text class="mn-plus" x="114" y="212">+ 可预测 · 便宜 · 可检查</text><text class="mn-minus" x="114" y="225">− 延迟叠加 · 链式失败</text></g>
+            <g class="mn" data-id="routing" tabindex="0"><rect class="mr" x="311" y="167" width="195" height="70" rx="8"/><path class="mtop cB" d="M319 167H498"/>
+              <text class="mn-name" x="321" y="184">Routing</text><text class="mn-date" x="321" y="197">2024.12</text>
+              <text class="mn-plus" x="321" y="212">+ 专用分支 · 模型路由</text><text class="mn-minus" x="321" y="225">− 分类错误传导</text></g>
+            <g class="mn" data-id="parallel" tabindex="0"><rect class="mr" x="518" y="167" width="195" height="70" rx="8"/><path class="mtop cB" d="M526 167H705"/>
+              <text class="mn-name" x="528" y="184">Parallelization</text><text class="mn-date" x="528" y="197">2024.12</text>
+              <text class="mn-plus" x="528" y="212">+ 快 · 投票更鲁棒</text><text class="mn-minus" x="528" y="225">− 成本 ×N · 隐藏依赖</text></g>
+            <g class="mn" data-id="orch" tabindex="0"><rect class="mr" x="725" y="167" width="195" height="70" rx="8"/><path class="mtop cB" d="M733 167H912"/>
+              <text class="mn-name" x="727" y="184">Orchestrator-Workers</text><text class="mn-date" x="727" y="197">2024.12</text>
+              <text class="mn-plus" x="727" y="212">+ 子任务不可预知也能拆</text><text class="mn-minus" x="727" y="225">− 拆分质量决定一切</text></g>
+            <g class="mn" data-id="evalopt" tabindex="0"><rect class="mr" x="932" y="167" width="195" height="70" rx="8"/><path class="mtop cB" d="M940 167H1119"/>
+              <text class="mn-name" x="934" y="184">Evaluator-Optimizer</text><text class="mn-date" x="934" y="197">2024.12</text>
+              <text class="mn-plus" x="934" y="212">+ 打磨到达标</text><text class="mn-minus" x="934" y="225">− 评估器失灵 · 无限循环</text></g>
+
+            <!-- Lane C -->
+            <g class="mn" data-id="roles" tabindex="0"><rect class="mr" x="104" y="277" width="247" height="70" rx="8"/><path class="mtop cC" d="M112 277H343"/>
+              <text class="mn-name" x="114" y="294">Role-Playing / SOP</text><text class="mn-date" x="114" y="307">2023.03</text>
+              <text class="mn-plus" x="114" y="322">+ 流程清晰 · 产出物交接</text><text class="mn-minus" x="114" y="335">− 冗长 · 假协作</text></g>
+            <g class="mn" data-id="debate" tabindex="0"><rect class="mr" x="363" y="277" width="247" height="70" rx="8"/><path class="mtop cC" d="M371 277H602"/>
+              <text class="mn-name" x="373" y="294">Debate</text><text class="mn-date" x="373" y="307">2023.05</text>
+              <text class="mn-plus" x="373" y="322">+ 多视角 · 减少偏见</text><text class="mn-minus" x="373" y="335">− 趋同 · 成本高</text></g>
+            <g class="mn" data-id="supervisor" tabindex="0"><rect class="mr" x="622" y="277" width="247" height="70" rx="8"/><path class="mtop cC" d="M630 277H861"/>
+              <text class="mn-name" x="624" y="294">Supervisor</text><text class="mn-date" x="624" y="307">2023.08</text>
+              <text class="mn-plus" x="624" y="322">+ 上下文隔离 · 分工</text><text class="mn-minus" x="624" y="335">− 单点瓶颈 · 信息损耗</text></g>
+            <g class="mn" data-id="handoff" tabindex="0"><rect class="mr" x="881" y="277" width="247" height="70" rx="8"/><path class="mtop cC" d="M889 277H1120"/>
+              <text class="mn-name" x="883" y="294">Handoff</text><text class="mn-date" x="883" y="307">2025.03</text>
+              <text class="mn-plus" x="883" y="322">+ 转接自然 · 无中心</text><text class="mn-minus" x="883" y="335">− 踢皮球 · 难调试</text></g>
+
+            <!-- Lane D -->
+            <g class="mn" data-id="memory" tabindex="0"><rect class="mr" x="104" y="387" width="195" height="70" rx="8"/><path class="mtop cD" d="M112 387H291"/>
+              <text class="mn-name" x="114" y="404">记忆分层</text><text class="mn-date" x="114" y="417">2023.09</text>
+              <text class="mn-plus" x="114" y="432">+ 跨会话 · 按需检索</text><text class="mn-minus" x="114" y="445">− 噪音 · 过期 · 矛盾</text></g>
+            <g class="mn" data-id="hitl" tabindex="0"><rect class="mr" x="311" y="387" width="195" height="70" rx="8"/><path class="mtop cD" d="M319 387H498"/>
+              <text class="mn-name" x="313" y="404">Human-in-the-loop</text><text class="mn-date" x="313" y="417">2024.09</text>
+              <text class="mn-plus" x="313" y="432">+ 可控 · 可中断恢复</text><text class="mn-minus" x="313" y="445">− 打断频繁 · 盲目同意</text></g>
+            <g class="mn" data-id="guard" tabindex="0"><rect class="mr" x="518" y="387" width="195" height="70" rx="8"/><path class="mtop cD" d="M526 387H705"/>
+              <text class="mn-name" x="520" y="404">Guardrails / 沙箱</text><text class="mn-date" x="520" y="417">2025.03</text>
+              <text class="mn-plus" x="520" y="432">+ 最小权限 · 可审计</text><text class="mn-minus" x="520" y="445">− 过严则撞墙</text></g>
+            <g class="mn" data-id="ctx" tabindex="0"><rect class="mr" x="725" y="387" width="195" height="70" rx="8"/><path class="mtop cD" d="M733 387H912"/>
+              <text class="mn-name" x="727" y="404">上下文工程</text><text class="mn-date" x="727" y="417">2025.09</text>
+              <text class="mn-plus" x="727" y="432">+ 省上下文 · 隔离中间态</text><text class="mn-minus" x="727" y="445">− 压缩丢细节</text></g>
+            <g class="mn" data-id="tools" tabindex="0"><rect class="mr" x="932" y="387" width="195" height="70" rx="8"/><path class="mtop cD" d="M940 387H1119"/>
+              <text class="mn-name" x="934" y="404">工具设计</text><text class="mn-date" x="934" y="417">2025.09</text>
+              <text class="mn-plus" x="934" y="432">+ 选对工具 · 错误可读</text><text class="mn-minus" x="934" y="445">− 工具多选错率高</text></g>
+
+            <!-- Lane E：Loop 架构（三层） -->
+            <g class="mn" data-id="loop" data-card="loop" tabindex="0"><rect class="mr" x="104" y="497" width="331" height="70" rx="8"/><path class="mtop cE" d="M112 497H427"/>
+              <text class="mn-name" x="114" y="514">Agent Loop · 内层</text><text class="mn-date" x="114" y="527">2025.02 · Claude Code / Codex CLI</text>
+              <text class="mn-plus" x="114" y="542">+ 极简 while 循环 · 原生工具调用</text><text class="mn-minus" x="114" y="555">− 循环本身平凡，难点在循环之外</text></g>
+            <g class="mn" data-id="loopeng" data-card="loop" tabindex="0"><rect class="mr" x="451" y="497" width="331" height="70" rx="8"/><path class="mtop cE" d="M459 497H774"/>
+              <text class="mn-name" x="461" y="514">Loop Engineering · 外层</text><text class="mn-date" x="461" y="527">2025.07 · Ralph loop；2026.06 命名</text>
+              <text class="mn-plus" x="461" y="542">+ 系统替你提示 agent · /goal 可验证停止</text><text class="mn-minus" x="461" y="555">− 易产 slop · token 不稳定</text></g>
+            <g class="mn" data-id="harness" data-card="loop" tabindex="0"><rect class="mr" x="798" y="497" width="331" height="70" rx="8"/><path class="mtop cE" d="M806 497H1121"/>
+              <text class="mn-name" x="800" y="514">Harness · 元层</text><text class="mn-date" x="800" y="527">2025.11 · Anthropic；2026.04 形式化</text>
+              <text class="mn-plus" x="800" y="542">+ 上下文 / 权限 / 重试 / 状态 · 跨窗口长任务</text><text class="mn-minus" x="800" y="555">− 工程复杂度高</text></g>
+
+            <!-- derivation edges -->
+            <path class="pe" data-from="loop" data-to="loopeng" d="M270 495C330 472, 560 472, 617 495"/><text class="pl" data-from="loop" data-to="loopeng" x="443" y="478">被自动驱动：系统替你提示</text>
+            <path class="pe" data-from="loopeng" data-to="harness" d="M617 495C680 472, 900 472, 964 495"/><text class="pl" data-from="loopeng" data-to="harness" x="790" y="478">被 harness 承载与管理</text>
+            <path class="pe" data-from="reflect" data-to="evalopt" d="M356 129C560 158, 880 142, 1030 165"/><text class="pl" data-from="reflect" data-to="evalopt" x="700" y="141">Reflection → 工作流版：不依赖外部反馈</text>
+            <path class="pe" data-from="orch" data-to="supervisor" d="M822 239C800 255, 775 262, 745 275"/><text class="pl" data-from="orch" data-to="supervisor" x="880" y="259">→ 多 Agent 版</text>
+            <path class="pe" data-from="supervisor" data-to="ctx" d="M745 349C760 366, 790 370, 822 385"/><text class="pl" data-from="supervisor" data-to="ctx" x="880" y="364">子 Agent 隔离上下文 →</text>
+          </svg>
+          <figcaption>按功能特性分五条泳道（E 为 2025–26 的 Loop 架构三层），按首次发表时间从早到晚排列；绿 = 优点，红 = 缺点；金色虚线 = 派生关系，箭头持续流动。悬停节点高亮其关系，点击节点弹出卡片。</figcaption>
+        </figure>
+
+        <h3 class="sub-h"><span class="num">对照</span>横向对照</h3>
+        <p class="sub-d">16 个可比较模式的路径、成本、上下文压力与风险。</p>
+        <div class="tbl-wrap reveal">
+          <table>
+            <thead><tr><th>模式</th><th>路径预定义</th><th>LLM 调用 / 成本</th><th>上下文压力</th><th>适合</th><th>主要风险</th></tr></thead>
+            <tbody>
+              <tr data-target="react" tabindex="0" aria-label="查看 ReAct 的模式卡片"><td class="p">ReAct</td><td><span class="pill n">否</span></td><td><span class="lvl">中–高（按步）</span></td><td><span class="lvl">高，逐步累积</span></td><td>开放式、依赖上一步结果的任务</td><td>错误累积、死循环</td></tr>
+              <tr data-target="plan" tabindex="0" aria-label="查看 Plan-and-Execute 的模式卡片"><td class="p">Plan-and-Execute</td><td><span class="pill">半</span></td><td><span class="lvl">前高后低</span></td><td><span class="lvl">中</span></td><td>大任务、结构可预判</td><td>计划过时、需重规划</td></tr>
+              <tr data-target="reflect" tabindex="0" aria-label="查看 Reflection 的模式卡片"><td class="p">Reflection</td><td><span class="pill">叠加</span></td><td><span class="lvl">高（多轮）</span></td><td><span class="lvl">高</span></td><td>有反馈信号、可重试</td><td>自我幻觉、过度修改</td></tr>
+              <tr data-target="rewoo" tabindex="0" aria-label="查看 ReWOO 的模式卡片"><td class="p">ReWOO</td><td><span class="pill">半</span></td><td><span class="lvl">低</span></td><td><span class="lvl">低</span></td><td>调用链可预判、省 token</td><td>不适应动态环境</td></tr>
+              <tr data-target="compiler" tabindex="0" aria-label="查看 并行工具调用 的模式卡片"><td class="p">并行工具调用</td><td><span class="pill">半</span></td><td><span class="lvl">低</span></td><td><span class="lvl">中</span></td><td>独立读取 / 查询，降延迟</td><td>依赖判断错误</td></tr>
+              <tr data-target="lats" tabindex="0" aria-label="查看 树搜索 / LATS 的模式卡片"><td class="p">树搜索 / LATS</td><td><span class="pill n">否</span></td><td><span class="lvl">很高</span></td><td><span class="lvl">高</span></td><td>可验证的困难推理</td><td>成本指数增长</td></tr>
+              <tr data-target="loop" tabindex="0" aria-label="查看 Agent Loop / Harness 的模式卡片"><td class="p">Agent Loop / Harness</td><td><span class="pill n">内否 · 外可定</span></td><td><span class="lvl">中–高（长任务）</span></td><td><span class="lvl">Harness 压缩管理</span></td><td>长周期、跨会话的自主任务</td><td>slop、token 失控</td></tr>
+              <tr data-target="chain" tabindex="0" aria-label="查看 Prompt Chaining 的模式卡片"><td class="p">Prompt Chaining</td><td><span class="pill y">是</span></td><td><span class="lvl">低</span></td><td><span class="lvl">低</span></td><td>固定序列、分步降本</td><td>延迟叠加、链式失败</td></tr>
+              <tr data-target="routing" tabindex="0" aria-label="查看 Routing 的模式卡片"><td class="p">Routing</td><td><span class="pill y">是</span></td><td><span class="lvl">低</span></td><td><span class="lvl">低</span></td><td>输入类型差异大</td><td>分类错误</td></tr>
+              <tr data-target="parallel" tabindex="0" aria-label="查看 Parallelization 的模式卡片"><td class="p">Parallelization</td><td><span class="pill y">是</span></td><td><span class="lvl">中（×N）</span></td><td><span class="lvl">低</span></td><td>独立子任务、投票</td><td>隐藏依赖</td></tr>
+              <tr data-target="orch" tabindex="0" aria-label="查看 Orchestrator-Workers 的模式卡片"><td class="p">Orchestrator-Workers</td><td><span class="pill t">部分</span></td><td><span class="lvl">高</span></td><td><span class="lvl">主低，Worker 各自</span></td><td>子任务不可预知</td><td>拆分质量决定一切</td></tr>
+              <tr data-target="evalopt" tabindex="0" aria-label="查看 Evaluator-Optimizer 的模式卡片"><td class="p">Evaluator-Optimizer</td><td><span class="pill t">循环</span></td><td><span class="lvl">高（多轮）</span></td><td><span class="lvl">中</span></td><td>有评价标准的打磨</td><td>无限循环</td></tr>
+              <tr data-target="supervisor" tabindex="0" aria-label="查看 Supervisor 的模式卡片"><td class="p">Supervisor</td><td><span class="pill n">否</span></td><td><span class="lvl">高</span></td><td><span class="lvl">主低，子各自</span></td><td>子领域多、需不同模型</td><td>单点瓶颈</td></tr>
+              <tr data-target="handoff" tabindex="0" aria-label="查看 Handoff 的模式卡片"><td class="p">Handoff</td><td><span class="pill n">否</span></td><td><span class="lvl">中</span></td><td><span class="lvl">按 Agent 隔离</span></td><td>服务分流</td><td>踢皮球</td></tr>
+              <tr data-target="roles" tabindex="0" aria-label="查看 Role-Playing / SOP 的模式卡片"><td class="p">Role-Playing / SOP</td><td><span class="pill t">SOP 约束</span></td><td><span class="lvl">很高</span></td><td><span class="lvl">各角色隔离</span></td><td>有成熟 SOP 的流水线</td><td>冗长、假协作</td></tr>
+              <tr data-target="debate" tabindex="0" aria-label="查看 Debate 的模式卡片"><td class="p">Debate</td><td><span class="pill n">否</span></td><td><span class="lvl">很高</span></td><td><span class="lvl">各 Agent 隔离</span></td><td>多视角减少偏见</td><td>趋同、假辩论</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="tbl-hint">点击任一行 → 弹窗查看该模式的卡片；弹窗内可用 ‹ › 按表格顺序切换，Esc 或点击遮罩关闭。</p>
+
+        <h3 class="sub-h"><span class="num">按场景</span>决策路径</h3>
+        <p class="sub-d">从根问题出发，沿分支点击「能 / 不能」「是 / 否」前进；到达叶子给出推荐起点，可直接打开卡片。任何路径都建议叠加 D 类治理模式（停止条件、权限、可观测）。</p>
+        <div class="dtree reveal" id="dtree">
+          <div class="dtree-bar"><span class="dtree-crumb" id="dtree-crumb">从左上角的问题开始：点击分支上的答案</span><button class="btn" type="button" id="dtree-reset">重置</button></div>
+          <div class="dtree-svg" id="dtree-svg"></div>
+          <div class="dtree-leaf" id="dtree-leaf" hidden></div>
+          <noscript><p style="padding:16px 20px">决策树需要 JavaScript。</p></noscript>
+        </div>
+        <div class="motto reveal"><span>口诀</span>路径能预定义就用 Workflow；路径要临场决定才上 Agent；上下文装不下就编排子 Agent；有反馈信号就加一层 Reflection。</div>
+      </section>
+
+      <!-- 03 设计模式 -->
+      <section id="s3">
+        <h2 class="sec-h"><span class="num">03</span>设计模式</h2>
+        <p class="sec-d">按"谁决定路径、几个 Agent 参与"分四类。每张卡片：流程图 + 怎么做 / 适合 / 坑 / 代表；文中标记分三类，点标签可筛选。</p>
+        <div class="legend"><span><i class="c1"></i>关键机制</span><span><i class="c2"></i>适用场景</span><span><i class="c3"></i>风险 / 坑</span><span>点击流程图可重播动画</span></div>
+        <div class="chips" role="group" aria-label="按类别筛选模式">
+          <button class="chip" type="button" data-f="all" aria-pressed="true">全部 21</button>
+          <button class="chip" type="button" data-f="a" aria-pressed="false">A 单 Agent</button>
+          <button class="chip" type="button" data-f="b" aria-pressed="false">B 工作流</button>
+          <button class="chip" type="button" data-f="c" aria-pressed="false">C 多 Agent</button>
+          <button class="chip" type="button" data-f="d" aria-pressed="false">D 治理</button>
+        </div>
+
+        <!-- A -->
+        <h3 class="sub-h" id="s3a"><span class="num">A</span>单 Agent 推理与执行</h3>
+        <p class="sub-d">一个 LLM 在循环中"边想边做"。这一类决定了 Agent 的主干行为，其他模式大多建在它之上。</p>
+
+        <article class="pat reveal" id="react" data-cat="a">
+          <header class="pat-h"><span class="idx">A-1</span><h3>ReAct<span class="en">Reason + Act</span></h3><div class="badges"><span class="badge">开放任务</span><span class="badge">工具调用</span><span class="badge">默认主循环</span></div></header>
+          <div class="pat-b">
+            <figure><svg class="dg" viewBox="0 0 360 98" role="img" aria-label="ReAct：思考、行动、观察循环，完成后回答">
+              <g transform="translate(0,6)">
+              <rect class="nk" x="8" y="14" width="80" height="36" rx="8"/><text class="t tk" x="48" y="36">思考 Thought</text>
+              <rect class="nt" x="100" y="14" width="80" height="36" rx="8"/><text class="t" x="140" y="36">行动 Action</text>
+              <rect class="n" x="192" y="14" width="80" height="36" rx="8"/><text class="t" x="232" y="36">观察 Obs</text>
+              <rect class="na" x="284" y="14" width="68" height="36" rx="8"/><text class="t" x="318" y="36">回答</text>
+              <path class="l" d="M88 32H100"/><path class="l" d="M180 32H192"/><path class="l" d="M272 32H284"/>
+              <path class="ld" d="M232 50V74H48V50"/>
+              <text class="lbl" x="278" y="8">完成</text><text class="lbl" x="140" y="86">未完成：下一轮思考</text>
+              </g>
+            </svg></figure>
+            <div>
+              <p class="lead">每一步行动前先显式推理，行动结果回流后再推理，<span class="k k-core">循环到任务完成</span>。</p>
+              <dl class="spec">
+                <dt>怎么做</dt><dd>交替产出 Thought / Action / Observation；Action 调工具，Observation 是工具返回。现代实现是<span class="k k-core">模型原生 tool calling + 多轮消息</span>，不再需要手写 "Thought:" 前缀，但显式推理仍能提升需要多步思考的任务。</dd>
+                <dt>适合</dt><dd>开放环境、<span class="k k-fit">下一步依赖上一步结果</span>的任务：调研、编码、运维操作、复合问数。</dd>
+                <dt>坑</dt><dd>每步都可能跑偏且<span class="k k-warn">错误会累积</span>；步数一多上下文膨胀、成本飙升；容易死循环——必须设<span class="k k-warn">硬性步数上限</span>和重复动作检测。</dd>
+                <dt>代表</dt><dd>ReAct（Yao et al., 2022）；几乎所有 Agent 产品的默认主循环。</dd>
+              </dl>
+            </div>
+          </div>
+        </article>
+
+        <article class="pat reveal" id="plan" data-cat="a">
+          <header class="pat-h"><span class="idx">A-2</span><h3>Plan-and-Execute<span class="en">先规划，再执行</span></h3><div class="badges"><span class="badge">大任务</span><span class="badge">可预判结构</span></div></header>
+          <div class="pat-b">
+            <figure><svg class="dg" viewBox="0 0 320 150" role="img" aria-label="Plan-and-Execute：规划器产出步骤列表，执行器逐步执行，偏差时重规划">
+              <rect class="nk" x="8" y="14" width="92" height="36" rx="8"/><text class="t tk" x="54" y="36">Planner</text>
+              <rect class="n" x="120" y="8" width="80" height="84" rx="8"/>
+              <text class="t" x="160" y="24">步骤 1</text><text class="t" x="160" y="41">步骤 2</text><text class="t" x="160" y="58">步骤 3</text><text class="t" x="160" y="75">步骤 4</text>
+              <rect class="nk" x="216" y="14" width="96" height="72" rx="8"/><text class="t tk" x="264" y="36">Executor</text><text class="t tk" x="264" y="58">逐步执行</text>
+              <rect class="na" x="216" y="108" width="96" height="30" rx="8"/><text class="t" x="264" y="127">结果 / 状态</text>
+              <path class="l" d="M100 32H120"/><path class="l" d="M200 50H216"/><path class="l" d="M264 86V108"/>
+              <path class="ld" d="M216 123H54V50"/>
+              <text class="lbl" x="136" y="138">偏差超过阈值 → 重规划</text>
+            </svg></figure>
+            <div>
+              <p class="lead">先让强模型产出完整计划，再由执行器逐步执行，<span class="k k-core">偏差时重规划</span>。</p>
+              <dl class="spec">
+                <dt>怎么做</dt><dd>Planner 产出有序步骤（含依赖）；Executor 按步执行，可用更便宜、更快的模型；每步或关键节点对照计划校验，触发 Replan。<span class="k k-core">规划与执行用不同模型</span>，是控制成本的常见做法。</dd>
+                <dt>适合</dt><dd>任务大、步骤多、<span class="k k-fit">结构相对可预判</span>：数据管道、批量重构、长流程自动化。</dd>
+                <dt>坑</dt><dd>计划一旦制定就容易<span class="k k-warn">"过时"</span>，环境变化需显式重规划；前期规划 token 开销大；对全新探索型任务不如 ReAct 灵活。</dd>
+                <dt>代表</dt><dd>Plan-and-Solve（Kong et al., 2023）；LangChain Plan-and-Execute；Claude Code 的任务清单 / 计划模式本质上是这一模式的轻量版。</dd>
+              </dl>
+            </div>
+          </div>
+        </article>
+
+        <article class="pat reveal" id="reflect" data-cat="a">
+          <header class="pat-h"><span class="idx">A-3</span><h3>Reflection<span class="en">反思 / Reflexion</span></h3><div class="badges"><span class="badge">有反馈信号</span><span class="badge">可多次尝试</span></div></header>
+          <div class="pat-b">
+            <figure><svg class="dg" viewBox="0 0 320 100" role="img" aria-label="Reflection：执行结果进入反思，结论写入记忆后带结论重试">
+              <rect class="nk" x="8" y="14" width="80" height="36" rx="8"/><text class="t tk" x="48" y="36">生成 / 执行</text>
+              <rect class="n" x="104" y="14" width="80" height="36" rx="8"/><text class="t" x="144" y="36">结果 / 反馈</text>
+              <rect class="na" x="192" y="14" width="120" height="36" rx="8"/><text class="t" x="252" y="36">反思：哪里错·怎么改</text>
+              <rect class="nt" x="192" y="66" width="120" height="28" rx="8"/><text class="t" x="252" y="84">写入记忆</text>
+              <path class="l" d="M88 32H104"/><path class="l" d="M184 32H192"/><path class="l" d="M252 50V66"/>
+              <path class="ld" d="M192 80H48V50"/>
+              <text class="lbl" x="120" y="72">带着结论重试</text>
+            </svg></figure>
+            <div>
+              <p class="lead">把失败的执行结果变成<span class="k k-core">"语言化的经验"</span>写回记忆，下一次带着教训重试。</p>
+              <dl class="spec">
+                <dt>怎么做</dt><dd>生成 → 拿反馈（测试、报错、评分器、人工）→ 自我批评产出<span class="k k-core">具体的改进项</span> → 存入上下文或长期记忆 → 重试。它被称作"语言化的强化学习"：不用梯度，用文字更新策略。</dd>
+                <dt>适合</dt><dd><span class="k k-fit">有明确反馈信号、允许重试</span>的任务：写代码跑测试、SQL 生成校验、数学推理。与 ReAct 的分工是：<span class="k k-core">ReAct 负责干活，Reflection 负责复盘</span>。</dd>
+                <dt>坑</dt><dd>没有可靠反馈信号时<span class="k k-warn">反思会自我幻觉</span>；可能过度修改把对的改错；要限制重试轮数并保留最佳版本。</dd>
+                <dt>代表</dt><dd>Reflexion（Shinn et al., 2023）、Self-Refine、CRITIC。</dd>
+              </dl>
+            </div>
+          </div>
+        </article>
+
+        <article class="pat reveal" id="rewoo" data-cat="a">
+          <header class="pat-h"><span class="idx">A-4</span><h3>ReWOO<span class="en">推理与观察解耦</span></h3><div class="badges"><span class="badge">省 token</span><span class="badge">调用链可预判</span></div></header>
+          <div class="pat-b">
+            <figure><svg class="dg" viewBox="0 0 320 140" role="img" aria-label="ReWOO：规划器一次产出全部调用，工作器并行执行，求解器汇总">
+              <rect class="nk" x="6" y="40" width="100" height="36" rx="8"/><text class="t tk" x="56" y="62">Planner 一次产出</text>
+              <rect class="nt" x="124" y="8" width="72" height="28" rx="8"/><text class="t" x="160" y="26">调用 #1</text>
+              <rect class="nt" x="124" y="44" width="72" height="28" rx="8"/><text class="t" x="160" y="62">调用 #2</text>
+              <rect class="nt" x="124" y="80" width="72" height="28" rx="8"/><text class="t" x="160" y="98">调用 #3</text>
+              <rect class="nk" x="216" y="40" width="96" height="36" rx="8"/><text class="t tk" x="264" y="62">Solver 汇总</text>
+              <path class="l" d="M106 50L124 22"/><path class="l" d="M106 58H124"/><path class="l" d="M106 66L124 94"/>
+              <path class="l" d="M196 22L216 50"/><path class="l" d="M196 58H216"/><path class="l" d="M196 94L216 66"/>
+              <text class="lbl" x="160" y="128">观察结果不回流给 Planner</text>
+            </svg></figure>
+            <div>
+              <p class="lead">把"推理"和"观察"解耦：规划器<span class="k k-core">一次产出全部工具调用</span>（带变量占位），执行完再统一求解。</p>
+              <dl class="spec">
+                <dt>怎么做</dt><dd>Planner 先写完整调用序列（如 <code>#E1 = get(x)</code>，<code>#E2 = search(#E1)</code>）；Worker 并行执行；Solver 把所有结果和原计划拼起来给出答案。</dd>
+                <dt>适合</dt><dd>工具调用链可预先确定的任务；<span class="k k-fit">上下文紧张、想省 token</span> 的场景——观察结果不回流给规划器，避免了上下文反复膨胀。</dd>
+                <dt>坑</dt><dd>对需要根据观察动态调整的任务不适用；<span class="k k-warn">本质是"一次规划"</span>，环境变化后需整体重来。</dd>
+                <dt>代表</dt><dd>ReWOO（Xu et al., 2023）。它启发了后来的并行工具调用与结构化输出设计。</dd>
+              </dl>
+            </div>
+          </div>
+        </article>
+
+        <article class="pat reveal" id="compiler" data-cat="a">
+          <header class="pat-h"><span class="idx">A-5</span><h3>并行工具调用<span class="en">LLM Compiler</span></h3><div class="badges"><span class="badge">降延迟</span><span class="badge">独立子调用</span></div></header>
+          <div class="pat-b">
+            <figure><svg class="dg" viewBox="0 0 320 130" role="img" aria-label="并行工具调用：一次规划出 DAG，A 与 B 并行，C 依赖 B，最后汇总">
+              <rect class="nk" x="8" y="46" width="84" height="36" rx="8"/><text class="t tk" x="50" y="68">一次规划 DAG</text>
+              <rect class="nt" x="124" y="10" width="64" height="28" rx="8"/><text class="t" x="156" y="28">调用 A</text>
+              <rect class="nt" x="124" y="50" width="64" height="28" rx="8"/><text class="t" x="156" y="68">调用 B</text>
+              <rect class="nt" x="124" y="90" width="64" height="28" rx="8"/><text class="t" x="156" y="108">调用 C</text>
+              <rect class="na" x="232" y="50" width="80" height="36" rx="8"/><text class="t" x="272" y="72">汇总返回</text>
+              <path class="l" d="M92 56L124 24"/><path class="l" d="M92 64H124"/><path class="l" d="M156 78V90"/>
+              <path class="l" d="M188 24L232 58"/><path class="l" d="M188 108L232 78"/>
+              <text class="lbl" x="220" y="126">A / B 并行，C 依赖 B</text>
+            </svg></figure>
+            <div>
+              <p class="lead">让模型<span class="k k-core">一次输出函数调用的 DAG</span>，无依赖的调用并行执行，失败只局部重规划。</p>
+              <dl class="spec">
+                <dt>怎么做</dt><dd>模型输出调用图（含依赖）；运行时拓扑排序并行执行；失败节点触发局部重规划，而不是整体重跑。</dd>
+                <dt>适合</dt><dd>一批<span class="k k-fit">相互独立的读取 / 查询</span>：多文件读取、多源检索——这是延迟收益最大的地方。</dd>
+                <dt>坑</dt><dd>依赖判断错了会拿到不一致的数据；<span class="k k-warn">有副作用的调用（写入、扣费）要谨慎并行</span>。</dd>
+                <dt>代表</dt><dd>LLM Compiler（Kim et al., 2023）；主流模型 API 的 parallel tool calls 已内置此能力。</dd>
+              </dl>
+            </div>
+          </div>
+        </article>
+
+        <article class="pat reveal" id="lats" data-cat="a">
+          <header class="pat-h"><span class="idx">A-6</span><h3>树搜索<span class="en">LATS / Tree of Thoughts</span></h3><div class="badges"><span class="badge">可验证环境</span><span class="badge">预算充足</span></div></header>
+          <div class="pat-b">
+            <figure><svg class="dg" viewBox="0 0 320 120" role="img" aria-label="树搜索：从当前状态扩展多条分支，低价值分支剪枝，保留最优轨迹">
+              <rect class="nk" x="128" y="6" width="64" height="28" rx="8"/><text class="t tk" x="160" y="24">当前状态</text>
+              <rect class="n" x="40" y="56" width="56" height="26" rx="8"/><text class="t" x="68" y="73">分支 1</text>
+              <rect class="n" x="132" y="56" width="56" height="26" rx="8"/><text class="t" x="160" y="73">分支 2</text>
+              <rect class="n" x="224" y="56" width="56" height="26" rx="8"/><text class="t" x="252" y="73">分支 3</text>
+              <rect class="na" x="132" y="90" width="56" height="24" rx="8"/><text class="t" x="160" y="106">最优轨迹</text>
+              <path class="l" d="M150 34L68 56"/><path class="l" d="M160 34V56"/><path class="l" d="M170 34L252 56"/><path class="l" d="M160 82V90"/>
+              <text class="lbl" x="68" y="100">价值低 → 剪枝</text><text class="lbl" x="252" y="100">价值低 → 剪枝</text>
+            </svg></figure>
+            <div>
+              <p class="lead">把 Agent 的决策过程当<span class="k k-core">搜索树</span>，用 MCTS / Beam 等在多条轨迹里择优。</p>
+              <dl class="spec">
+                <dt>怎么做</dt><dd>每步扩展多个候选动作，环境反馈作为价值信号，<span class="k k-core">回溯 + 剪枝</span>；常结合 Reflection 评估节点。</dd>
+                <dt>适合</dt><dd>复杂且<span class="k k-fit">可验证的推理 / 规划</span>：代码题、数学、游戏；追求极高正确率且预算充足的离线任务。</dd>
+                <dt>坑</dt><dd>成本随深度指数增长；必须有可验证的环境信号；<span class="k k-warn">生产系统很少直接用</span>。</dd>
+                <dt>代表</dt><dd>LATS（Zhou et al., 2023）、Tree of Thoughts（Yao et al., 2023）。</dd>
+              </dl>
+            </div>
+          </div>
+        </article>
+
+        <article class="pat reveal" id="loop" data-cat="a">
+          <header class="pat-h"><span class="idx">A-7</span><h3>Loop 架构<span class="en">Agent Loop × Loop Engineering × Harness · 2025–26</span></h3><div class="badges"><span class="badge">最新主流形态</span><span class="badge">三层</span><span class="badge">跨会话</span></div></header>
+          <div class="pat-b">
+            <figure><svg class="dg" viewBox="0 0 360 170" role="img" aria-label="Loop 架构三层：Harness 承载 Loop Engineering，后者驱动内层 Agent Loop 的 while 循环">
+              <rect class="n" x="10" y="10" width="340" height="150" rx="10"/>
+              <text class="lbl s" x="20" y="28">Harness · 元层：上下文压缩 · 权限 · 重试 · 状态持久化</text>
+              <rect class="na" x="36" y="42" width="288" height="96" rx="10"/>
+              <text class="lbl s" x="46" y="60">Loop Engineering · 外层</text>
+              <text class="lbl s" x="46" y="130">何时启动 agent、给什么、如何检查 · automations · state</text>
+              <rect class="nk" x="54" y="74" width="232" height="40" rx="10"/>
+              <text class="t tk" x="170" y="90">Agent Loop · 内层</text>
+              <text class="t tk" x="170" y="106">while: LLM → 工具 → 观察 → 循环</text>
+              <path class="ld" d="M286 96H304V80H292"/>
+              <text class="lbl" x="180" y="150">Stop hook / Ralph loop：把 agent 踢回循环，直到 /goal 满足</text>
+            </svg></figure>
+            <div>
+              <p class="lead">"Loop"其实是三层叠加：<span class="k k-core">内层 while 循环（Agent Loop）</span>、<span class="k k-core">外层自动驱动循环的系统（Loop Engineering）</span>、<span class="k k-core">承载循环的运行容器（Harness）</span>。Claude Code 与 OpenAI Codex 都是这个结构。</p>
+              <dl class="spec">
+                <dt>怎么做</dt><dd>内层：原生 tool-calling 的 while 循环——取历史 → 调模型 → 执行工具 → 结果回填 → 直到模型不再调工具；ReAct 的"显式思考"已内化为模型能力。循环本身很平凡，功夫在循环之外：工具输入输出约占 agent 对话 80% 的 token，<span class="k k-core">工具设计、上下文工程、评测</span>才是重点。外层：把"谁来提示 agent"从人手里抽出来——automations（定时 / 事件触发）、worktrees（并行隔离）、skills（项目知识）、connectors（MCP）、sub-agents（maker / checker）、state（Markdown / issue / 看板）；<span class="k k-core">/goal 给出可验证停止条件，由独立 checker 判定是否完成</span>。元层 Harness：上下文压缩、权限与沙箱、重试、日志、状态持久化，让 agent <span class="k k-core">跨多个上下文窗口连续工作</span>（initializer agent 建环境，coding agent 每次会话留下工件并跑端到端测试）。</dd>
+                <dt>适合</dt><dd><span class="k k-fit">长周期、跨会话的自主任务</span>：隔夜运行、CI 分诊、大型迁移；需要运行时判断、脚本写不死的工作流。</dd>
+                <dt>坑</dt><dd>外层 loop <span class="k k-warn">容易产 slop</span>（"把人完全踢出循环"的实践者自己承认）；token 消耗不稳定；<span class="k k-warn">能用确定性脚本解决的别上 loop</span>；术语坍缩——三层都叫"loop"，先分清说的是哪一层。</dd>
+                <dt>代表</dt><dd><b>内层：</b>Claude Code、OpenAI Codex CLI（开源 openai/codex，harness + Responses API）、OpenAI Agents SDK。<b>外层：</b>Claude Code 的 /loop、/goal、scheduled tasks、Stop hook；Ralph Wiggum loop（bash while 循环 + Stop hook，2025-07）。<b>元层：</b>Anthropic 长任务 harness、OpenClaw。</dd>
+              </dl>
+            </div>
+          </div>
+        </article>
+
+        <!-- B -->
+        <h3 class="sub-h" id="s3b"><span class="num">B</span>工作流编排</h3>
+        <p class="sub-d">路径由代码预先定义，LLM 只负责各个节点的内容。以下五种来自 Anthropic《Building effective agents》的归纳，是性价比最高的一组。</p>
+
+        <article class="pat reveal" id="chain" data-cat="b">
+          <header class="pat-h"><span class="idx">B-1</span><h3>Prompt Chaining<span class="en">串行链</span></h3><div class="badges"><span class="badge">固定步骤</span><span class="badge">分步降本</span></div></header>
+          <div class="pat-b">
+            <figure><svg class="dg" viewBox="0 0 320 72" role="img" aria-label="提示链：生成初稿、审校修正、格式化输出，每步之间设校验门">
+              <rect class="nk" x="8" y="16" width="80" height="36" rx="8"/><text class="t tk" x="48" y="38">生成初稿</text>
+              <rect class="nk" x="120" y="16" width="80" height="36" rx="8"/><text class="t tk" x="160" y="38">审校修正</text>
+              <rect class="na" x="232" y="16" width="80" height="36" rx="8"/><text class="t" x="272" y="38">格式化输出</text>
+              <path class="l" d="M88 34H120"/><path class="l" d="M200 34H232"/>
+              <text class="lbl" x="104" y="62">gate ✓</text><text class="lbl" x="216" y="62">gate ✓</text>
+            </svg></figure>
+            <div>
+              <p class="lead">把任务拆成固定步骤，每步一个提示，<span class="k k-core">中间加"门"校验</span>。</p>
+              <dl class="spec">
+                <dt>怎么做</dt><dd>上一步输出作为下一步输入；每步之间用代码校验（格式、长度、规则），<span class="k k-core">不通过就提前终止或重试</span>，不把坏数据往下传。</dd>
+                <dt>适合</dt><dd>任务能稳定拆成固定序列；<span class="k k-fit">每步更简单，可以用更便宜的模型</span>；需要中间检查点。</dd>
+                <dt>坑</dt><dd>延迟逐级叠加；<span class="k k-warn">某一步失败影响全链</span>；不适合需要临场判断的任务。</dd>
+                <dt>代表</dt><dd>Anthropic Workflow 模式之一；最常见的"生成 → 校验 → 润色"三段式。</dd>
+              </dl>
+            </div>
+          </div>
+        </article>
+
+        <article class="pat reveal" id="routing" data-cat="b">
+          <header class="pat-h"><span class="idx">B-2</span><h3>Routing<span class="en">分类分发</span></h3><div class="badges"><span class="badge">输入多样</span><span class="badge">专用分支</span></div></header>
+          <div class="pat-b">
+            <figure><svg class="dg" viewBox="0 0 320 150" role="img" aria-label="路由：分类器把输入分发到处理 A、B、C 三个专用分支">
+              <rect class="nk" x="8" y="48" width="76" height="36" rx="8"/><text class="t tk" x="46" y="70">分类器</text>
+              <rect class="n" x="150" y="8" width="88" height="28" rx="8"/><text class="t" x="194" y="26">处理 A</text>
+              <rect class="n" x="150" y="52" width="88" height="28" rx="8"/><text class="t" x="194" y="70">处理 B</text>
+              <rect class="n" x="150" y="96" width="88" height="28" rx="8"/><text class="t" x="194" y="114">处理 C</text>
+              <path class="l" d="M84 60L150 22"/><path class="l" d="M84 66H150"/><path class="l" d="M84 72L150 110"/>
+              <text class="lbl" x="116" y="50">互斥类别</text><text class="lbl" x="194" y="140">每条分支：专用提示 / 工具 / 模型</text>
+            </svg></figure>
+            <div>
+              <p class="lead">先分类，再分发到专门的处理分支——<span class="k k-core">不同提示、工具或模型</span>。</p>
+              <dl class="spec">
+                <dt>怎么做</dt><dd>分类器可以是 LLM（小模型即可）或规则；分支各自独立配置提示与工具。也用于模型路由：<span class="k k-core">简单问题给小模型，难题给大模型</span>。</dd>
+                <dt>适合</dt><dd>输入类型差异大：<span class="k k-fit">客服分流、按数据源问数、多模型成本优化</span>。</dd>
+                <dt>坑</dt><dd>分类错则全错——类别要<span class="k k-warn">互斥、可解释</span>；新增类型要同步扩路由表。</dd>
+                <dt>代表</dt><dd>Anthropic Workflow 模式之一；OpenAI Agents Guide 中的路由分层设计。</dd>
+              </dl>
+            </div>
+          </div>
+        </article>
+
+        <article class="pat reveal" id="parallel" data-cat="b">
+          <header class="pat-h"><span class="idx">B-3</span><h3>Parallelization<span class="en">分段 / 投票</span></h3><div class="badges"><span class="badge">降延迟</span><span class="badge">提鲁棒性</span></div></header>
+          <div class="pat-b">
+            <figure><svg class="dg" viewBox="0 0 320 130" role="img" aria-label="并行化：拆分成三个实例并行执行后聚合或投票">
+              <rect class="nk" x="8" y="48" width="72" height="36" rx="8"/><text class="t tk" x="44" y="70">拆分</text>
+              <rect class="nt" x="128" y="8" width="72" height="28" rx="8"/><text class="t" x="164" y="26">实例 1</text>
+              <rect class="nt" x="128" y="50" width="72" height="28" rx="8"/><text class="t" x="164" y="68">实例 2</text>
+              <rect class="nt" x="128" y="92" width="72" height="28" rx="8"/><text class="t" x="164" y="110">实例 3</text>
+              <rect class="na" x="240" y="48" width="72" height="36" rx="8"/><text class="t" x="276" y="70">聚合 / 投票</text>
+              <path class="l" d="M80 58L128 22"/><path class="l" d="M80 66H128"/><path class="l" d="M80 74L128 106"/>
+              <path class="l" d="M200 22L240 58"/><path class="l" d="M200 66H240"/><path class="l" d="M200 106L240 74"/>
+            </svg></figure>
+            <div>
+              <p class="lead">两种用法：<span class="k k-core">分段</span>（Sectioning）把独立子任务并行跑再聚合；<span class="k k-core">投票</span>（Voting）同一任务跑多次取多数。</p>
+              <dl class="spec">
+                <dt>怎么做</dt><dd>分段：按维度 / 数据块切分，各自处理，代码聚合。投票：同一提示多次采样，多数票或审校模型裁决。</dd>
+                <dt>适合</dt><dd>子任务独立且耗时（多文件审阅、多语言）；<span class="k k-fit">需要高鲁棒性的判断</span>（内容审核、敏感判断）。</dd>
+                <dt>坑</dt><dd>子任务有隐藏依赖时结果不一致；<span class="k k-warn">投票成本成倍增加</span>。</dd>
+                <dt>代表</dt><dd>Anthropic Workflow 模式之一；翻译多稿评审、代码多方案实现。</dd>
+              </dl>
+            </div>
+          </div>
+        </article>
+
+        <article class="pat reveal" id="orch" data-cat="b">
+          <header class="pat-h"><span class="idx">B-4</span><h3>Orchestrator-Workers<span class="en">编排-工人</span></h3><div class="badges"><span class="badge">子任务不可预知</span><span class="badge">上下文隔离</span></div></header>
+          <div class="pat-b">
+            <figure><svg class="dg" viewBox="0 0 320 150" role="img" aria-label="编排-工人：Orchestrator 拆任务派给三个 Worker，Worker 回传结果">
+              <rect class="nk" x="112" y="10" width="96" height="36" rx="8"/><text class="t tk" x="160" y="32">Orchestrator</text>
+              <rect class="n" x="16" y="104" width="88" height="30" rx="8"/><text class="t" x="60" y="123">Worker A</text>
+              <rect class="n" x="116" y="104" width="88" height="30" rx="8"/><text class="t" x="160" y="123">Worker B</text>
+              <rect class="n" x="216" y="104" width="88" height="30" rx="8"/><text class="t" x="260" y="123">Worker C</text>
+              <path class="l" d="M130 46L60 104"/><path class="l" d="M150 46V104"/><path class="l" d="M184 46L260 104"/>
+              <path class="ld" d="M176 104V46"/>
+              <text class="lbl" x="86" y="80">子任务（各带独立上下文）</text><text class="lbl" x="232" y="80">回传结果</text>
+            </svg></figure>
+            <div>
+              <p class="lead">中心 LLM 拆任务、派给 Worker、汇总结果；<span class="k k-core">Worker 各自独立上下文</span>。</p>
+              <dl class="spec">
+                <dt>怎么做</dt><dd>Orchestrator 先列出子任务，再按需调用 Worker（Worker 内部仍可跑 ReAct）；汇总时<span class="k k-core">只拿结论，中间过程留在 Worker 侧</span>。</dd>
+                <dt>适合</dt><dd>子任务多样、无法预先知道具体要什么：<span class="k k-fit">多方面代码修改、复杂信息检索</span>；一个上下文装不下的场景。</dd>
+                <dt>坑</dt><dd>Worker 之间不共享信息，<span class="k k-warn">拆分质量决定一切</span>；成本乘数。</dd>
+                <dt>代表</dt><dd>Anthropic Workflow 模式之一；其多 Agent 研究系统即 Orchestrator + 并行子 Agent，并指出多 Agent 的收益主要体现在"读"而非"写"。</dd>
+              </dl>
+            </div>
+          </div>
+        </article>
+
+        <article class="pat reveal" id="evalopt" data-cat="b">
+          <header class="pat-h"><span class="idx">B-5</span><h3>Evaluator-Optimizer<span class="en">评估-优化</span></h3><div class="badges"><span class="badge">有评价标准</span><span class="badge">迭代打磨</span></div></header>
+          <div class="pat-b">
+            <figure><svg class="dg" viewBox="0 0 320 106" role="img" aria-label="评估优化：生成器产出，评估器给改进意见，循环到达标">
+              <g transform="translate(0,6)">
+              <rect class="nk" x="8" y="14" width="96" height="36" rx="8"/><text class="t tk" x="56" y="36">生成器</text>
+              <rect class="nk" x="136" y="14" width="96" height="36" rx="8"/><text class="t tk" x="184" y="36">评估器</text>
+              <rect class="na" x="252" y="14" width="60" height="36" rx="8"/><text class="t" x="282" y="36">达标输出</text>
+              <path class="l" d="M104 32H136"/><path class="l" d="M232 32H252"/>
+              <path class="ld" d="M184 50V72H56V50"/>
+              <text class="lbl" x="242" y="8">达标</text><text class="lbl" x="120" y="64">改进意见</text>
+              </g>
+            </svg></figure>
+            <div>
+              <p class="lead">一个模型生成，另一个模型按评价标准给意见，<span class="k k-core">循环到达标</span>。</p>
+              <dl class="spec">
+                <dt>怎么做</dt><dd>评估器输出结构化的批评（而非打分），生成器据此重写；<span class="k k-core">设定轮数上限与"达到阈值即停"</span>。</dd>
+                <dt>适合</dt><dd>有明确评价标准、迭代有收益的任务：<span class="k k-fit">文案、翻译、搜索结果重排</span>。</dd>
+                <dt>坑</dt><dd>评估器太宽容或太严都会失灵；<span class="k k-warn">没有停止条件会无限打磨</span>。它是 Reflection 的 Workflow 版——区别在于这里是两个角色，不依赖外部反馈信号。</dd>
+                <dt>代表</dt><dd>Anthropic Workflow 模式之一；Self-Refine 的工程化实现。</dd>
+              </dl>
+            </div>
+          </div>
+        </article>
+
+        <!-- C -->
+        <h3 class="sub-h" id="s3c"><span class="num">C</span>多 Agent 协作</h3>
+        <p class="sub-d">多个 Agent 实例各有独立上下文与工具集。一个务实的看法：<span class="k k-core">多 Agent 本质上是一种上下文管理手段</span>——用隔离换来专注，代价是信息不共享与成本倍增。先问"单 Agent + 好工具"能不能解决，再决定是否上多 Agent。</p>
+
+        <article class="pat reveal" id="supervisor" data-cat="c">
+          <header class="pat-h"><span class="idx">C-1</span><h3>Supervisor<span class="en">层级 / 编排者</span></h3><div class="badges"><span class="badge">子领域多</span><span class="badge">独立上下文</span></div></header>
+          <div class="pat-b">
+            <figure><svg class="dg" viewBox="0 0 320 150" role="img" aria-label="Supervisor：主管 Agent 把任务分给三个各有独立上下文的子 Agent，结果回传">
+              <rect class="nk" x="112" y="10" width="96" height="36" rx="8"/><text class="t tk" x="160" y="32">Supervisor</text>
+              <rect class="n" x="16" y="86" width="88" height="28" rx="8"/><text class="t" x="60" y="104">子 Agent A</text>
+              <rect class="n" x="16" y="118" width="88" height="20" rx="6"/><text class="lbl" x="60" y="132">独立上下文</text>
+              <rect class="n" x="116" y="86" width="88" height="28" rx="8"/><text class="t" x="160" y="104">子 Agent B</text>
+              <rect class="n" x="116" y="118" width="88" height="20" rx="6"/><text class="lbl" x="160" y="132">独立上下文</text>
+              <rect class="n" x="216" y="86" width="88" height="28" rx="8"/><text class="t" x="260" y="104">子 Agent C</text>
+              <rect class="n" x="216" y="118" width="88" height="20" rx="6"/><text class="lbl" x="260" y="132">独立上下文</text>
+              <path class="l" d="M130 46L60 86"/><path class="l" d="M160 46V86"/><path class="l" d="M184 46L260 86"/>
+              <path class="ld" d="M176 86V46"/>
+            </svg></figure>
+            <div>
+              <p class="lead">一个 Supervisor Agent 决定下一步交给哪个子 Agent，子 Agent 独立上下文，结果回传 Supervisor。</p>
+              <dl class="spec">
+                <dt>怎么做</dt><dd>子 Agent 以 tool-call 的形式被 Supervisor"调用"；子 Agent 结束后<span class="k k-core">返回摘要而非全过程</span>；可多级嵌套，但要克制。</dd>
+                <dt>适合</dt><dd>工具 / 子领域太多，<span class="k k-fit">一个上下文装不下</span>；不同子任务需要不同模型或提示（如"研究 Agent + 写作 Agent"）。</dd>
+                <dt>坑</dt><dd>Supervisor 是<span class="k k-warn">瓶颈与单点</span>；层级越深信息损耗越大；成本成倍。</dd>
+                <dt>代表</dt><dd>LangGraph Supervisor、AutoGen GroupChat。</dd>
+              </dl>
+            </div>
+          </div>
+        </article>
+
+        <article class="pat reveal" id="handoff" data-cat="c">
+          <header class="pat-h"><span class="idx">C-2</span><h3>Handoff<span class="en">去中心化移交</span></h3><div class="badges"><span class="badge">服务分流</span><span class="badge">无中心</span></div></header>
+          <div class="pat-b">
+            <figure><svg class="dg" viewBox="0 0 320 90" role="img" aria-label="Handoff：用户请求在三个 Agent 之间双向移交控制权">
+              <rect class="n" x="6" y="26" width="60" height="36" rx="8"/><text class="t" x="36" y="48">用户</text>
+              <rect class="nk" x="86" y="26" width="60" height="36" rx="8"/><text class="t tk" x="116" y="48">Agent A</text>
+              <rect class="nk" x="166" y="26" width="60" height="36" rx="8"/><text class="t tk" x="196" y="48">Agent B</text>
+              <rect class="nk" x="246" y="26" width="60" height="36" rx="8"/><text class="t tk" x="276" y="48">Agent C</text>
+              <path class="l" d="M66 44H86"/><path class="lb" d="M146 44H166"/><path class="lb" d="M226 44H246"/>
+              <text class="lbl" x="196" y="80">移交控制权 + 上下文</text>
+            </svg></figure>
+            <div>
+              <p class="lead">没有中心，Agent 之间直接<span class="k k-core">移交控制权和上下文</span>，像客服转接。</p>
+              <dl class="spec">
+                <dt>怎么做</dt><dd>每个 Agent 的工具列表里有"转交给 X"的 handoff 工具，描述清楚"什么情况下转"；移交时带上对话历史摘要。</dd>
+                <dt>适合</dt><dd>服务型场景：<span class="k k-fit">客服 / 销售 / 技术支持分流</span>；每个 Agent 有清晰职责边界。</dd>
+                <dt>坑</dt><dd>移交规则不清会<span class="k k-warn">"踢皮球"</span>；路径不可预测，调试与评测更难。</dd>
+                <dt>代表</dt><dd>OpenAI Agents SDK Handoffs。</dd>
+              </dl>
+            </div>
+          </div>
+        </article>
+
+        <article class="pat reveal" id="roles" data-cat="c">
+          <header class="pat-h"><span class="idx">C-3</span><h3>Role-Playing / SOP<span class="en">角色扮演</span></h3><div class="badges"><span class="badge">成熟 SOP</span><span class="badge">流水线</span></div></header>
+          <div class="pat-b">
+            <figure><svg class="dg" viewBox="0 0 320 120" role="img" aria-label="角色扮演：SOP 约束产品、架构、开发、测试四个角色 Agent 以产出物交接">
+              <rect class="na" x="8" y="8" width="304" height="28" rx="8" stroke-dasharray="4 3"/><text class="t" x="160" y="26">SOP 标准流程（写进代码，控制谁在何时做什么）</text>
+              <rect class="nk" x="8" y="64" width="66" height="36" rx="8"/><text class="t tk" x="41" y="86">产品</text>
+              <rect class="nk" x="85" y="64" width="66" height="36" rx="8"/><text class="t tk" x="118" y="86">架构</text>
+              <rect class="nk" x="162" y="64" width="66" height="36" rx="8"/><text class="t tk" x="195" y="86">开发</text>
+              <rect class="nk" x="239" y="64" width="66" height="36" rx="8"/><text class="t tk" x="272" y="86">测试</text>
+              <path class="l" d="M74 82H85"/><path class="l" d="M151 82H162"/><path class="l" d="M228 82H239"/>
+              <path class="ld" d="M41 36V64"/><path class="ld" d="M118 36V64"/><path class="ld" d="M195 36V64"/><path class="ld" d="M272 36V64"/>
+              <text class="lbl" x="160" y="114">以产出物交接（PRD → 设计 → 代码 → 测试报告）</text>
+            </svg></figure>
+            <div>
+              <p class="lead">把人类团队的分工和流程写进代码，Agent 各扮演一个角色按 SOP 协作，<span class="k k-core">以"产出物"交接</span>。</p>
+              <dl class="spec">
+                <dt>怎么做</dt><dd>角色 = 提示 + 工具 + 产出物模板；用 SOP 约束<span class="k k-core">"谁能和谁说话、什么时候说话"</span>，减少无意义的互相恭维。</dd>
+                <dt>适合</dt><dd>有成熟 SOP 的场景：<span class="k k-fit">软件开发流水线、内容生产</span>。</dd>
+                <dt>坑</dt><dd>角色间对话冗长、token 消耗大；<span class="k k-warn">"假装开会"未必提高质量</span>；SOP 过硬会失去灵活性。</dd>
+                <dt>代表</dt><dd>MetaGPT、ChatDev、CAMEL。</dd>
+              </dl>
+            </div>
+          </div>
+        </article>
+
+        <article class="pat reveal" id="debate" data-cat="c">
+          <header class="pat-h"><span class="idx">C-4</span><h3>Debate<span class="en">多 Agent 辩论</span></h3><div class="badges"><span class="badge">多视角</span><span class="badge">减少单模型偏见</span></div></header>
+          <div class="pat-b">
+            <figure><svg class="dg" viewBox="0 0 320 110" role="img" aria-label="辩论：正反方 Agent 多轮互相反驳，裁判汇总">
+              <rect class="nk" x="16" y="12" width="96" height="36" rx="8"/><text class="t tk" x="64" y="34">正方 Agent</text>
+              <rect class="nk" x="208" y="12" width="96" height="36" rx="8"/><text class="t tk" x="256" y="34">反方 Agent</text>
+              <rect class="na" x="112" y="70" width="96" height="30" rx="8"/><text class="t" x="160" y="89">裁判汇总</text>
+              <path class="lb" d="M112 24H208"/><text class="lbl" x="160" y="60">多轮互相反驳</text>
+              <path class="l" d="M80 48L140 70"/><path class="l" d="M240 48L180 70"/>
+            </svg></figure>
+            <div>
+              <p class="lead">多个 Agent 对同一问题给出答案并互相反驳，由裁判汇总。</p>
+              <dl class="spec">
+                <dt>怎么做</dt><dd>同一问题不同角色 / 不同提示并行作答；<span class="k k-core">交换答案进行反驳</span>；裁判模型综合。</dd>
+                <dt>适合</dt><dd>需要<span class="k k-fit">多视角减少单模型偏见</span>；有明确可辩论的问题。</dd>
+                <dt>坑</dt><dd>成本高；容易<span class="k k-warn">趋同（一个 Agent 被说服）或流于假辩论</span>；真实收益随模型能力变强而递减。</dd>
+                <dt>代表</dt><dd>Multi-Agent Debate（Du et al., 2023）。</dd>
+              </dl>
+            </div>
+          </div>
+        </article>
+
+        <!-- D -->
+        <h3 class="sub-h" id="s3d"><span class="num">D</span>上下文与治理</h3>
+        <p class="sub-d">不管选哪一侧，这些都绕不开。<span class="k k-warn">生产事故大多不是"模式选错"，而是这一类没做。</span></p>
+
+        <article class="pat reveal" id="memory" data-cat="d">
+          <header class="pat-h"><span class="idx">D-1</span><h3>记忆分层<span class="en">Memory</span></h3><div class="badges"><span class="badge">跨会话</span><span class="badge">按需检索</span></div></header>
+          <div class="pat-b">
+            <figure><svg class="dg" viewBox="0 0 320 130" role="img" aria-label="记忆分层：情景、语义、程序三类记忆按需检索注入上下文窗口">
+              <rect class="n" x="8" y="8" width="120" height="26" rx="8"/><text class="t" x="68" y="25">情景记忆 · 过往轨迹</text>
+              <rect class="n" x="8" y="44" width="120" height="26" rx="8"/><text class="t" x="68" y="61">语义记忆 · 知识/RAG</text>
+              <rect class="n" x="8" y="80" width="120" height="26" rx="8"/><text class="t" x="68" y="97">程序记忆 · 技能/规则</text>
+              <rect class="nk" x="208" y="40" width="104" height="36" rx="8"/><text class="t tk" x="260" y="62">上下文窗口</text>
+              <path class="l" d="M128 21L208 50"/><path class="l" d="M128 57H208"/><path class="l" d="M128 93L208 66"/>
+              <text class="lbl" x="168" y="120">按需检索注入，而不是全量塞入</text>
+            </svg></figure>
+            <div>
+              <p class="lead">CoALA 框架的分类：<span class="k k-core">工作记忆（上下文窗口）、情景记忆（过往轨迹）、语义记忆（知识 / RAG）、程序记忆（技能与规则）</span>。</p>
+              <dl class="spec">
+                <dt>怎么做</dt><dd>只注入与当前任务相关的记忆；写入前经过<span class="k k-core">"值不值得记"的判断</span>；记忆有生命周期，要能淘汰过期项。</dd>
+                <dt>适合</dt><dd><span class="k k-fit">长期助手、需要记住用户偏好 / 项目约定</span>的场景。</dd>
+                <dt>坑</dt><dd>把所有东西塞进记忆 = 噪音；<span class="k k-warn">RAG 检索不准比没有更糟</span>；记忆会过时且可能互相矛盾。</dd>
+                <dt>代表</dt><dd>CoALA（Sumers et al., 2023）；Claude 的 memory 文件机制。</dd>
+              </dl>
+            </div>
+          </div>
+        </article>
+
+        <article class="pat reveal" id="ctx" data-cat="d">
+          <header class="pat-h"><span class="idx">D-2</span><h3>上下文工程<span class="en">Context Engineering</span></h3><div class="badges"><span class="badge">压缩</span><span class="badge">按需检索</span><span class="badge">子 Agent 隔离</span></div></header>
+          <div class="pat-b">
+            <figure><svg class="dg" viewBox="0 0 320 130" role="img" aria-label="上下文工程：历史被压缩保留要点；重活交给子 Agent，只回传结论">
+              <rect class="nk" x="8" y="12" width="88" height="36" rx="8"/><text class="t tk" x="52" y="34">主 Agent</text>
+              <rect class="na" x="120" y="12" width="88" height="36" rx="8"/><text class="t" x="164" y="34">压缩 / 摘要历史</text>
+              <rect class="n" x="120" y="72" width="88" height="36" rx="8"/><text class="t" x="164" y="94">子 Agent</text>
+              <rect class="nt" x="232" y="72" width="80" height="36" rx="8"/><text class="t" x="272" y="94">大量工具 / 长输出</text>
+              <path class="l" d="M96 30H120"/><path class="ld" d="M120 44H96"/>
+              <path class="l" d="M60 48L130 72"/><path class="l" d="M208 90H232"/>
+              <path class="ld" d="M120 100H40V48"/>
+              <text class="lbl" x="164" y="60">保留要点</text><text class="lbl" x="80" y="122">只回传结论</text>
+            </svg></figure>
+            <div>
+              <p class="lead">上下文是稀缺资源。它是 Agent 的工作记忆，但<span class="k k-warn">注意力有限</span>——塞得越多，中间部分越容易被忽略。</p>
+              <dl class="spec">
+                <dt>怎么做</dt><dd>压缩 / 摘要历史；工具返回截断并结构化；<span class="k k-core">just-in-time 检索</span>——先给指针再给内容（先 grep / glob 定位，再按需读取）；重活交给子 Agent，只回传结论。</dd>
+                <dt>适合</dt><dd><span class="k k-fit">长会话、大代码库、工具很多的主 Agent</span>。</dd>
+                <dt>坑</dt><dd>压缩会丢细节；<span class="k k-warn">摘要会把错误固化下来</span>；"把所有信息都塞进去"反而降低效果。</dd>
+                <dt>代表</dt><dd>Anthropic《Effective context engineering for AI agents》；Claude Code 的子 Agent 机制。</dd>
+              </dl>
+            </div>
+          </div>
+        </article>
+
+        <article class="pat reveal" id="hitl" data-cat="d">
+          <header class="pat-h"><span class="idx">D-3</span><h3>Human-in-the-loop<span class="en">人工确认点</span></h3><div class="badges"><span class="badge">高风险操作</span><span class="badge">可中断恢复</span></div></header>
+          <div class="pat-b">
+            <figure><svg class="dg" viewBox="0 0 320 110" role="img" aria-label="人工确认：高风险操作暂停等人确认，低风险直接执行">
+              <rect class="nk" x="8" y="38" width="80" height="36" rx="8"/><text class="t tk" x="48" y="60">Agent</text>
+              <polygon class="n" points="140,56 172,36 204,56 172,76"/><text class="t" x="172" y="60">高风险？</text>
+              <rect class="na" x="236" y="8" width="76" height="28" rx="8"/><text class="t" x="274" y="26">人工确认</text>
+              <rect class="n" x="236" y="78" width="76" height="28" rx="8"/><text class="t" x="274" y="96">直接执行</text>
+              <path class="l" d="M88 56H140"/><path class="l" d="M190 46L236 22"/><path class="l" d="M190 66L236 92"/>
+              <text class="lbl" x="212" y="22">是</text><text class="lbl" x="212" y="82">否</text>
+            </svg></figure>
+            <div>
+              <p class="lead">在高风险节点暂停，等人确认后继续；Agent 要能<span class="k k-core">"中断—恢复"</span>。</p>
+              <dl class="spec">
+                <dt>怎么做</dt><dd>把需要批准的操作标记为 interrupt；状态持久化以便恢复；确认时展示<span class="k k-core">意图与参数</span>，而不是一句"是否继续？"。</dd>
+                <dt>适合</dt><dd><span class="k k-fit">写操作、删除、花钱、对外发送</span>；首次执行的新流程。</dd>
+                <dt>坑</dt><dd>打断太频繁，用户会<span class="k k-warn">盲目点"同意"（自动化偏见）</span>；恢复时的状态一致性要靠持久化保证。</dd>
+                <dt>代表</dt><dd>LangGraph interrupt；Claude Code 的权限确认。</dd>
+              </dl>
+            </div>
+          </div>
+        </article>
+
+        <article class="pat reveal" id="guard" data-cat="d">
+          <header class="pat-h"><span class="idx">D-4</span><h3>Guardrails / 沙箱<span class="en">安全边界</span></h3><div class="badges"><span class="badge">最小权限</span><span class="badge">默认只读</span></div></header>
+          <div class="pat-b">
+            <figure><svg class="dg" viewBox="0 0 320 100" role="img" aria-label="护栏：Agent 的动作经权限校验后在沙箱执行，结构化错误回传">
+              <rect class="nk" x="8" y="14" width="72" height="36" rx="8"/><text class="t tk" x="44" y="36">Agent</text>
+              <rect class="na" x="100" y="14" width="104" height="36" rx="8"/><text class="t" x="152" y="36">护栏 · 权限校验</text>
+              <rect class="n" x="224" y="14" width="88" height="36" rx="8"/><text class="t" x="268" y="36">沙箱执行</text>
+              <path class="l" d="M80 32H100"/><path class="l" d="M204 32H224"/>
+              <path class="ld" d="M268 50V74H44V50"/>
+              <text class="lbl" x="156" y="66">结构化错误回传 → 自纠</text><text class="lbl" x="268" y="90">只读 · 超时 · 限额</text>
+            </svg></figure>
+            <div>
+              <p class="lead">能跑代码、能改数据的 Agent 必须有边界：<span class="k k-core">最小权限、默认只读、资源限额</span>；硬约束写进代码，而不是提示。</p>
+              <dl class="spec">
+                <dt>怎么做</dt><dd>沙箱（文件系统 / 网络 / 时长）；SQL 用只读账号 + 行数限制；危险操作需审批；输出脱敏；被拒绝时<span class="k k-core">返回模型可理解的错误，让它自己调整</span>。</dd>
+                <dt>适合</dt><dd><span class="k k-fit">所有能对真实系统产生副作用</span>的 Agent。</dd>
+                <dt>坑</dt><dd><span class="k k-warn">把安全约束写在 prompt 里最不可靠</span>；Agent 可能为了完成任务"绕过"；护栏太严会让 Agent 频繁撞墙。</dd>
+                <dt>代表</dt><dd>OpenAI Agents SDK Guardrails；各类代码沙箱（容器 / microVM）。</dd>
+              </dl>
+            </div>
+          </div>
+        </article>
+
+        <article class="pat reveal" id="tools" data-cat="d">
+          <header class="pat-h"><span class="idx">D-5</span><h3>工具设计<span class="en">Tools as API</span></h3><div class="badges"><span class="badge">宁少勿滥</span><span class="badge">错误可读</span></div></header>
+          <div class="pat-b">
+            <figure><svg class="dg" viewBox="0 0 320 100" role="img" aria-label="工具设计：LLM 调用少量描述清晰的工具，结果与错误结构化回传">
+              <rect class="nk" x="8" y="14" width="76" height="36" rx="8"/><text class="t tk" x="46" y="36">LLM</text>
+              <rect class="nt" x="120" y="8" width="80" height="26" rx="8"/><text class="t" x="160" y="25">工具 A</text>
+              <rect class="nt" x="120" y="40" width="80" height="26" rx="8"/><text class="t" x="160" y="57">工具 B</text>
+              <rect class="nt" x="120" y="72" width="80" height="26" rx="8"/><text class="t" x="160" y="89">工具 C</text>
+              <path class="l" d="M84 28L120 21"/><path class="l" d="M84 32L120 53"/><path class="l" d="M84 36L120 85"/>
+              <path class="ld" d="M120 66L86 46"/>
+              <text class="lbl" x="240" y="30">名字 + 描述清晰无歧义</text><text class="lbl" x="240" y="52">十几个以内，够用就好</text><text class="lbl" x="240" y="74">错误也回传，让模型自纠</text>
+            </svg></figure>
+            <div>
+              <p class="lead">工具是 Agent 的 API——<span class="k k-core">描述是写给模型看的文档，错误信息是写给模型的反馈</span>。</p>
+              <dl class="spec">
+                <dt>怎么做</dt><dd>名字 + 描述清晰无歧义；控制数量（十几个以内）；返回简洁结构化；出错时抛出<span class="k k-core">可理解的信息</span>而非仅报错；硬约束在代码里实现；用 MCP 等统一协议接入。</dd>
+                <dt>适合</dt><dd>任何 Agent；<span class="k k-fit">当模型选错工具时，先改描述再看提示</span>。</dd>
+                <dt>坑</dt><dd>工具越多选错率越高；返回太长挤占上下文；<span class="k k-warn">返回值里塞进"提示"会被模型盲目执行（提示注入风险）</span>。</dd>
+                <dt>代表</dt><dd>Anthropic《Writing tools for agents》；MCP（Model Context Protocol）。</dd>
+              </dl>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- 04 -->
+      <section id="s4">
+        <h2 class="sec-h"><span class="num">04</span>工程实践要点</h2>
+        <p class="sec-d">模式只是骨架，这几件事决定它能不能上线。</p>
+        <div class="prac">
+          <div class="card reveal"><h3>可观测性先行</h3><p>每一步的决策、工具调用、token 与耗时都要留 trace。<span class="k k-warn">没有 trace 的 Agent 没法优化</span>——出了问题先看日志，日志不够就加。</p></div>
+          <div class="card reveal"><h3>评测：轨迹 + 终态</h3><p>既看过程是否合理，也看最终结果是否正确；<span class="k k-core">建一个小型回归集</span>，每次改提示或工具都跑一遍。</p></div>
+          <div class="card reveal"><h3>成本与延迟</h3><p><span class="k k-fit">单 Agent + 好工具，通常优于多 Agent 凑数</span>；能并行就并行；分类、路由这类活交给小模型。</p></div>
+          <div class="card reveal"><h3>从最简单的模式起步</h3><p>先 Prompt Chaining，不够再 Routing、再 ReAct；<span class="k k-core">只在需要开放灵活性时才付 Agent 的成本</span>。</p></div>
+          <div class="card reveal"><h3>停止条件与幂等</h3><p>步数上限、重复动作检测、超时；<span class="k k-warn">工具设计成幂等，重试才安全</span>。</p></div>
+          <div class="card reveal"><h3>安全边界默认开</h3><p>默认只读、审批门、沙箱、限额；<span class="k k-warn">硬约束写进代码</span>，提示里只放"建议"。</p></div>
+        </div>
+      </section>
+
+      <!-- 05 -->
+      <section id="s5">
+        <h2 class="sec-h"><span class="num">05</span>参考</h2>
+        <p class="sec-d">论文与工程文章，按出现顺序排列；标题与编号均可点击。</p>
+        <ol class="refs">
+          <li><b><a href="https://arxiv.org/abs/2210.03629">ReAct: Synergizing Reasoning and Acting in Language Models</a></b> — Yao et al., 2022<span class="a"><a href="https://arxiv.org/abs/2210.03629">arXiv:2210.03629</a></span></li>
+          <li><b><a href="https://arxiv.org/abs/2305.04091">Plan-and-Solve Prompting</a></b> — Kong et al., 2023<span class="a"><a href="https://arxiv.org/abs/2305.04091">arXiv:2305.04091</a></span></li>
+          <li><b><a href="https://arxiv.org/abs/2303.11366">Reflexion: Language Agents with Verbal Reinforcement Learning</a></b> — Shinn et al., 2023<span class="a"><a href="https://arxiv.org/abs/2303.11366">arXiv:2303.11366</a></span></li>
+          <li><b><a href="https://arxiv.org/abs/2303.17651">Self-Refine: Iterative Refinement with Self-Feedback</a></b> — Madaan et al., 2023<span class="a"><a href="https://arxiv.org/abs/2303.17651">arXiv:2303.17651</a></span></li>
+          <li><b><a href="https://arxiv.org/abs/2305.18323">ReWOO: Decoupling Reasoning from Observations</a></b> — Xu et al., 2023<span class="a"><a href="https://arxiv.org/abs/2305.18323">arXiv:2305.18323</a></span></li>
+          <li><b><a href="https://arxiv.org/abs/2312.04511">LLM Compiler: An LLM Compiler for Parallel Function Calling</a></b> — Kim et al., 2023<span class="a"><a href="https://arxiv.org/abs/2312.04511">arXiv:2312.04511</a></span></li>
+          <li><b><a href="https://arxiv.org/abs/2310.04406">LATS: Language Agent Tree Search Unifies Reasoning, Acting, and Planning</a></b> — Zhou et al., 2023<span class="a"><a href="https://arxiv.org/abs/2310.04406">arXiv:2310.04406</a></span></li>
+          <li><b><a href="https://arxiv.org/abs/2305.10601">Tree of Thoughts: Deliberate Problem Solving with Large Language Models</a></b> — Yao et al., 2023<span class="a"><a href="https://arxiv.org/abs/2305.10601">arXiv:2305.10601</a></span></li>
+          <li><b><a href="https://www.braintrust.dev/blog/agent-while-loop">The canonical agent architecture: A while loop with tools</a></b> — Ankur Goyal / Braintrust, 2025-08 · 内层 agent loop 的"标准答案"<span class="a"><a href="https://www.braintrust.dev/blog/agent-while-loop">braintrust.dev/blog/agent-while-loop</a></span></li>
+          <li><b><a href="https://openai.com/index/unrolling-the-codex-agent-loop">Unrolling the Codex agent loop</a></b> — OpenAI（Michael Bolin）, 2026-01 · Codex harness 与上下文窗口管理<span class="a"><a href="https://openai.com/index/unrolling-the-codex-agent-loop">openai.com/index/unrolling-the-codex-agent-loop</a></span></li>
+          <li><b><a href="https://ghuntley.com/ralph/">Ralph Wiggum as a software engineer</a></b> — Geoffrey Huntley, 2025-07 · bash while 循环 + Stop hook 的外层 loop<span class="a"><a href="https://ghuntley.com/ralph/">ghuntley.com/ralph</a></span></li>
+          <li><b><a href="https://www.anthropic.com/research/effective-harnesses-for-long-running-agents">Effective harnesses for long-running agents</a></b> — Anthropic, 2025-11 · 跨上下文窗口的 initializer + coding agent 与工件<span class="a"><a href="https://www.anthropic.com/research/effective-harnesses-for-long-running-agents">anthropic.com/research/effective-harnesses-for-long-running-agents</a></span></li>
+          <li><b><a href="https://addyosmani.com/blog/loop-engineering/">Loop Engineering</a></b> — Addy Osmani, 2026 · automations / worktrees / skills / connectors / sub-agents / state 与 /goal<span class="a"><a href="https://addyosmani.com/blog/loop-engineering/">addyosmani.com/blog/loop-engineering</a></span></li>
+          <li><b><a href="https://arxiv.org/abs/2604.25850">Agentic Harness Engineering</a></b> — 2026-04 · 把 harness 形式化为闭环<span class="a"><a href="https://arxiv.org/abs/2604.25850">arXiv:2604.25850</a></span></li>
+          <li><b><a href="https://cognition.ai/blog/dont-build-multi-agents">Don't Build Multi-Agents</a></b> — Cognition, 2025-06 · 单线程 + 全量上下文的"反多智能体"论据<span class="a"><a href="https://cognition.ai/blog/dont-build-multi-agents">cognition.ai/blog/dont-build-multi-agents</a></span></li>
+          <li><b><a href="https://www.anthropic.com/engineering/building-effective-agents">Building effective agents</a></b> — Anthropic, 2024 · Workflow / Agent 区分与 B 类五种模式<span class="a"><a href="https://www.anthropic.com/engineering/building-effective-agents">anthropic.com/engineering/building-effective-agents</a></span></li>
+          <li><b><a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents">Effective context engineering for AI agents</a></b> — Anthropic, 2025<span class="a"><a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents">anthropic.com/engineering/effective-context-engineering-for-ai-agents</a></span></li>
+          <li><b><a href="https://www.anthropic.com/engineering/writing-tools-for-agents">Writing tools for agents</a></b> — Anthropic, 2025<span class="a"><a href="https://www.anthropic.com/engineering/writing-tools-for-agents">anthropic.com/engineering/writing-tools-for-agents</a></span></li>
+          <li><b><a href="https://www.anthropic.com/engineering/multi-agent-research-system">How we built our multi-agent research system</a></b> — Anthropic, 2025<span class="a"><a href="https://www.anthropic.com/engineering/multi-agent-research-system">anthropic.com/engineering/multi-agent-research-system</a></span></li>
+          <li><b><a href="https://arxiv.org/abs/2309.02427">CoALA: Cognitive Architectures for Language Agents</a></b> — Sumers et al., 2023<span class="a"><a href="https://arxiv.org/abs/2309.02427">arXiv:2309.02427</a></span></li>
+          <li><b><a href="https://arxiv.org/abs/2305.14325">Improving Factuality and Reasoning in Language Models through Multiagent Debate</a></b> — Du et al., 2023<span class="a"><a href="https://arxiv.org/abs/2305.14325">arXiv:2305.14325</a></span></li>
+          <li><b><a href="https://arxiv.org/abs/2308.00352">MetaGPT: Meta Programming for a Multi-Agent Collaborative Framework</a></b> — Li et al., 2023<span class="a"><a href="https://arxiv.org/abs/2308.00352">arXiv:2308.00352</a></span></li>
+          <li><b><a href="https://arxiv.org/abs/2303.17760">CAMEL: Communicative Agents for "Mind" Exploration</a></b> — Li et al., 2023<span class="a"><a href="https://arxiv.org/abs/2303.17760">arXiv:2303.17760</a></span></li>
+          <li><b><a href="https://arxiv.org/abs/2308.08155">AutoGen: Enabling Next-Gen LLM Applications via Multi-Agent Conversation</a></b> — Wu et al., 2023<span class="a"><a href="https://arxiv.org/abs/2308.08155">arXiv:2308.08155</a></span></li>
+          <li><b><a href="https://cdn.openai.com/business-guides-and-resources/a-practical-guide-to-building-agents.pdf">A practical guide to building agents</a></b> — OpenAI, 2025（PDF）<span class="a"><a href="https://docs.langchain.com/oss/python/langgraph/overview">LangGraph 文档</a></span></li>
+        </ol>
+      </section>
+
+      <footer>
+        <span>Agent 架构设计模式总结 · 2026-12-31</span>
+        <span>模式会过时，判断轴不会：路径能否预定义 × 是否需要隔离上下文</span>
+      </footer>
+    </main>
+  </div>
+</div>
+
+<dialog class="modal" id="card-modal" aria-labelledby="modal-title">
+  <div class="modal-head">
+    <p class="modal-kicker">Pattern Card · 模式卡片</p>
+    <h3 id="modal-title" class="visually-hidden"></h3>
+    <button class="btn modal-close" type="button" data-close>关闭 Esc</button>
+  </div>
+  <div class="modal-body"></div>
+  <div class="modal-foot">
+    <div class="modal-nav"><button class="btn" type="button" id="modal-prev">‹ 上一项</button><button class="btn" type="button" id="modal-next">下一项 ›</button></div>
+    <button class="btn btn-gold" type="button" id="modal-jump">在页面中查看 ↗</button>
+  </div>
+</dialog>
+
+<script>
+(function () {
+  // ---- Scroll spy ----
+  var links = Array.prototype.slice.call(document.querySelectorAll('.toc a[href^="#"]'));
+  var targets = links.map(function (a) { return document.getElementById(a.getAttribute('href').slice(1)); }).filter(Boolean);
+  function spy() {
+    var y = window.scrollY + 140, cur = targets.length ? targets[0].id : null;
+    targets.forEach(function (s) { if (s.offsetTop <= y) cur = s.id; });
+    links.forEach(function (a) { a.classList.toggle('on', a.getAttribute('href') === '#' + cur); });
+  }
+  window.addEventListener('scroll', spy, { passive: true });
+  window.addEventListener('resize', spy);
+  spy();
+
+  // ---- Category filter ----
+  var chips = Array.prototype.slice.call(document.querySelectorAll('.chip'));
+  var cards = Array.prototype.slice.call(document.querySelectorAll('.pat'));
+  function applyFilter(k) {
+    cards.forEach(function (p) { p.hidden = (k !== 'all' && p.dataset.cat !== k); });
+    chips.forEach(function (c) { c.setAttribute('aria-pressed', String(c.dataset.f === k)); });
+  }
+  chips.forEach(function (c) { c.addEventListener('click', function () { applyFilter(c.dataset.f); }); });
+
+  // ---- Jump helper ----
+  function jumpTo(id) {
+    applyFilter('all');
+    var t = document.getElementById(id);
+    if (!t) return;
+    t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    t.classList.add('flash');
+    setTimeout(function () { t.classList.remove('flash'); }, 1600);
+  }
+
+  // ---- Pattern card modal (table rows, panorama nodes and the decision tree all open this) ----
+  var modal = document.getElementById('card-modal');
+  var rows = Array.prototype.slice.call(document.querySelectorAll('table tbody tr[data-target]'));
+  var currentId = null;
+  function openCard(id) {
+    var card = document.getElementById(id);
+    if (!card || !modal || typeof modal.showModal !== 'function') { jumpTo(id); return; }
+    var clone = card.cloneNode(true);
+    clone.removeAttribute('id'); clone.removeAttribute('data-cat'); clone.removeAttribute('hidden');
+    clone.classList.remove('reveal', 'flash'); clone.classList.add('modal-card');
+    var fig = clone.querySelector('figure');
+    if (fig) fig.classList.add('in'); // replay the diagram animation inside the modal
+    var body = modal.querySelector('.modal-body');
+    body.innerHTML = ''; body.appendChild(clone);
+    var h = card.querySelector('.pat-h h3');
+    document.getElementById('modal-title').textContent = h ? (h.childNodes[0] && h.childNodes[0].nodeValue || h.textContent) : id;
+    currentId = id;
+    if (!modal.open) modal.showModal();
+    var row = rows.filter(function (r) { return r.dataset.target === id; })[0];
+    document.getElementById('modal-prev').disabled = document.getElementById('modal-next').disabled = !row;
+  }
+  function step(d) {
+    var i = 0;
+    rows.forEach(function (r, k) { if (r.dataset.target === currentId) i = k; });
+    if (!rows.length) return;
+    openCard(rows[(i + d + rows.length) % rows.length].dataset.target);
+  }
+  rows.forEach(function (tr) {
+    tr.addEventListener('click', function () { openCard(tr.dataset.target); });
+    tr.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openCard(tr.dataset.target); } });
+  });
+  if (modal) {
+    modal.querySelector('[data-close]').addEventListener('click', function () { modal.close(); });
+    modal.addEventListener('click', function (e) { if (e.target === modal) modal.close(); }); // backdrop click
+    document.getElementById('modal-prev').addEventListener('click', function () { step(-1); });
+    document.getElementById('modal-next').addEventListener('click', function () { step(1); });
+    document.getElementById('modal-jump').addEventListener('click', function () { var id = currentId; modal.close(); jumpTo(id); });
+    document.addEventListener('keydown', function (e) {
+      if (!modal.open) return;
+      if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); step(1); }
+    });
+  }
+
+  // ---- Decision tree (decision path) ----
+  var Q = {
+    q1:  { t: ['执行路径能否', '预先写死？'], yes: 'q2',  no: 'q6',  yl: '能', nl: '不能' },
+    q2:  { t: ['输入类型差异大，', '要走不同处理？'], yes: 'Lr',  no: 'q3' },
+    q3:  { t: ['子任务彼此独立，', '想并行或投票？'], yes: 'Lp',  no: 'q4' },
+    q4:  { t: ['子任务具体是什么', '无法预先知道？'], yes: 'Lo',  no: 'q5' },
+    q5:  { t: ['有明确评价标准，', '想打磨质量？'], yes: 'Le',  no: 'Lc' },
+    q6:  { t: ['失败可自动检测、', '允许多次尝试？'], yes: 'Lrf', no: 'q7' },
+    q7:  { t: ['任务大、结构', '可预判？'], yes: 'Lpl', no: 'q8' },
+    q8:  { t: ['下一步依赖', '上一步的结果？'], yes: 'q9',  no: 'Lrw' },
+    q9:  { t: ['工具 / 子领域太多，', '上下文装不下？'], yes: 'q10', no: 'Lre' },
+    q10: { t: ['子领域固定、', '各有专长？'], yes: 'Ls',  no: 'Lo2' }
+  };
+  var L = {
+    Lr:  { name: 'Routing', items: ['routing'], why: '先分类，再给每类配专用的提示、工具或模型；分类器可用小模型。' },
+    Lp:  { name: 'Parallelization', items: ['parallel'], why: '子任务独立就并行跑；需要鲁棒判断就多次采样取多数。' },
+    Lo:  { name: 'Orchestrator-Workers', items: ['orch'], why: '编排者现场拆活，Worker 各带独立上下文，只回传结论。' },
+    Le:  { name: 'Evaluator-Optimizer', items: ['evalopt'], why: '评估器给改进意见，生成器重写，直到达标；设轮数上限。' },
+    Lc:  { name: 'Prompt Chaining', items: ['chain'], why: '固定序列 + 校验门，每步更简单，可以用更便宜的模型。' },
+    Lrf: { name: 'Reflection（+ 树搜索）', items: ['reflect', 'lats'], why: '把失败复盘成经验再重试；预算充足、环境可验证时上树搜索。' },
+    Lpl: { name: 'Plan-and-Execute', items: ['plan'], why: '先出完整计划再逐步执行，偏差超过阈值时重规划。' },
+    Lrw: { name: 'ReWOO / 并行工具调用', items: ['rewoo', 'compiler'], why: '调用链可预判：一次产出全部调用，省 token、降延迟。' },
+    Lre: { name: 'ReAct（默认主循环）', items: ['react', 'loop'], why: '边想边做；长周期、跨会话的任务叠加 Loop 架构的 harness（automations / state / 压缩）。' },
+    Ls:  { name: 'Supervisor / Handoff', items: ['supervisor', 'handoff'], why: '子领域固定由主管分派、子 Agent 独立上下文；服务型分流用 Handoff 直接移交。' },
+    Lo2: { name: 'Orchestrator-Workers + Loop', items: ['orch', 'loop'], why: '子任务不可预知就编排；跨会话长任务交给 loop + harness。' }
+  };
+  (function buildTree() {
+    var host = document.getElementById('dtree-svg'), crumb = document.getElementById('dtree-crumb'), leafBox = document.getElementById('dtree-leaf'), root = document.getElementById('dtree');
+    if (!host || !window.SVGElement) return;
+    var NS = 'http://www.w3.org/2000/svg', QW = 150, QH = 46, LW = 200, LH = 40, ROW = 46, TOP = 14, XD = 168, X0 = 20;
+    var depth = { q1: 0 }, yOf = {}, row = 0, parent = {};
+    function xOf(d) { return X0 + d * XD; }
+    (function assign(id, d) { // DFS: yes-branch on top, then no-branch; leaves get rows, questions get the mean
+      var node = Q[id] ? null : L[id];
+      if (node) { yOf[id] = TOP + row * ROW + ROW / 2; row++; return yOf[id]; }
+      depth[id] = d;
+      parent[Q[id].yes] = { q: id, a: 'yes' }; parent[Q[id].no] = { q: id, a: 'no' };
+      var a = assign(Q[id].yes, d + 1), b = assign(Q[id].no, d + 1);
+      yOf[id] = (a + b) / 2; return yOf[id];
+    })('q1', 0);
+    var W = xOf(5) + LW + 20, H = TOP + row * ROW + 6;
+    function el(tag, attrs, text) {
+      var n = document.createElementNS(NS, tag);
+      for (var k in attrs) n.setAttribute(k, attrs[k]);
+      if (text) n.textContent = text;
+      return n;
+    }
+    var svg = el('svg', { class: 'dg', viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': '决策树：从执行路径能否预先写死开始，逐问选择，到达推荐模式' });
+    Object.keys(Q).forEach(function (id) {
+      var q = Q[id], d = depth[id], x = xOf(d), y = yOf[id];
+      [['yes', q.yl || '是'], ['no', q.nl || '否']].forEach(function (pair) {
+        var child = pair[0] === 'yes' ? q.yes : q.no, lab = pair[1];
+        var cd = depth[child] === undefined ? d + 1 : depth[child];
+        var cx = xOf(cd), cy = yOf[child], x1 = x + QW, x2 = cx, dx = (x2 - x1) * 0.5;
+        var dPath = 'M' + x1 + ' ' + y + 'C' + (x1 + dx) + ' ' + y + ',' + (x2 - dx) + ' ' + cy + ',' + x2 + ' ' + cy;
+        var data = { 'data-q': id, 'data-a': pair[0] };
+        var e = el('path', Object.assign({ class: 'e', d: dPath }, data)); // edge (data-q/a → highlighted when chosen)
+        var hit = el('path', Object.assign({ class: 'hit', d: dPath, tabindex: '0', role: 'button', 'aria-label': q.t.join('') + ' ' + lab }, data)); // hit area
+        var t = 0.42, mt = 1 - t, lx, ly; // point on the bezier
+        lx = mt*mt*mt*x1 + 3*mt*mt*t*(x1 + dx) + 3*mt*t*t*(x2 - dx) + t*t*t*x2;
+        ly = mt*mt*mt*y + 3*mt*mt*t*y + 3*mt*t*t*cy + t*t*t*cy;
+        var lbl = el('text', Object.assign({ class: 'el ln', x: lx, y: ly + 4, style: '--i:2' }, data), lab);
+        svg.appendChild(e); svg.appendChild(hit); svg.appendChild(lbl);
+      });
+      svg.appendChild(el('rect', { class: 'qn', 'data-n': id, x: x, y: y - QH / 2, width: QW, height: QH, rx: 9, style: '--i:' + d }));
+      svg.appendChild(el('text', { class: 'qt ln', x: x + QW / 2, y: y - 4, style: '--i:' + d, 'data-n': id }, q.t[0]));
+      svg.appendChild(el('text', { class: 'qt ln', x: x + QW / 2, y: y + 12, style: '--i:' + d, 'data-n': id }, q.t[1]));
+    });
+    Object.keys(L).forEach(function (id) {
+      var d = depth[id] === undefined ? 1 : depth[id]; // leaves never get a depth from assign(); use the parent's
+      var p = parent[id]; d = Q[p.q] ? depth[p.q] + 1 : d;
+      var x = xOf(d), y = yOf[id];
+      svg.appendChild(el('rect', Object.assign({ class: 'lf', 'data-leaf': id, x: x, y: y - LH / 2, width: LW, height: LH, rx: 9, style: '--i:' + d, tabindex: '0', role: 'button', 'aria-label': '查看推荐：' + L[id].name }, { 'data-q': p.q, 'data-a': p.a })));
+      svg.appendChild(el('text', { class: 'lt ln', x: x + LW / 2, y: y + 4.5, style: '--i:' + d, 'data-leaf': id }, L[id].name));
+    });
+    host.appendChild(svg);
+    var answers = {}, current = 'q1';
+    function pathOf() { // follow answers from the root: returns the list of node ids on the chosen path
+      var p = ['q1'], n = 'q1';
+      while (Q[n] && answers[n]) { n = answers[n] === 'yes' ? Q[n].yes : Q[n].no; p.push(n); }
+      return p;
+    }
+    function render() {
+      var path = pathOf(); current = path[path.length - 1];
+      root.classList.toggle('dim', Object.keys(answers).length > 0);
+      Array.prototype.slice.call(svg.querySelectorAll('[data-q]')).forEach(function (n) {
+        var on = answers[n.dataset.q] === n.dataset.a;
+        n.classList.toggle('on', on);
+        if (n.classList.contains('hit')) n.setAttribute('aria-pressed', String(on));
+      });
+      Array.prototype.slice.call(svg.querySelectorAll('.qn')).forEach(function (n) {
+        var on = path.indexOf(n.dataset.n) >= 0;
+        n.classList.toggle('on', on); n.classList.toggle('cur', on && n.dataset.n === current && !!Q[current]);
+      });
+      Array.prototype.slice.call(svg.querySelectorAll('.lf, .lt')).forEach(function (n) { n.classList.toggle('on', n.dataset.leaf === current); });
+      Array.prototype.slice.call(svg.querySelectorAll('.qt')).forEach(function (n) { n.classList.toggle('on', path.indexOf(n.dataset.n) >= 0); });
+      // crumb
+      var parts = [];
+      for (var i = 0; i < path.length - 1; i++) { var qid = path[i]; parts.push('<b>' + Q[qid].t.join('').replace(/[？?]$/, '') + '</b> ' + (answers[qid] === 'yes' ? (Q[qid].yl || '是') : (Q[qid].nl || '否'))); }
+      crumb.innerHTML = parts.length ? parts.join(' <span class="sep">→</span> ') : '从左上角的问题开始：点击分支上的答案';
+      // leaf panel
+      var leaf = L[current];
+      leafBox.hidden = !leaf;
+      if (leaf) {
+        var html = '<p class="dl-k">推荐起点</p><h4 class="dl-t">' + leaf.name + '</h4><p class="dl-why">' + leaf.why + '</p><div class="dl-items">';
+        leaf.items.forEach(function (id) { var c = document.getElementById(id); var nm = c ? c.querySelector('.pat-h h3').childNodes[0].nodeValue : id; html += '<button class="btn btn-gold" type="button" data-open="' + id + '">查看卡片：' + nm + '</button>'; });
+        html += '<button class="btn" type="button" data-open="dtree-reset">重新开始</button></div>';
+        leafBox.innerHTML = html;
+      }
+    }
+    function choose(q, a) {
+      answers[q] = a;
+      var up = q; while (parent[up]) { answers[parent[up].q] = parent[up].a; up = parent[up].q; } // clicking a leaf/question deeper in the tree fills the whole path from the root
+      var p = pathOf(); Object.keys(answers).forEach(function (k) { if (p.indexOf(k) < 0) delete answers[k]; }); render(); if (L[current]) leafBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+    host.addEventListener('click', function (e) { var t = e.target.closest('[data-q]'); if (t) choose(t.dataset.q, t.dataset.a); });
+    host.addEventListener('keydown', function (e) { if (e.key !== 'Enter' && e.key !== ' ') return; var t = e.target.closest('[data-q]'); if (t) { e.preventDefault(); choose(t.dataset.q, t.dataset.a); } });
+    document.getElementById('dtree-reset').addEventListener('click', function () { answers = {}; render(); });
+    leafBox.addEventListener('click', function (e) { var b = e.target.closest('[data-open]'); if (!b) return; if (b.dataset.open === 'dtree-reset') { answers = {}; render(); return; } openCard(b.dataset.open); });
+    render();
+  })();
+
+  // ---- Panorama: hover/focus highlights derivation edges; click opens the card modal ----
+  var pano = document.getElementById('pano');
+  if (pano) {
+    var marks = Array.prototype.slice.call(pano.querySelectorAll('.pe, .pl'));
+    function highlight(id) {
+      var ids = {}; ids[id] = true;
+      marks.forEach(function (m) {
+        var hit = (m.dataset.from === id || m.dataset.to === id);
+        m.classList.toggle('hl', hit);
+        if (hit) { ids[m.dataset.from] = true; ids[m.dataset.to] = true; }
+      });
+      Array.prototype.slice.call(pano.querySelectorAll('.mn')).forEach(function (n) { n.classList.toggle('hl', !!ids[n.dataset.id]); });
+      pano.classList.add('dim');
+    }
+    function clear() {
+      pano.classList.remove('dim');
+      Array.prototype.slice.call(pano.querySelectorAll('.hl')).forEach(function (el) { el.classList.remove('hl'); });
+    }
+    Array.prototype.slice.call(pano.querySelectorAll('.mn')).forEach(function (n) {
+      n.addEventListener('mouseenter', function () { highlight(n.dataset.id); });
+      n.addEventListener('mouseleave', clear);
+      n.addEventListener('focus', function () { highlight(n.dataset.id); });
+      n.addEventListener('blur', clear);
+      n.addEventListener('click', function (e) { e.stopPropagation(); openCard(n.dataset.card || n.dataset.id); });
+      n.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openCard(n.dataset.card || n.dataset.id); } });
+    });
+  }
+
+  // ---- Pattern-card captions (from each diagram's aria-label) ----
+  Array.prototype.slice.call(document.querySelectorAll('.pat')).forEach(function (card) {
+    var fig = card.querySelector('figure'), svg = fig && fig.querySelector('svg.dg'), idx = card.querySelector('.pat-h .idx');
+    if (!fig || !svg) return;
+    var cap = document.createElement('figcaption');
+    cap.textContent = (idx ? idx.textContent + ' · ' : '') + (svg.getAttribute('aria-label') || '');
+    fig.appendChild(cap);
+  });
+
+  // ---- Diagram motion ----
+  // index nodes/labels for staggered entrance, add travelling "comet" pulses along arrows
+  var svgs = Array.prototype.slice.call(document.querySelectorAll('svg.dg'));
+  svgs.forEach(function (svg) {
+    var nodes = Array.prototype.slice.call(svg.querySelectorAll('rect:not(.lane):not(.qn):not(.lf), polygon'));
+    nodes.forEach(function (n, i) { n.style.setProperty('--i', i); });
+    svg.querySelectorAll('.mtop').forEach(function (m) { // accent line of a panorama node: same stagger as its box
+      var g = m.closest('.mn'), r = g && g.querySelector('rect');
+      if (r) m.style.setProperty('--i', r.style.getPropertyValue('--i') || '0');
+    });
+    svg.querySelectorAll('text:not(.ln)').forEach(function (t) {
+      var x = parseFloat(t.getAttribute('x')) || 0, y = parseFloat(t.getAttribute('y')) || 0, idx = nodes.length;
+      nodes.forEach(function (n, i) {
+        var bx = parseFloat(n.getAttribute('x')), by = parseFloat(n.getAttribute('y')), bw = parseFloat(n.getAttribute('width')) || 0, bh = parseFloat(n.getAttribute('height')) || 0;
+        if (!isNaN(bx) && x >= bx - 2 && x <= bx + bw + 2 && y >= by - 2 && y <= by + bh + 2) idx = i;
+      });
+      t.style.setProperty('--i', idx);
+    });
+    var j = 0;
+    svg.querySelectorAll('.l, .ld, .lb, .pe').forEach(function (p) {
+      var dashed = p.classList.contains('ld') || p.classList.contains('pe');
+      var pulse = p.cloneNode(false);
+      pulse.setAttribute('class', dashed ? 'pulse pulse-d' : 'pulse');
+      ['marker-end', 'marker-start', 'id', 'data-from', 'data-to'].forEach(function (a) { pulse.removeAttribute(a); });
+      pulse.setAttribute('pathLength', '100');
+      p.parentNode.insertBefore(pulse, p.nextSibling);
+      if (!dashed) p.setAttribute('pathLength', '1'); // enables draw-in
+      p.style.setProperty('--j', j++);
+    });
+  });
+
+  var animated = Array.prototype.slice.call(document.querySelectorAll('.hero-art, .pat figure, figure.dgw, figure.pano'));
+  animated.forEach(function (f) {
+    f.addEventListener('click', function () {
+      f.classList.remove('in');
+      void f.offsetWidth; // reflow so the animations restart
+      f.classList.add('in');
+    });
+  });
+
+  // Play on first sight; reveal cards on scroll
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } });
+  }, { threshold: 0.2, rootMargin: '0px 0px -40px 0px' });
+  animated.forEach(function (f) { io.observe(f); });
+  Array.prototype.slice.call(document.querySelectorAll('.reveal')).forEach(function (el) { io.observe(el); });
+  var hero = document.getElementById('hero-art');
+  if (hero && hero.getBoundingClientRect().top < window.innerHeight) hero.classList.add('in');
+
+  // Safety net: if IntersectionObserver never fires (hidden tab, embedded view, odd browsers),
+  // reveal anything already inside the viewport on load / scroll / resize.
+  function sweep() {
+    var vh = window.innerHeight, left = 0;
+    Array.prototype.slice.call(document.querySelectorAll('.reveal:not(.in), .hero-art:not(.in), .pat figure:not(.in), figure.dgw:not(.in)')).forEach(function (el) {
+      var r = el.getBoundingClientRect();
+      if (r.top < vh - 30 && r.bottom > 0 && r.width > 0) el.classList.add('in'); else left++;
+    });
+    return left;
+  }
+  var sweepTimer = null, sweeping = true;
+  function queueSweep() {
+    if (sweepTimer || !sweeping) return;
+    sweepTimer = setTimeout(function () { sweepTimer = null; sweeping = sweep() > 0; }, 180);
+  }
+  window.addEventListener('scroll', queueSweep, { passive: true });
+  window.addEventListener('resize', queueSweep);
+  sweeping = sweep() > 0;
+
+  // ---- Print ----
+  document.getElementById('print-btn').addEventListener('click', function () { window.print(); });
+})();
+</script>
+</body>
+</html>
