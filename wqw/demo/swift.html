@@ -1,0 +1,1636 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ms-swift 用法速览 · 操作手册</title>
+<style>
+  :root {
+    --paper: #070B14;
+    --paper-deep: rgba(148, 163, 184, 0.07);
+    --ink: #E8EDF7;
+    --ink-soft: #9AA7BD;
+    --vermillion: #818CF8;
+    --vermillion-deep: #A5B4FC;
+    --pine: #2DD4BF;
+    --pine-tint: rgba(45, 212, 191, 0.10);
+    --vermillion-tint: rgba(99, 102, 241, 0.12);
+    --line: rgba(148, 163, 184, 0.14);
+    --line-strong: rgba(148, 163, 184, 0.30);
+    --code-bg: #0A101F;
+    --code-ink: #D9E2F2;
+    --code-dim: #7C89A3;
+    --code-accent: #7DD3FC;
+    --serif: "Songti SC", "Noto Serif SC", "STSong", "SimSun", serif;
+    --sans: "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", sans-serif;
+    --mono: "SF Mono", "Menlo", "JetBrains Mono", "Consolas", monospace;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background:
+      radial-gradient(1100px 560px at 85% -10%, rgba(99, 102, 241, 0.16), transparent 60%),
+      radial-gradient(900px 520px at -12% 30%, rgba(45, 212, 191, 0.10), transparent 55%),
+      radial-gradient(760px 520px at 62% 112%, rgba(139, 92, 246, 0.12), transparent 60%),
+      #070B14;
+    background-attachment: fixed;
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.8;
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection { background: rgba(99, 102, 241, 0.65); color: #fff; }
+
+  /* ---------- top hazard stripe ---------- */
+  .hazard {
+    height: 6px;
+    background: linear-gradient(90deg, #6366F1 0%, #8B5CF6 38%, #2DD4BF 100%);
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+  }
+
+  /* ---------- header ---------- */
+  header.masthead {
+    max-width: 1480px;
+    margin: 0 auto;
+    padding: 88px 40px 48px 330px;
+    position: relative;
+  }
+  .kicker {
+    font-family: var(--sans);
+    font-size: 12px;
+    letter-spacing: 0.42em;
+    color: #818CF8;
+    text-transform: uppercase;
+    margin-bottom: 18px;
+  }
+  h1 {
+    font-size: clamp(42px, 6.4vw, 78px);
+    font-weight: 900;
+    line-height: 1.08;
+    letter-spacing: 0.01em;
+    font-family: var(--sans);
+    background: linear-gradient(115deg, #F8FAFC 20%, #A5B4FC 55%, #5EEAD4 95%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  h1 .thin { font-weight: 400; color: var(--ink-soft); -webkit-text-fill-color: var(--ink-soft); }
+  h1 .accent { color: #A5B4FC; -webkit-text-fill-color: #A5B4FC; }
+  .subtitle {
+    margin-top: 16px;
+    font-size: 17px;
+    color: var(--ink-soft);
+    max-width: 34em;
+  }
+  .stamp {
+    position: absolute;
+    top: 78px;
+    right: 48px;
+    transform: rotate(6deg);
+    border: 1.5px solid rgba(129, 140, 248, 0.75);
+    color: #A5B4FC;
+    border-radius: 14px;
+    padding: 10px 18px;
+    font-family: var(--sans);
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 0.18em;
+    text-align: center;
+    line-height: 1.6;
+    background: rgba(99, 102, 241, 0.12);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
+  }
+
+  /* ---------- ticket card ---------- */
+  .ticket {
+    margin-top: 44px;
+    display: inline-block;
+    position: relative;
+    background: rgba(148, 163, 184, 0.08);
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    border-radius: 16px;
+    padding: 18px 28px 16px 26px;
+    font-family: var(--sans);
+    font-size: 13px;
+    max-width: 100%;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.30);
+  }
+  .ticket::before, .ticket::after { display: none; }
+  .ticket dl {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 34px;
+  }
+  .ticket dt {
+    font-size: 11px;
+    letter-spacing: 0.22em;
+    color: var(--ink-soft);
+    margin-bottom: 2px;
+  }
+  .ticket dd {
+    font-family: var(--mono);
+    font-size: 14px;
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .ticket dd.hot { color: var(--vermillion); }
+
+  /* ---------- layout ---------- */
+  .layout {
+    max-width: 1480px;
+    margin: 0 auto;
+    padding: 0 40px 96px 330px;
+    display: block;
+  }
+  nav.toc {
+    position: fixed;
+    top: 96px;
+    left: max(24px, calc(50% - 700px));
+    width: 250px;
+    max-height: calc(100vh - 130px);
+    overflow-y: auto;
+    font-family: var(--sans);
+    background: rgba(13, 18, 32, 0.72);
+    backdrop-filter: blur(18px) saturate(1.5);
+    -webkit-backdrop-filter: blur(18px) saturate(1.5);
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    border-radius: 18px;
+    padding: 20px 16px 14px;
+    box-shadow:
+      0 18px 48px rgba(0, 0, 0, 0.45),
+      inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    z-index: 50;
+  }
+  .toc-label {
+    font-size: 11px;
+    letter-spacing: 0.34em;
+    color: var(--ink-soft);
+    margin-bottom: 12px;
+  }
+  nav.toc a {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    color: var(--ink-soft);
+    text-decoration: none;
+    font-size: 13.5px;
+    line-height: 2.15;
+    padding: 0 12px;
+    border-radius: 9px;
+    transition: color .15s, background .15s;
+  }
+  nav.toc a .no {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: #818CF8;
+    min-width: 26px;
+  }
+  nav.toc a:hover { color: var(--ink); background: rgba(99, 102, 241, 0.16); }
+  nav.toc a.active {
+    color: #C7D2FE;
+    font-weight: 600;
+    background: linear-gradient(90deg, rgba(99, 102, 241, 0.28), rgba(99, 102, 241, 0.10));
+  }
+  nav.toc a.active .no { color: #A5B4FC; }
+
+  main { min-width: 0; margin-left: 0; }
+
+  main { min-width: 0; }
+
+  section {
+    border-top: none;
+    background: rgba(15, 21, 38, 0.66);
+    border: 1px solid rgba(148, 163, 184, 0.14);
+    border-radius: 18px;
+    padding: 32px 38px 40px;
+    margin-bottom: 28px;
+    scroll-margin-top: 32px;
+    position: relative;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.30);
+  }
+  section:first-child { border-top: 1px solid rgba(148, 163, 184, 0.14); padding-top: 28px; }
+  .sec-no {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: #818CF8;
+    letter-spacing: 0.12em;
+    margin-bottom: 6px;
+  }
+  h2 {
+    font-size: clamp(26px, 3.4vw, 34px);
+    font-weight: 900;
+    letter-spacing: 0.03em;
+    margin-bottom: 18px;
+    font-family: var(--sans);
+    color: #F8FAFC;
+  }
+  h3 {
+    font-family: var(--sans);
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    margin: 30px 0 10px;
+    color: #E8EDF7;
+  }
+  h3::before {
+    content: "▸ ";
+    color: #818CF8;
+  }
+  p { margin-bottom: 12px; max-width: 62em; }
+  p.wide { max-width: none; }
+  strong { font-weight: 700; color: #F8FAFC; }
+  em.hl { font-style: normal; background: linear-gradient(transparent 62%, rgba(99, 102, 241, 0.35) 62%); font-weight: 700; color: #F8FAFC; }
+  code.inline {
+    font-family: var(--mono);
+    font-size: 0.86em;
+    background: rgba(99, 102, 241, 0.14);
+    border: 1px solid rgba(129, 140, 248, 0.25);
+    color: #C7D2FE;
+    border-radius: 6px;
+    padding: 1.5px 7px;
+    white-space: nowrap;
+  }
+  a.doc-link {
+    color: #A5B4FC;
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 3px;
+  }
+
+  /* ---------- fact cards (§00) ---------- */
+  .facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 22px; }
+  .fact {
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    background: rgba(148, 163, 184, 0.06);
+    border-radius: 14px;
+    padding: 16px 18px 14px;
+    position: relative;
+  }
+  .fact .tag {
+    position: absolute;
+    top: -11px; left: 14px;
+    background: linear-gradient(120deg, #6366F1, #8B5CF6);
+    color: #fff;
+    font-family: var(--sans);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    padding: 2px 10px;
+  }
+  .fact .tag.neutral { background: var(--ink); }
+  .fact p { font-size: 14px; line-height: 1.75; margin: 6px 0 0; max-width: none; }
+  .fact code.inline { white-space: normal; }
+
+  /* ---------- callouts ---------- */
+  .callout {
+    border-left: 3px solid #818CF8;
+    background: rgba(99, 102, 241, 0.10);
+    border-radius: 0 12px 12px 0;
+    padding: 14px 18px 12px;
+    margin: 20px 0;
+    font-size: 14.5px;
+  }
+  .callout.tip { border-left-color: #2DD4BF; background: rgba(45, 212, 191, 0.08); }
+  .callout .co-label {
+    font-family: var(--sans);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.26em;
+    color: #A5B4FC;
+    display: block;
+    margin-bottom: 4px;
+  }
+  .callout.tip .co-label { color: #5EEAD4; }
+  .callout p { margin-bottom: 4px; font-size: 14px; max-width: none; }
+
+  /* ---------- code blocks ---------- */
+  .codeblock {
+    margin: 18px 0 22px;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #0A101F;
+    border: 1px solid rgba(125, 211, 252, 0.16);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.40);
+  }
+  .codeblock .cb-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 14px;
+    background: rgba(226, 232, 240, 0.05);
+    border-bottom: 1px solid rgba(226, 232, 240, 0.10);
+    font-family: var(--sans);
+  }
+  .cb-lang {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--code-dim);
+    letter-spacing: 0.14em;
+  }
+  .copy-btn {
+    font-family: var(--sans);
+    font-size: 12px;
+    color: var(--code-ink);
+    background: transparent;
+    border: 1px solid rgba(226, 232, 240, 0.30);
+    border-radius: 6px;
+    padding: 3px 12px;
+    cursor: pointer;
+    min-height: 26px;
+    transition: background .15s, color .15s;
+  }
+  .copy-btn:hover { background: rgba(226, 232, 240, 0.12); }
+  .copy-btn.done { color: var(--code-accent); border-color: var(--code-accent); }
+  .codeblock pre {
+    padding: 16px 18px;
+    overflow-x: auto;
+  }
+  .codeblock code {
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.75;
+    color: var(--code-ink);
+    white-space: pre;
+  }
+  .cm { color: var(--code-dim); }        /* comment */
+  .kw { color: var(--code-accent); }     /* highlight token */
+  .str { color: #A9C6A0; }               /* string-ish */
+  .codeblock code .wrap { color: var(--code-dim); }
+
+  /* ---------- param quick-ref table ---------- */
+  table.ref {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    margin: 18px 0;
+  }  table.ref th {
+    font-family: var(--sans);
+    font-size: 12px;
+    letter-spacing: 0.16em;
+    text-align: left;
+    color: #E0E7FF;
+    background: linear-gradient(120deg, rgba(67, 56, 202, 0.85), rgba(99, 102, 241, 0.65));
+    padding: 10px 14px;
+    font-weight: 600;
+  }
+  table.ref th:first-child { border-radius: 8px 0 0 8px; }
+  table.ref th:last-child { border-radius: 0 8px 8px 0; }
+  table.ref td {
+    border-bottom: 1px solid var(--line);
+    padding: 9px 14px;
+    vertical-align: top;
+    line-height: 1.7;
+  }
+  table.ref tr:hover td { background: rgba(99, 102, 241, 0.10); }
+  table.ref td.pn { font-family: var(--mono); font-size: 13px; white-space: nowrap; color: #A5B4FC; font-weight: 600; }
+  table.ref td.pd { font-family: var(--mono); font-size: 13px; white-space: nowrap; color: var(--ink-soft); }
+  table.ref tr.row-hero td { background: rgba(99, 102, 241, 0.14); }
+  table.ref tr.row-hero td:first-child { border-left: 3px solid #818CF8; }
+  .tbl-wrap table.ref { margin-top: 0; margin-bottom: 0; }
+  .tbl-note { font-size: 12.5px; color: var(--ink-soft); font-family: var(--sans); margin-top: 6px; }
+  .tbl-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+  /* ---------- steps (§05) ---------- */
+  .steps { display: grid; gap: 0; margin-top: 6px; }
+  .step {
+    display: grid;
+    grid-template-columns: 52px 1fr;
+    gap: 18px;
+    padding: 18px 0;
+    border-top: 1px dashed var(--line);
+  }
+  .step:first-child { border-top: none; }
+  .step-no {
+    font-family: var(--mono);
+    font-size: 26px;
+    font-weight: 700;
+    color: #818CF8;
+    line-height: 1.2;
+  }
+  .step h4 {
+    font-family: var(--sans);
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .step p { font-size: 14px; color: var(--ink-soft); margin-bottom: 10px; max-width: none; }
+  .step .codeblock { margin: 6px 0 0; box-shadow: none; }
+  .step .codeblock code { font-size: 12.5px; }
+
+  /* ---------- panel (§06/§07) ---------- */
+  .panel {
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    background: rgba(148, 163, 184, 0.06);
+    border-radius: 14px;
+    padding: 22px 24px 20px;
+    margin-top: 20px;
+    position: relative;
+  }
+  .panel .corner {
+    position: absolute;
+    top: -1px; right: -1px;
+    width: 0; height: 0;
+    border-top: 34px solid #6366F1;
+    border-left: 34px solid transparent;
+    border-top-right-radius: 14px;
+  }
+  .panel p { font-size: 14.5px; }
+
+  /* ---------- mapping list (§02) ---------- */
+  .mapping { font-size: 14px; }
+  .mapping .mrow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 10px;
+    padding: 9px 0;
+    border-bottom: 1px dotted var(--line-strong);
+  }
+  .mapping .mto {
+    font-family: var(--mono);
+    font-weight: 700;
+    color: #A5B4FC;
+    font-size: 13.5px;
+    min-width: 92px;
+  }
+  .mapping .arrow { color: var(--ink-soft); font-family: var(--mono); font-size: 13px; }
+  .mapping .mfrom {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--ink-soft);
+  }
+
+  /* ---------- footer ---------- */
+  footer {
+    border-top: 1px solid var(--line);
+    margin: 0 40px 0 330px;
+    padding: 26px 0 60px;
+    max-width: 1110px;
+    margin-left: auto; margin-right: auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 12px;
+    font-family: var(--sans);
+    font-size: 12.5px;
+    color: var(--ink-soft);
+  }
+  footer .hazard-mini {
+    width: 120px; height: 5px; border-radius: 3px;
+    background: linear-gradient(90deg, #6366F1 0%, #8B5CF6 38%, #2DD4BF 100%);
+    align-self: center;
+  }
+
+  /* ---------- back to top ---------- */
+  .to-top {
+    position: fixed;
+    right: 26px; bottom: 26px;
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    background: rgba(13, 18, 32, 0.80);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    color: #C7D2FE;
+    font-family: var(--mono);
+    font-size: 15px;
+    cursor: pointer;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .2s, background .15s, color .15s;
+    z-index: 60;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  }
+  .to-top.show { opacity: 1; pointer-events: auto; }
+  .to-top:hover { background: #6366F1; color: #fff; border-color: #818CF8; }
+
+  /* ---------- example cards (§07) ---------- */
+  .exgrid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+  .excard {
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    background: rgba(148, 163, 184, 0.06);
+    border-radius: 14px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .excard .ex-head {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 10px;
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+  }
+  .excard .ex-title { font-family: var(--sans); font-weight: 700; font-size: 15px; letter-spacing: 0.04em; }
+  .excard .ex-tag { font-family: var(--mono); font-size: 11px; color: #A5B4FC; letter-spacing: 0.1em; }
+  .excard .codeblock { margin: 0; border-radius: 0; box-shadow: none; border: none; flex: 1; }
+  .excard .codeblock pre { padding: 12px 16px; }
+  .excard .codeblock code { font-size: 12.5px; line-height: 1.72; }
+  .excard .ex-note {
+    font-family: var(--sans); font-size: 13px; color: var(--ink-soft);
+    padding: 10px 16px 12px; border-top: 1px dashed rgba(148, 163, 184, 0.18);
+    line-height: 1.7;
+  }
+
+  /* ---------- field notes (§08) ---------- */
+  .notes { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .note {
+    background: rgba(148, 163, 184, 0.06);
+    border-radius: 14px;
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    border-top: 3px solid #6366F1;
+    padding: 16px 20px 14px;
+  }
+  .note .n-no { font-family: var(--mono); font-size: 28px; font-weight: 700; color: #818CF8; line-height: 1; }
+  .note h4 { font-family: var(--sans); font-size: 15.5px; font-weight: 700; margin: 8px 0 6px; letter-spacing: 0.04em; }
+  .note p { font-size: 13.5px; color: var(--ink-soft); line-height: 1.8; margin: 0; max-width: none; }
+
+  /* ---------- diagram (§04) ---------- */
+  .diagram-wrap {
+    margin: 20px 0 6px;
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    background: rgba(10, 16, 31, 0.75);
+    border-radius: 14px;
+    padding: 10px 10px 4px;
+    overflow-x: auto;
+  }
+  .diagram-wrap svg { display: block; width: 100%; height: auto; min-width: 720px; }
+  .fig-cap { font-family: var(--sans); font-size: 12.5px; color: var(--ink-soft); margin-top: 8px; }
+  /* ---------- §02 dataset cards ---------- */
+  .dsgrid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-top: 14px; }
+  .dscard {
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    background: rgba(148, 163, 184, 0.06);
+    border-radius: 14px;
+    padding: 14px 16px;
+  }
+  .dscard h4 {
+    font-family: var(--sans); font-size: 14.5px; font-weight: 700; color: #F8FAFC;
+    display: flex; justify-content: space-between; align-items: baseline; gap: 10px;
+    margin-bottom: 6px;
+  }
+  .ds-id { font-family: var(--mono); font-size: 11px; color: #A5B4FC; letter-spacing: 0.06em; white-space: nowrap; }
+  .dscard p { font-size: 13px; line-height: 1.75; color: var(--ink-soft); margin: 4px 0; max-width: none; }
+  .ds-sample code.inline { white-space: normal; word-break: break-all; font-size: 11.5px; display: block; line-height: 1.7; }
+
+  /* ---------- §03 annotated command ---------- */
+  .ann-wrap {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+    margin: 18px 0 22px;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid rgba(125, 211, 252, 0.16);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.40);
+    background: #0A101F;
+  }
+  .ann-wrap .codeblock { margin: 0; border: none; border-radius: 0; box-shadow: none; background: transparent; }
+  .ann-svg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; }
+  .ann-line { fill: none; stroke-width: 1.3; opacity: 0.30; transition: opacity .15s, stroke-width .15s; }
+  .ann-line.lit, .ann-line.pin { opacity: 0.95; stroke-width: 1.9; }
+  .ann-wrap pre { padding: 14px 16px; }
+  .ann-wrap pre code { font-size: 12.5px; line-height: 2.0; }
+  .atok { cursor: pointer; transition: background .15s, filter .15s; }
+  .ann-code .atok { color: var(--c, #A5B4FC); border-bottom: 1.5px dashed var(--c, #A5B4FC); padding-bottom: 1px; }
+  .ann-code .atok.lit, .ann-code .atok.pin { background: rgba(148, 163, 184, 0.14); border-bottom-style: solid; }
+  .aval { color: var(--code-ink); }
+  .acmd { color: #fff; background: linear-gradient(120deg, #6366F1, #8B5CF6); border-radius: 6px; padding: 1px 8px; font-weight: 700; }
+  .ann-notes {
+    display: flex; flex-direction: column; justify-content: space-between;
+    padding: 12px 10px;
+    border-left: 1px solid rgba(148, 163, 184, 0.14);
+    background: rgba(148, 163, 184, 0.04);
+  }
+  .ann-note {
+    display: flex; align-items: baseline; gap: 8px;
+    padding: 4px 8px; border-radius: 8px;
+    font-family: var(--sans); font-size: 12px; color: var(--ink-soft); line-height: 1.55;
+    transition: background .15s;
+  }
+  .ann-note code { font-family: var(--mono); font-size: 11.5px; color: var(--c, #A5B4FC); white-space: nowrap; }
+  .ann-note.lit, .ann-note.pin { background: rgba(148, 163, 184, 0.12); color: #E8EDF7; }
+  .c-start { --c: #67E8F9; } .c-model { --c: #7DD3FC; } .c-tuner { --c: #C4B5FD; }
+  .c-data { --c: #FCD34D; } .c-hyper { --c: #FCA5A5; } .c-out { --c: #5EEAD4; }
+
+  /* ---------- §04 interactive anatomy ---------- */
+  .anat {
+    margin: 18px 0 8px;
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    background: rgba(10, 16, 31, 0.75);
+    border-radius: 14px;
+    padding: 16px 16px 14px;
+  }
+  .anat-cmd {
+    display: flex; flex-wrap: wrap; align-items: center;
+    column-gap: 10px; row-gap: 6px;
+    font-family: var(--mono); font-size: 12.5px; line-height: 1.9;
+    color: var(--code-ink);
+  }
+  .apair { white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
+  .sl { color: #64748B; font-weight: 700; }
+  .anat .atok {
+    display: inline-block; padding: 2px 9px; border-radius: 8px;
+    border: 1px solid var(--c, #A5B4FC); color: var(--c, #A5B4FC);
+    font-weight: 600;
+  }
+  .anat .atok:hover { filter: brightness(1.18); }
+  .anat .atok.sel { background: rgba(255, 255, 255, 0.10); }
+  .atok.cat-cmd { background: linear-gradient(120deg, #6366F1, #8B5CF6); border-color: transparent; color: #fff; }
+  .cat-start { --c: #67E8F9; } .cat-model { --c: #7DD3FC; } .cat-tuner { --c: #C4B5FD; }
+  .cat-data { --c: #FCD34D; } .cat-hyper { --c: #FCA5A5; } .cat-out { --c: #5EEAD4; }
+  .anat-legend {
+    display: flex; flex-wrap: wrap; gap: 6px 16px;
+    margin: 12px 2px 0;
+    font-family: var(--sans); font-size: 12px; color: var(--ink-soft);
+  }
+  .anat-legend .lg { display: inline-flex; align-items: center; gap: 6px; }
+  .anat-legend .dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; background: var(--c, #A5B4FC); }
+  .anat-panel {
+    margin-top: 12px;
+    border: 1px solid rgba(129, 140, 248, 0.30);
+    background: rgba(99, 102, 241, 0.08);
+    border-radius: 12px;
+    padding: 13px 16px 12px;
+    min-height: 96px;
+  }
+  .ap-hint { font-family: var(--sans); font-size: 13px; color: var(--ink-soft); margin: 0; }
+  .ap-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 4px; }
+  .ap-name { font-family: var(--mono); font-size: 14px; font-weight: 700; color: #F8FAFC; }
+  .ap-cat {
+    font-family: var(--sans); font-size: 10.5px; font-weight: 700; letter-spacing: 0.14em;
+    padding: 2px 8px; border-radius: 99px;
+    color: var(--c, #A5B4FC); border: 1px solid var(--c, #A5B4FC);
+  }
+  .ap-desc { font-family: var(--sans); font-size: 13px; color: #C7D2FE; line-height: 1.7; margin: 2px 0 6px; }
+  .ap-meta { display: flex; flex-wrap: wrap; gap: 6px 18px; font-family: var(--sans); font-size: 12px; color: var(--ink-soft); }
+  .ap-meta code { font-family: var(--mono); color: #A5B4FC; font-size: 11.5px; }
+
+  /* ---------- responsive additions ---------- */
+  @media (max-width: 960px) {
+    .ann-wrap { grid-template-columns: 1fr; }
+    .ann-svg { display: none; }
+    .ann-notes { border-left: none; border-top: 1px dashed rgba(148, 163, 184, 0.20); display: grid; grid-template-columns: 1fr 1fr; gap: 2px 12px; }
+    .dsgrid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 560px) {
+    .ann-notes { grid-template-columns: 1fr; }
+  }
+
+  /* ---------- responsive ---------- */
+  @media (max-width: 1280px) {
+    .layout { padding-left: 292px; }
+    nav.toc {
+      left: 20px;
+      width: 232px;
+      top: 84px;
+      max-height: calc(100vh - 110px);
+    }
+  }
+  @media (max-width: 960px) {
+    body { padding-left: 0; }
+    .layout { padding: 0 24px 72px; }
+    header.masthead { padding: 56px 24px 40px; }
+    footer { margin: 0 24px; }
+    nav.toc {
+      position: static;
+      width: auto;
+      max-height: none;
+      margin-bottom: 24px;
+    }
+    .toc-links { display: flex; flex-wrap: wrap; gap: 4px 10px; }
+    nav.toc a { line-height: 1.9; }
+    .facts { grid-template-columns: 1fr; }
+    .exgrid, .notes { grid-template-columns: 1fr; }
+    .stamp { position: static; display: inline-block; margin-top: 22px; transform: rotate(-2deg); }
+    section { padding: 26px 22px 32px; }
+  }
+  @media (max-width: 560px) {
+    header.masthead, .layout { padding-left: 18px; padding-right: 18px; }
+    .ticket dl { gap: 6px 20px; }
+    table.ref { font-size: 13px; }
+    table.ref td, table.ref th { padding: 7px 9px; }
+    table.ref td.pd { white-space: normal; }
+    .step { grid-template-columns: 40px 1fr; gap: 12px; }
+    .step-no { font-size: 21px; }
+    footer { margin-left: 18px; margin-right: 18px; }
+  }
+  @media print {
+    .to-top, nav.toc, .copy-btn { display: none; }
+    body { padding-left: 0; background: #fff; color: #111; }
+    .layout, header.masthead, footer { padding-left: 0; margin-left: 0; }
+    section { box-shadow: none; border: none; background: #fff; padding-left: 0; padding-right: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hazard" aria-hidden="true"></div>
+
+<header class="masthead">
+  <div class="kicker">MODELSCOPE · MS-SWIFT · FIELD MANUAL</div>
+  <h1><span class="accent">swift</span> 用法<span class="thin">速览</span></h1>
+  <p class="subtitle">微调训练框架实操手册：安装、数据格式、LoRA / 全参 SFT、训练后三步、分类任务特例，附各命令实战示例与经验总结。参数以官方文档核对为准。</p>
+  <div class="stamp">已核对<br>2026-12-21</div>
+
+  <div class="ticket" role="presentation">
+    <dl>
+      <div><dt>车次</dt><dd class="hot">swift sft</dd></div>
+      <div><dt>席别</dt><dd>lora / full</dd></div>
+      <div><dt>经停</dt><dd>export → infer → deploy</dd></div>
+      <div><dt>检索口</dt><dd>swift.readthedocs.io</dd></div>
+      <div><dt>版本</dt><dd>5.0.0.dev</dd></div>
+    </dl>
+  </div>
+</header>
+
+<div class="layout">
+
+  <nav class="toc" aria-label="目录">
+    <div class="toc-label">目 录</div>
+    <div class="toc-links">
+      <a href="#s0"><span class="no">§00</span>前提与避坑</a>
+      <a href="#s1"><span class="no">§01</span>安装</a>
+      <a href="#s2"><span class="no">§02</span>数据格式</a>
+      <a href="#s3"><span class="no">§03</span>训练命令</a>
+      <a href="#s3b"><span class="no">§04</span>命令解剖图</a>
+      <a href="#s4"><span class="no">§05</span>参数速查</a>
+      <a href="#s5"><span class="no">§06</span>训练后三步</a>
+      <a href="#s6"><span class="no">§07</span>分类任务特例</a>
+      <a href="#s7"><span class="no">§08</span>命令示例库</a>
+      <a href="#s8"><span class="no">§09</span>经验总结</a>
+      <a href="#s9"><span class="no">§10</span>框架横评</a>
+    </div>
+  </nav>
+
+  <main>
+
+    <!-- ==================== §00 ==================== -->
+    <section id="s0">
+      <div class="sec-no">§00 / PRECHECK</div>
+      <h2>前提与避坑</h2>
+      <div class="facts">
+        <div class="fact">
+          <span class="tag">坑</span>
+          <p>mac 本机的 <code class="inline">/usr/bin/swift</code> 是苹果 Swift 语言编译器，跟这个训练框架毫无关系。命令执行前先确认装的是 ms-swift。</p>
+        </div>
+        <div class="fact">
+          <span class="tag">坑</span>
+          <p>本机 Python 环境默认没装 ms-swift——它通常跑在 <strong>GPU 服务器</strong>上，本机只用来准备数据。</p>
+        </div>
+        <div class="fact">
+          <span class="tag neutral">版本</span>
+          <p>下文按 <code class="inline">5.0.0.dev</code> 核对。3.x 旧版里 LoRA/full 的开关叫 <code class="inline">--train_type</code>，新版改叫 <code class="inline">--tuner_type</code>。若装 5.x 后行为有差异，可用环境变量 <code class="inline">USE_SWIFT_V5=0</code> 回退旧版行为（官方样例同款）。装完跑 <code class="inline">swift sft --help</code> 对一遍最稳。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== §01 ==================== -->
+    <section id="s1">
+      <div class="sec-no">§01 / INSTALL</div>
+      <h2>安装</h2>
+      <div class="codeblock">
+        <div class="cb-head"><span class="cb-lang">BASH</span><button class="copy-btn" type="button">复制</button></div>
+<pre><code>pip install ms-swift
+<span class="cm"># flash-attn 建议单独装，依赖编译环境</span></code></pre>
+      </div>
+    </section>
+
+    <!-- ==================== §02 ==================== -->
+    <section id="s2">
+      <div class="sec-no">§02 / DATA</div>
+      <h2>数据格式（jsonl）</h2>
+      <p>训练数据是 jsonl，每行一条对话，最常用 messages 格式：</p>
+      <div class="codeblock">
+        <div class="cb-head"><span class="cb-lang">JSONL</span><button class="copy-btn" type="button">复制</button></div>
+<pre><code>{"messages": [{"role": "system", "content": "..."}, {"role": "user", "content": "..."}, {"role": "assistant", "content": "..."}]}</code></pre>
+      </div>
+      <p>字段名不必完全叫 messages——框架会<strong>自动映射</strong>常见字段名：</p>
+      <div class="mapping">
+        <div class="mrow"><span class="mto">query</span><span class="arrow">←</span><span class="mfrom">query · prompt · input · instruction · question · problem</span></div>
+        <div class="mrow"><span class="mto">response</span><span class="arrow">←</span><span class="mfrom">response · answer · output · targets · target · answer_key · answers · solution · text · completion · content</span></div>
+        <div class="mrow"><span class="mto">system</span><span class="arrow">←</span><span class="mfrom">system · system_prompt</span></div>
+        <div class="mrow"><span class="mto">images / videos / audios</span><span class="arrow">←</span><span class="mfrom">image(s) · video(s) · audio(s)</span></div>
+      </div>
+      <div class="callout tip">
+        <span class="co-label">TIP · 显式映射</span>
+        <p>字段名对不上时用 <code class="inline">--columns '{"text1": "query", "text2": "response"}'</code> 显式指定。</p>
+      </div>
+      <div class="callout">
+        <span class="co-label">NOTE · 采样与子集</span>
+        <p>dataset 支持 <code class="inline">路径#1000</code> 随机采样、<code class="inline">数据集id:子集名</code> 选子集；多数据集用空格隔开直接传多个。</p>
+      </div>
+
+      <h3>典型数据集</h3>
+      <p>下面几个是官方文档和社区最常拿来练手的公开数据集，ModelScope ID 可直接传给 <code class="inline">--dataset</code>。</p>
+      <div class="dsgrid">
+        <div class="dscard">
+          <h4>ms-swift 官方小样 <span class="ds-id">swift/self-cognition#1000</span></h4>
+          <p>官方自认知数据集（#1000 抽样），模型学「我是谁」，10 分钟冒烟首选；官方快速开始样例同款。</p>
+          <p class="ds-sample"><code class="inline">{"messages": [{"role": "user", "content": "who are you"}, {"role": "assistant", "content": "I am a transformer-based LLM"}]}</code></p>
+          <p><a class="doc-link" href="https://modelscope.cn/datasets/swift/self-cognition" target="_blank" rel="noopener">modelscope.cn/datasets/swift/self-cognition</a></p>
+        </div>
+        <div class="dscard">
+          <h4>Firefly 中文指令数据 <span class="ds-id">WIUI/firefly-train-1.1M</span></h4>
+          <p>164 万条中文多任务指令数据（17 种任务类型：NLI、问答、写作、翻译…），SFT 综合指令跟随的常客。</p>
+          <p class="ds-sample"><code class="inline">{"instruction": "解释什么是机器学习", "kind": "SequenceClassification", "input": "", "answer": "..."}</code></p>
+          <p><a class="doc-link" href="https://modelscope.cn/datasets/WIUI/firefly-train-1.1M" target="_blank" rel="noopener">modelscope.cn/datasets/WIUI/firefly-train-1.1M</a></p>
+        </div>
+        <div class="dscard">
+          <h4>Alpaca-GPT4 中文版 <span class="ds-id">beyond/rlhf-reward-single-round_trans_chinese</span></h4>
+          <p>Alpaca 指令 + GPT-4 回答的中文翻译版，字段就是经典 instruction / input / output 三段式，映射演示的标准素材。</p>
+          <p class="ds-sample"><code class="inline">{"instruction": "给出三个保持健康的建议", "input": "", "output": "1. 均衡饮食… 2. 规律锻炼…"}</code></p>
+          <p><a class="doc-link" href="https://modelscope.cn/datasets/beyond/rlhf-reward-single-round_trans_chinese" target="_blank" rel="noopener">modelscope.cn/datasets/beyond/rlhf-reward-single-round_trans_chinese</a></p>
+        </div>
+        <div class="dscard">
+          <h4>DPO 偏好三元组 <span class="ds-id">swift/rlhf-2k-lm-sync</span></h4>
+          <p>官方 RLHF 文档示例用的 2k 条偏好数据，(instruction, 好回答 chosen, 坏回答 rejected) 三元组，跑 §08⑥ DPO 示例直接可用。</p>
+          <p class="ds-sample"><code class="inline">{"instruction": "…", "chosen": "更安全完整的回答", "rejected": "敷衍错误的回答"}</code></p>
+          <p><a class="doc-link" href="https://modelscope.cn/datasets/swift/rlhf-2k-lm-sync" target="_blank" rel="noopener">modelscope.cn/datasets/swift/rlhf-2k-lm-sync</a></p>
+        </div>
+      </div>
+      <p class="tbl-note">数据集字段与规模以 ModelScope 数据集页为准（链接可点）；「数据集id:子集名」写法对带子集的数据集有效。</p>
+    </section>
+
+    <!-- ==================== §03 ==================== -->
+    <section id="s3">
+      <div class="sec-no">§03 / TRAIN</div>
+      <h2>典型训练命令（LoRA SFT）</h2>
+      <p>鼠标放到命令或右侧注解上，连线会亮起对应参数。</p>
+      <div class="ann-wrap" id="annCmd">
+        <div class="codeblock ann-code">
+          <div class="cb-head"><span class="cb-lang">BASH · swift sft</span><button class="copy-btn" type="button">复制</button></div>
+<pre><code><span class="atok c-model" data-n="0"><span class="kw">--model</span> Qwen/Qwen3-8B</span> \
+  <span class="atok c-tuner" data-n="1"><span class="kw">--tuner_type</span> lora</span> \
+  <span class="atok c-tuner" data-n="2"><span class="kw">--lora_rank</span> 8</span> <span class="atok c-tuner" data-n="3"><span class="kw">--lora_alpha</span> 32</span> \
+  <span class="atok c-model" data-n="4"><span class="kw">--torch_dtype</span> bfloat16</span> \
+  <span class="atok c-data" data-n="5"><span class="kw">--dataset</span> /path/to/train.jsonl</span> \
+  <span class="atok c-data" data-n="6"><span class="kw">--val_dataset</span> /path/to/val.jsonl</span> \
+  <span class="atok c-data" data-n="7"><span class="kw">--max_length</span> 4096</span> \
+  <span class="atok c-hyper" data-n="8"><span class="kw">--per_device_train_batch_size</span> 4</span> \
+  <span class="atok c-hyper" data-n="9"><span class="kw">--gradient_accumulation_steps</span> 2</span> \
+  <span class="atok c-hyper" data-n="10"><span class="kw">--learning_rate</span> 1e-4</span> \
+  <span class="atok c-hyper" data-n="11"><span class="kw">--num_train_epochs</span> 3</span> \
+  <span class="atok c-tuner" data-n="12"><span class="kw">--target_modules</span> all-linear</span> \
+  <span class="atok c-hyper" data-n="13"><span class="kw">--eval_steps</span> 500</span> \
+  <span class="atok c-hyper" data-n="14"><span class="kw">--warmup_ratio</span> 0.05</span> \
+  <span class="atok c-out" data-n="15"><span class="kw">--save_steps</span> 500</span> \
+  <span class="atok c-out" data-n="16"><span class="kw">--save_total_limit</span> 2</span> \
+  <span class="atok c-out" data-n="17"><span class="kw">--output_dir</span> output/sft-xxx</span> \
+  <span class="atok c-hyper" data-n="18"><span class="kw">--dataset_num_proc</span> 8</span></code></pre>
+        </div>
+        <div class="ann-notes" id="annNotes">
+          <div class="ann-note c-model" data-n="0"><code>--model</code><span>基座模型，HF/MS id 或本地路径</span></div>
+          <div class="ann-note c-tuner" data-n="1"><code>--tuner_type</code><span>lora 高效微调 / full 全参</span></div>
+          <div class="ann-note c-tuner" data-n="2"><code>--lora_rank</code><span>LoRA 秩，8~32 起步</span></div>
+          <div class="ann-note c-tuner" data-n="3"><code>--lora_alpha</code><span>缩放系数，常取 rank 的 2~4 倍</span></div>
+          <div class="ann-note c-model" data-n="4"><code>--torch_dtype</code><span>权重精度，bfloat16 为主</span></div>
+          <div class="ann-note c-data" data-n="5"><code>--dataset</code><span>训练集，可 #N 采样</span></div>
+          <div class="ann-note c-data" data-n="6"><code>--val_dataset</code><span>验证集；不传默认不切分</span></div>
+          <div class="ann-note c-data" data-n="7"><code>--max_length</code><span>截断长度，超长样本默认丢弃</span></div>
+          <div class="ann-note c-hyper" data-n="8"><code>--per_device_train_batch_size</code><span>单卡批大小，OOM 先降它</span></div>
+          <div class="ann-note c-hyper" data-n="9"><code>--gradient_accumulation_steps</code><span>梯度累积，弥补小 batch</span></div>
+          <div class="ann-note c-hyper" data-n="10"><code>--learning_rate</code><span>LoRA 1e-4 起，全参 1e-5</span></div>
+          <div class="ann-note c-hyper" data-n="11"><code>--num_train_epochs</code><span>轮数，2~3 常见</span></div>
+          <div class="ann-note c-tuner" data-n="12"><code>--target_modules</code><span>挂 LoRA 的层，all-linear 全线性层</span></div>
+          <div class="ann-note c-hyper" data-n="13"><code>--eval_steps</code><span>验证频率，与 save_steps 对齐</span></div>
+          <div class="ann-note c-hyper" data-n="14"><code>--warmup_ratio</code><span>预热比例 0.03~0.05</span></div>
+          <div class="ann-note c-out" data-n="15"><code>--save_steps</code><span>存档间隔</span></div>
+          <div class="ann-note c-out" data-n="16"><code>--save_total_limit</code><span>最多留几个 checkpoint</span></div>
+          <div class="ann-note c-out" data-n="17"><code>--output_dir</code><span>输出目录</span></div>
+          <div class="ann-note c-hyper" data-n="18"><code>--dataset_num_proc</code><span>预处理进程数，纯文本调大</span></div>
+        </div>
+        <svg class="ann-svg" id="annSvg" aria-hidden="true"></svg>
+      </div>
+      <h3>与自切数据直接相关的几个点</h3>
+      <div class="callout tip">
+        <span class="co-label">TIP · 验证集</span>
+        <p>自己切好的 train / val 分别传 <code class="inline">--dataset</code> + <code class="inline">--val_dataset</code>，最可控。注意 <code class="inline">split_dataset_ratio</code>（不指定 val_dataset 时从训练集里切验证集的比例）<em class="hl">默认是 0，即默认不切</em>。</p>
+      </div>
+      <div class="callout">
+        <span class="co-label">NOTE · 全参训练</span>
+        <p><code class="inline">--tuner_type full</code>；显存不够上 <code class="inline">--deepspeed zero2</code> 或 <code class="inline">zero3</code>。</p>
+      </div>
+      <div class="callout">
+        <span class="co-label">NOTE · 超长样本</span>
+        <p><code class="inline">--max_length</code> 默认取模型 max_model_len，超长样本默认策略是<strong>丢弃</strong>（<code class="inline">truncation_strategy delete</code>）。长会话数据建议先看 token 长度分布再定。</p>
+      </div>
+      <div class="callout tip">
+        <span class="co-label">TIP · 断点续训</span>
+        <p><code class="inline">--resume_from_checkpoint</code> 连优化器状态一起恢复；<code class="inline">--adapters</code> 只读 adapter 权重，不恢复优化器、不跳过已训数据——两者语义不同，别混用。</p>
+      </div>
+    </section>
+
+    <!-- ==================== §04 ==================== -->
+    <section id="s3b">
+      <div class="sec-no">§04 / DIAGRAM</div>
+      <h2>命令解剖图</h2>
+      <p><strong>点击任意彩色参数</strong>，下方面板显示它的含义、常用取值与注意点；颜色即分类，同色 = 同类。</p>
+      <div class="anat">
+        <div class="anat-cmd">
+          <span class="apair cat-start"><span class="atok" data-k="NPROC">NPROC_PER_NODE=8</span></span>
+          <span class="apair cat-start"><span class="atok" data-k="CUDA">CUDA_VISIBLE_DEVICES=0,1</span></span>
+          <span class="sl">\</span>
+          <span class="atok cat-cmd" data-k="SWIFT">swift sft</span>
+          <span class="sl">\</span>
+          <span class="apair cat-model"><span class="atok" data-k="MODEL">--model</span><span class="aval">Qwen3-8B</span></span>
+          <span class="sl">\</span>
+          <span class="apair cat-tuner"><span class="atok" data-k="TUNER">--tuner_type</span><span class="aval">lora</span></span>
+          <span class="sl">\</span>
+          <span class="apair cat-data"><span class="atok" data-k="DATASET">--dataset</span><span class="aval">train.jsonl</span></span>
+          <span class="sl">\</span>
+          <span class="apair cat-data"><span class="atok" data-k="VAL">--val_dataset</span><span class="aval">val.jsonl</span></span>
+          <span class="sl">\</span>
+          <span class="apair cat-data"><span class="atok" data-k="MAXLEN">--max_length</span><span class="aval">4096</span></span>
+          <span class="sl">\</span>
+          <span class="apair cat-tuner"><span class="atok" data-k="TARGET">--target_modules</span><span class="aval">all-linear</span></span>
+          <span class="sl">\</span>
+          <span class="apair cat-hyper"><span class="atok" data-k="LR">--learning_rate</span><span class="aval">1e-4</span></span>
+          <span class="sl">\</span>
+          <span class="apair cat-hyper"><span class="atok" data-k="WARMUP">--warmup_ratio</span><span class="aval">0.05</span></span>
+          <span class="sl">\</span>
+          <span class="apair cat-hyper"><span class="atok" data-k="EPOCH">--num_train_epochs</span><span class="aval">3</span></span>
+          <span class="sl">\</span>
+          <span class="apair cat-hyper"><span class="atok" data-k="BS">--per_device_train_batch_size</span><span class="aval">4</span></span>
+          <span class="sl">\</span>
+          <span class="apair cat-hyper"><span class="atok" data-k="GA">--gradient_accumulation_steps</span><span class="aval">2</span></span>
+          <span class="sl">\</span>
+          <span class="apair cat-out"><span class="atok" data-k="SAVE">--save_steps</span><span class="aval">500</span></span>
+          <span class="sl">\</span>
+          <span class="apair cat-out"><span class="atok" data-k="LIMIT">--save_total_limit</span><span class="aval">2</span></span>
+          <span class="sl">\</span>
+          <span class="apair cat-out"><span class="atok" data-k="OUT">--output_dir</span><span class="aval">output/sft-xxx</span></span>
+        </div>
+        <div class="anat-panel" id="anatPanel">
+          <p class="ap-hint">👆 点击上方任意彩色参数，这里显示含义、常用取值和注意事项。</p>
+        </div>
+        <div class="anat-legend">
+          <span class="lg cat-start"><span class="dot"></span>启动控制</span>
+          <span class="lg" style="--c:#A5B4FC"><span class="dot"></span>子命令 = 任务类型</span>
+          <span class="lg cat-model"><span class="dot"></span>模型</span>
+          <span class="lg cat-tuner"><span class="dot"></span>微调方式</span>
+          <span class="lg cat-data"><span class="dot"></span>数据</span>
+          <span class="lg cat-hyper"><span class="dot"></span>训练超参</span>
+          <span class="lg cat-out"><span class="dot"></span>输出</span>
+        </div>
+      </div>
+
+      <h3>训练生命周期 · swift 命令全景</h3>
+      <p>swift 覆盖 <code class="inline">pt → sft → rlhf → export → infer → eval → deploy</code> 全链路：紫红主线是三种训练方法（喂的数据不同），青绿支线是训后四步，红色回环是评测驱动的迭代。除「数据准备」为人工/脚本环节外，其余节点均为 swift 子命令。</p>
+      <div class="diagram-wrap">
+        <svg id="lifecycleSvg" viewBox="0 0 1000 500" role="img" aria-label="swift 训练生命周期动态图：pt sft rlhf 与评测部署全景" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="#94A3B8"/>
+            </marker>
+            <marker id="ah2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="#F87171"/>
+            </marker>
+            <style>
+              .lg-t { font: 700 13px "PingFang SC", sans-serif; fill: #F1F5F9; }
+              .lg-d { font: 12px "PingFang SC", sans-serif; fill: #9AA7BD; }
+              .st-t { font: 700 14px "PingFang SC", sans-serif; fill: #F1F5F9; }
+              .st-m { font: 700 12px "SF Mono", Menlo, monospace; fill: #A5B4FC; }
+              .st-mw { font: 700 12px "SF Mono", Menlo, monospace; fill: #FFFFFF; }
+              .st-d { font: 11px "PingFang SC", sans-serif; fill: #9AA7BD; }
+              .st-dw { font: 11px "PingFang SC", sans-serif; fill: #E0E7FF; opacity: 0.85; }
+              .alb { font: 11.5px "PingFang SC", sans-serif; fill: #9AA7BD; }
+              .div-lb { font: 700 12px "PingFang SC", sans-serif; letter-spacing: 0.3em; }
+              .flow { transition: opacity .2s; }
+            </style>
+          </defs>
+
+          <text x="40" y="38" class="div-lb" fill="#A5B4FC">训练方法 TRAINING</text>
+
+          <!-- row 1: data prep -> pt -> sft -> rlhf -->
+          <rect x="40" y="60" width="190" height="68" rx="10" fill="#1E293B" stroke="#475569" stroke-width="1.4"/>
+          <text x="54" y="84" class="st-t">数据准备</text>
+          <text x="54" y="103" class="st-m" fill="#FCD34D">jsonl · 人工/脚本</text>
+          <text x="54" y="120" class="st-d">清洗 · 去重 · 切 train/val</text>
+
+          <rect x="280" y="60" width="190" height="68" rx="10" fill="#1E293B" stroke="#475569" stroke-width="1.4"/>
+          <text x="294" y="84" class="st-t">继续预训练</text>
+          <text x="294" y="103" class="st-m">swift pt</text>
+          <text x="294" y="120" class="st-d">领域语料 · 下一词预测</text>
+
+          <rect x="520" y="60" width="190" height="68" rx="10" fill="#4338CA" stroke="#A5B4FC" stroke-width="1.4"/>
+          <text x="534" y="84" class="st-t">指令微调（主力）</text>
+          <text x="534" y="103" class="st-mw">swift sft</text>
+          <text x="534" y="120" class="st-dw">对话数据 · 学指令跟随</text>
+
+          <rect x="760" y="60" width="200" height="68" rx="10" fill="#1E293B" stroke="#475569" stroke-width="1.4"/>
+          <text x="774" y="84" class="st-t">偏好对齐</text>
+          <text x="774" y="103" class="st-m">swift rlhf</text>
+          <text x="774" y="120" class="st-d">dpo / grpo · 对齐人类偏好</text>
+
+          <line x1="230" y1="94" x2="272" y2="94" stroke="#94A3B8" stroke-width="1.6" opacity="0.45" marker-end="url(#ah)">
+            <animate attributeName="opacity" values="0.45;1;0.45" dur="2.4s" begin="0s" repeatCount="indefinite"/>
+          </line>
+          <text x="251" y="86" text-anchor="middle" class="alb">原始语料</text>
+
+          <line x1="470" y1="94" x2="512" y2="94" stroke="#94A3B8" stroke-width="1.6" opacity="0.45" marker-end="url(#ah)">
+            <animate attributeName="opacity" values="0.45;1;0.45" dur="2.4s" begin="0.5s" repeatCount="indefinite"/>
+          </line>
+          <text x="491" y="86" text-anchor="middle" class="alb">对话/SFT 数据</text>
+
+          <line x1="710" y1="94" x2="752" y2="94" stroke="#94A3B8" stroke-width="1.6" opacity="0.45" marker-end="url(#ah)">
+            <animate attributeName="opacity" values="0.45;1;0.45" dur="2.4s" begin="1.0s" repeatCount="indefinite"/>
+          </line>
+          <text x="731" y="86" text-anchor="middle" class="alb">偏好数据</text>
+
+          <!-- connectors to row 2 -->
+          <path d="M 615 128 L 615 214 L 135 214 L 135 326" fill="none" stroke="#94A3B8" stroke-width="1.6" opacity="0.45" marker-end="url(#ah)">
+            <animate attributeName="opacity" values="0.45;1;0.45" dur="2.4s" begin="1.4s" repeatCount="indefinite"/>
+          </path>
+          <text x="380" y="208" text-anchor="middle" class="alb">checkpoint（adapter / merged）</text>
+          <circle r="3.5" fill="#A5B4FC">
+            <animateMotion dur="2.4s" begin="1.4s" repeatCount="indefinite" path="M 615 128 L 615 214 L 135 214 L 135 326"/>
+          </circle>
+
+          <text x="40" y="286" class="div-lb" fill="#5EEAD4">训练之后 POST-TRAIN</text>
+
+          <!-- row 2: export -> infer -> eval -> deploy -->
+          <rect x="40" y="326" width="190" height="68" rx="10" fill="#1E293B" stroke="#475569" stroke-width="1.4"/>
+          <text x="54" y="350" class="st-t">合并权重</text>
+          <text x="54" y="369" class="st-m">swift export</text>
+          <text x="54" y="386" class="st-d">--merge_lora 并回基座</text>
+
+          <rect x="280" y="326" width="190" height="68" rx="10" fill="#1E293B" stroke="#475569" stroke-width="1.4"/>
+          <text x="294" y="350" class="st-t">推理验证</text>
+          <text x="294" y="369" class="st-m">swift infer</text>
+          <text x="294" y="386" class="st-d">流式抽检 · 看 badcase</text>
+
+          <rect x="520" y="326" width="190" height="68" rx="10" fill="#1E293B" stroke="#F87171" stroke-width="1.3" stroke-dasharray="6 4"/>
+          <text x="534" y="350" class="st-t">系统评测</text>
+          <text x="534" y="369" class="st-m">swift eval</text>
+          <text x="534" y="386" class="st-d">对接 evalscope / opencompass</text>
+
+          <rect x="760" y="326" width="200" height="68" rx="10" fill="#1E293B" stroke="#475569" stroke-width="1.4"/>
+          <text x="774" y="350" class="st-t">部署服务</text>
+          <text x="774" y="369" class="st-m">swift deploy :8000</text>
+          <text x="774" y="386" class="st-d">OpenAI 兼容 · vLLM 加速</text>
+
+          <line x1="230" y1="360" x2="272" y2="360" stroke="#94A3B8" stroke-width="1.6" opacity="0.45" marker-end="url(#ah)">
+            <animate attributeName="opacity" values="0.45;1;0.45" dur="2.4s" begin="1.8s" repeatCount="indefinite"/>
+          </line>
+          <text x="251" y="352" text-anchor="middle" class="alb">adapter 权重</text>
+
+          <line x1="470" y1="360" x2="512" y2="360" stroke="#94A3B8" stroke-width="1.6" opacity="0.45" marker-end="url(#ah)">
+            <animate attributeName="opacity" values="0.45;1;0.45" dur="2.4s" begin="2.1s" repeatCount="indefinite"/>
+          </line>
+          <text x="491" y="352" text-anchor="middle" class="alb">输出结果</text>
+
+          <line x1="710" y1="360" x2="752" y2="360" stroke="#94A3B8" stroke-width="1.6" opacity="0.45" marker-end="url(#ah)">
+            <animate attributeName="opacity" values="0.45;1;0.45" dur="2.4s" begin="2.4s" repeatCount="indefinite"/>
+          </line>
+          <text x="731" y="352" text-anchor="middle" class="alb">达标版本</text>
+
+          <!-- eval loop back to data prep -->
+          <path d="M 615 394 L 615 466 L 24 466 L 24 94 L 36 94" fill="none" stroke="#F87171" stroke-width="1.4" stroke-dasharray="5 4" opacity="0.7" marker-end="url(#ah2)">
+            <animate attributeName="opacity" values="0.35;0.9;0.35" dur="4.8s" begin="0s" repeatCount="indefinite"/>
+          </path>
+          <text x="330" y="460" text-anchor="middle" class="alb" fill="#F87171">评测不过关 → 回到数据 / 方法选型，再来一轮</text>
+        </svg>
+      </div>
+      <p class="fig-cap">图 04-1 · swift 训练生命周期 —— 箭头流动表示迭代方向；pt→sft→rlhf 按数据与目标递进，可单独用 sft 起步；评测不过关即回环。参数含义回上方解剖图点击查看。</p>
+    </section>
+
+    <!-- ==================== §04 ==================== -->
+    <section id="s4">
+      <div class="sec-no">§05 / REFERENCE</div>
+      <h2>关键参数速查</h2>
+      <div class="tbl-wrap">
+      <table class="ref">
+        <thead><tr><th>参数</th><th>默认</th><th>要点</th></tr></thead>
+        <tbody>
+          <tr><td class="pn">tuner_type</td><td class="pd">lora</td><td>3.x 旧版叫 train_type；full 为全参（Megatron-SWIFT 中默认 full）</td></tr>
+          <tr><td class="pn">dataset / val_dataset</td><td class="pd">[]</td><td>自切好的数据分别传两个参数，最可控</td></tr>
+          <tr><td class="pn">split_dataset_ratio</td><td class="pd">0.0</td><td>不指定 val_dataset 时<b>不自动切验证集</b></td></tr>
+          <tr><td class="pn">max_length</td><td class="pd">max_model_len</td><td>超长样本按 truncation_strategy 处理，默认 delete 丢弃</td></tr>
+          <tr><td class="pn">dataset_num_proc</td><td class="pd">1</td><td>预处理进程数，纯文本建议调大加速</td></tr>
+          <tr><td class="pn">load_from_cache_file</td><td class="pd">False</td><td>正式跑设 true 加速；调试阶段设 false</td></tr>
+          <tr><td class="pn">seed / data_seed</td><td class="pd">42 / 42</td><td>全局随机种子与数据随机种子，互不影响</td></tr>
+          <tr><td class="pn">resume_from_checkpoint</td><td class="pd">—</td><td>断点续训，恢复优化器状态并跳过已训数据</td></tr>
+          <tr><td class="pn">--adapters（续训）</td><td class="pd">[]</td><td>只读 adapter 权重，不加载优化器、不跳过已训部分</td></tr>
+          <tr><td class="pn">deepspeed</td><td class="pd">—</td><td>全参显存不够时用 zero2 / zero3</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p class="tbl-note">完整清单见官方文档「命令行参数」页：swift.readthedocs.io → Instruction → Command-line parameters。</p>
+    </section>
+
+    <!-- ==================== §05 ==================== -->
+    <section id="s5">
+      <div class="sec-no">§06 / POST-TRAIN</div>
+      <h2>训练完之后</h2>
+      <div class="steps">
+        <div class="step">
+          <div class="step-no">01</div>
+          <div>
+            <h4>合并 LoRA 权重</h4>
+            <p>部署前做一次，把增量权重合并回基座。</p>
+            <div class="codeblock">
+              <div class="cb-head"><span class="cb-lang">BASH</span><button class="copy-btn" type="button">复制</button></div>
+<pre><code>swift export <span class="kw">--adapters</span> output/sft-xxx/vx-xxx/checkpoint-xxx <span class="kw">--merge_lora</span> true</code></pre>
+            </div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-no">02</div>
+          <div>
+            <h4>推理验证</h4>
+            <p>先在命令行里人工抽检几条。</p>
+            <div class="codeblock">
+              <div class="cb-head"><span class="cb-lang">BASH</span><button class="copy-btn" type="button">复制</button></div>
+<pre><code>swift infer <span class="kw">--adapters</span> output/sft-xxx/vx-xxx/checkpoint-xxx <span class="kw">--stream</span> true</code></pre>
+            </div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-no">03</div>
+          <div>
+            <h4>起服务</h4>
+            <p>用合并后的权重对外提供接口。</p>
+            <div class="codeblock">
+              <div class="cb-head"><span class="cb-lang">BASH</span><button class="copy-btn" type="button">复制</button></div>
+<pre><code>swift deploy <span class="kw">--model</span> output/sft-xxx/vx-xxx/checkpoint-xxx-merged <span class="kw">--port</span> 8000</code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== §06 ==================== -->
+    <section id="s6">
+      <div class="sec-no">§07 / SPECIAL CASE</div>
+      <h2>分类任务特例（seq_cls）</h2>
+      <div class="panel">
+        <span class="corner" aria-hidden="true"></span>
+        <p>如果数据是<strong>判别 / 分类</strong>性质（例如按 session_id 切分、标签为 <code class="inline">is_solve</code> 的会话数据），那其实更适合序列分类而不是 SFT 对话格式：</p>
+        <div class="codeblock">
+          <div class="cb-head"><span class="cb-lang">BASH · seq_cls</span><button class="copy-btn" type="button">复制</button></div>
+<pre><code>swift sft \
+  <span class="kw">--task_type</span> seq_cls \
+  <span class="kw">--num_labels</span> 2 \
+  <span class="kw">--problem_type</span> single_label_classification \
+  <span class="cm"># 其余 dataset / model 等参数与常规 SFT 一致</span></code></pre>
+        </div>
+        <p><code class="inline">problem_type</code> 可选 <code class="inline">regression</code> / <code class="inline">single_label_classification</code> / <code class="inline">multi_label_classification</code>；模型为 reward_model 或 num_labels=1 时默认 regression，其余默认 single_label_classification。</p>
+      </div>
+      <div class="callout tip">
+        <span class="co-label">TIP · 更多玩法</span>
+        <p>GRPO / DPO / 多模态 / Megatron 全参大模型 / 自定义 reward，见 <a class="doc-link" href="https://swift.readthedocs.io/zh-cn/latest/" target="_blank" rel="noopener">swift.readthedocs.io</a>。</p>
+      </div>
+    </section>
+
+    <!-- ==================== §07 ==================== -->
+    <section id="s7">
+      <div class="sec-no">§08 / EXAMPLES</div>
+      <h2>命令示例库</h2>
+      <p class="wide">高频场景各配一段可直接抄的命令，路径与模型名按需替换。</p>
+      <div class="exgrid">
+
+        <div class="excard">
+          <div class="ex-head"><span class="ex-title">① 单卡冒烟：先跑通再说</span><span class="ex-tag">SMOKE</span></div>
+          <div class="codeblock">
+            <div class="cb-head"><span class="cb-lang">BASH</span><button class="copy-btn" type="button">复制</button></div>
+<pre><code>CUDA_VISIBLE_DEVICES=0 swift sft \
+  <span class="kw">--model</span> Qwen/Qwen3-4B-Instruct-2507 \
+  <span class="kw">--tuner_type</span> lora \
+  <span class="kw">--target_modules</span> all-linear \
+  <span class="kw">--dataset</span> /path/to/train.jsonl#200 \
+  <span class="kw">--num_train_epochs</span> 1 <span class="kw">--max_length</span> 2048 \
+  <span class="kw">--save_steps</span> 50 <span class="kw">--output_dir</span> output/smoke</code></pre>
+          </div>
+          <div class="ex-note">#200 只采样 200 条，几分钟验证 训 → 合 → 推 → 部 全链路。</div>
+        </div>
+
+        <div class="excard">
+          <div class="ex-head"><span class="ex-title">② 多卡 LoRA（DDP 数据并行）</span><span class="ex-tag">MULTI-GPU</span></div>
+          <div class="codeblock">
+            <div class="cb-head"><span class="cb-lang">BASH</span><button class="copy-btn" type="button">复制</button></div>
+<pre><code>NPROC_PER_NODE=8 \
+CUDA_VISIBLE_DEVICES=0,1,2,3,4,5,6,7 \
+swift sft \
+  <span class="kw">--model</span> Qwen/Qwen3-8B \
+  <span class="kw">--tuner_type</span> lora \
+  <span class="kw">--dataset</span> /path/to/train.jsonl \
+  <span class="kw">--per_device_train_batch_size</span> 4 \
+  <span class="kw">--output_dir</span> output/sft-lora</code></pre>
+          </div>
+          <div class="ex-note">NPROC_PER_NODE 启动 8 进程 DDP；全局 batch = 卡数 × per_device_batch × 梯度累积。</div>
+        </div>
+
+        <div class="excard">
+          <div class="ex-head"><span class="ex-title">③ 全参 + DeepSpeed ZeRO-3</span><span class="ex-tag">FULL</span></div>
+          <div class="codeblock">
+            <div class="cb-head"><span class="cb-lang">BASH</span><button class="copy-btn" type="button">复制</button></div>
+<pre><code>NPROC_PER_NODE=8 swift sft \
+  <span class="kw">--model</span> Qwen/Qwen3-32B \
+  <span class="kw">--tuner_type</span> full <span class="kw">--deepspeed</span> zero3 \
+  <span class="kw">--dataset</span> /path/to/train.jsonl \
+  <span class="kw">--learning_rate</span> 1e-5 \
+  <span class="kw">--output_dir</span> output/sft-full</code></pre>
+          </div>
+          <div class="ex-note">全参学习率比 LoRA 降约两个数量级；显存仍紧张看 §09「显存三板斧」。</div>
+        </div>
+
+        <div class="excard">
+          <div class="ex-head"><span class="ex-title">④ 断点续训</span><span class="ex-tag">RESUME</span></div>
+          <div class="codeblock">
+            <div class="cb-head"><span class="cb-lang">BASH</span><button class="copy-btn" type="button">复制</button></div>
+<pre><code><span class="cm"># 原任务参数原样再传一遍，追加：</span>
+swift sft <span class="kw">--model</span> Qwen/Qwen3-8B \
+  <span class="cm">…（与原任务一致）</span> \
+  <span class="kw">--resume_from_checkpoint</span> \
+  output/sft-xxx/vx-xxx/checkpoint-500</code></pre>
+          </div>
+          <div class="ex-note">恢复优化器状态并跳过已训数据；--adapters 只读权重、不续进度，两者别混。</div>
+        </div>
+
+        <div class="excard">
+          <div class="ex-head"><span class="ex-title">⑤ QLoRA：显存极限操作</span><span class="ex-tag">4-BIT</span></div>
+          <div class="codeblock">
+            <div class="cb-head"><span class="cb-lang">BASH</span><button class="copy-btn" type="button">复制</button></div>
+<pre><code>swift sft \
+  <span class="kw">--model</span> Qwen/Qwen3-32B \
+  <span class="kw">--tuner_type</span> lora \
+  <span class="kw">--quant_method</span> bnb <span class="kw">--quant_bits</span> 4 \
+  <span class="kw">--dataset</span> /path/to/train.jsonl \
+  <span class="kw">--output_dir</span> output/sft-qlora</code></pre>
+          </div>
+          <div class="ex-note">基座量化到 4bit 再挂 LoRA；官方口径 7B 模型训练仅需约 9GB 显存。</div>
+        </div>
+
+        <div class="excard">
+          <div class="ex-head"><span class="ex-title">⑥ DPO 偏好对齐</span><span class="ex-tag">RLHF</span></div>
+          <div class="codeblock">
+            <div class="cb-head"><span class="cb-lang">BASH</span><button class="copy-btn" type="button">复制</button></div>
+<pre><code>swift rlhf <span class="kw">--rlhf_type</span> dpo \
+  <span class="kw">--model</span> Qwen/Qwen3-8B-Instruct \
+  <span class="kw">--dataset</span> /path/to/dpo.jsonl \
+  <span class="kw">--tuner_type</span> lora \
+  <span class="kw">--output_dir</span> output/dpo</code></pre>
+          </div>
+          <div class="ex-note">数据为 (x, 好回答, 坏回答) 三元组；官方建议先 SFT 一版再 DPO；--beta 默认 0.1。</div>
+        </div>
+
+        <div class="excard">
+          <div class="ex-head"><span class="ex-title">⑦ 推理：先试效果，再提速度</span><span class="ex-tag">INFER</span></div>
+          <div class="codeblock">
+            <div class="cb-head"><span class="cb-lang">BASH</span><button class="copy-btn" type="button">复制</button></div>
+<pre><code><span class="cm"># 命令行流式，人工抽检</span>
+swift infer <span class="kw">--adapters</span> ckpt-xxx <span class="kw">--stream</span> true
+
+<span class="cm"># 批量推理切 vLLM 后端</span>
+swift infer <span class="kw">--adapters</span> ckpt-xxx \
+  <span class="kw">--infer_backend</span> vllm</code></pre>
+          </div>
+          <div class="ex-note">训练时设过的特定模型参数，推理时也要传同名参数以保持对齐。</div>
+        </div>
+
+        <div class="excard">
+          <div class="ex-head"><span class="ex-title">⑧ 部署为 OpenAI 兼容接口</span><span class="ex-tag">DEPLOY</span></div>
+          <div class="codeblock">
+            <div class="cb-head"><span class="cb-lang">BASH</span><button class="copy-btn" type="button">复制</button></div>
+<pre><code>swift deploy \
+  <span class="kw">--model</span> output/xxx/checkpoint-merged \
+  <span class="kw">--infer_backend</span> vllm <span class="kw">--port</span> 8000</code></pre>
+          </div>
+          <div class="ex-note">用 merge 后的完整权重；vLLM / SGLang 后端可加速。</div>
+        </div>
+
+      </div>
+      <div class="callout tip">
+        <span class="co-label">TIP · GRPO 与超大模型</span>
+        <p>强化学习走 GRPO 族算法（GRPO / DAPO / GSPO 等，支持插件扩展奖励函数），超大模型全参训练用 Megatron-SWIFT（TP / PP / EP 并行）——两者命令更长，建议直接抄官方 <a class="doc-link" href="https://swift.readthedocs.io/zh-cn/latest/" target="_blank" rel="noopener">RLHF / Megatron 文档</a> 里的脚本。</p>
+      </div>
+    </section>
+
+    <!-- ==================== §08 ==================== -->
+    <section id="s8">
+      <div class="sec-no">§09 / FIELD NOTES</div>
+      <h2>经验总结</h2>
+      <p class="wide">六条实战笔记，按优先级排——前三条决定成败，后三条决定迭代效率。</p>
+      <div class="notes">
+        <div class="note">
+          <div class="n-no">01</div>
+          <h4>数据先行，别急着调参</h4>
+          <p>训练前先统计 token 长度分布再定 max_length——超长样本默认<strong>直接丢弃</strong>，可能静默丢掉关键数据。清洗脏数据；切分按业务实体来（如同一 session_id 不横跨训练/验证两侧），否则指标虚高、上线翻车。</p>
+        </div>
+        <div class="note">
+          <div class="n-no">02</div>
+          <h4>冒烟跑通全链路</h4>
+          <p>用 <code class="inline">#200</code> 采样 + 1 epoch 先把 训练 → 合并 → 推理 → 部署 走一遍。环境、版本、显存问题几分钟暴露，别等全量训完才发现 deploy 阶段不兼容。</p>
+        </div>
+        <div class="note">
+          <div class="n-no">03</div>
+          <h4>先 LoRA 后全参</h4>
+          <p>LoRA（lr 1e-4 起步、rank 8~32、<code class="inline">--target_modules all-linear</code>）验证方向；有效再砸资源上全参（lr 降两个数量级、warmup_ratio 0.05 起）。方向不对，全参只是更快地过拟合。</p>
+        </div>
+        <div class="note">
+          <div class="n-no">04</div>
+          <h4>盯 val loss，别只盯 train loss</h4>
+          <p><code class="inline">split_dataset_ratio</code> 默认 0——忘传 <code class="inline">--val_dataset</code> 就等于裸奔。val loss 回升、train 继续降 = 过拟合；eval_steps 与 save_steps 对齐，挑最优 checkpoint 而不是最后一个。</p>
+        </div>
+        <div class="note">
+          <div class="n-no">05</div>
+          <h4>显存三板斧</h4>
+          <p>OOM 按顺序上：① 降 batch + 开梯度累积；② <code class="inline">--gradient_checkpointing true</code>（时间换显存）；③ max_length 调小。还不行 → ZeRO-2/3，或 QLoRA（bnb 4bit）。</p>
+        </div>
+        <div class="note">
+          <div class="n-no">06</div>
+          <h4>评测闭环，loss ≠ 业务效果</h4>
+          <p>loss 只说明拟合了训练数据。训完拿 golden set / holdout 离线评测对齐业务指标（准确率、合格率），确认有效再迭代——否则只是把模型的偏见训得更自信。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== §10 ==================== -->
+    <section id="s9">
+      <div class="sec-no">§10 / LANDSCAPE</div>
+      <h2>框架横评</h2>
+      <p class="wide">主流 LLM 微调/训练框架横向对比（社区数据核对于 2026-12，star 为约数）。ms-swift 与 LLaMA-Factory 是功能最接近的两个"全家桶"，其余各占一个生态位。</p>
+      <div class="tbl-wrap">
+      <table class="ref">
+        <thead><tr><th>框架</th><th>模型覆盖</th><th>训练能力</th><th>生态与部署</th><th>适合谁</th></tr></thead>
+        <tbody>
+          <tr class="row-hero">
+            <td class="pn">ms-swift<span class="tbl-note" style="display:block;white-space:normal">魔搭 ModelScope<br>≈ 16k star</span></td>
+            <td>600+ 文本 / 400+ 多模态（官方口径），国产卡 Ascend 支持</td>
+            <td>LoRA/QLoRA/全参 · GRPO 族（DAPO/GSPO 等）· seq_cls / embedding / reranker</td>
+            <td>训-评-量化-部署全链路（vLLM/SGLang）· 内置 Megatron-SWIFT（TP/PP/EP）</td>
+            <td>ModelScope 生态 · 多模态 · 超大模型全参 · 全链路一条龙</td>
+          </tr>
+          <tr>
+            <td class="pn">LLaMA-Factory<span class="tbl-note" style="display:block;white-space:normal">社区开源<br>≈ 76k star</span></td>
+            <td>100+ LLM/VLM 模板</td>
+            <td>LoRA/QLoRA/DoRA/全参 · DPO/KTO/ORPO/PPO/SimPO · 可挂 unsloth/Liger 内核</td>
+            <td>LlamaBoard 免代码 WebUI · Windows/macOS 友好 · 接 HF/ModelScope/vLLM</td>
+            <td>快速上手 · 无代码微调 · 社区资料最全</td>
+          </tr>
+          <tr>
+            <td class="pn">unsloth<span class="tbl-note" style="display:block;white-space:normal">unslothai<br>≈ 80k star</span></td>
+            <td>主流开源系列（Qwen/Llama/Gemma/gpt-oss 等）</td>
+            <td>LoRA/QLoRA/全参/GRPO/DPO/FP8 · 自研 Triton/CUDA 内核，官方口径 2x 提速、70% 省显存</td>
+            <td>core 为 Apache-2.0（Studio 为 AGPL）· 导出 GGUF/FP8 等</td>
+            <td>单卡/消费级显卡 · 显存极限 · 抠训练速度</td>
+          </tr>
+          <tr>
+            <td class="pn">TRL<span class="tbl-note" style="display:block;white-space:normal">HuggingFace 官方<br>≈ 20k star</span></td>
+            <td>HuggingFace 系模型</td>
+            <td>SFT/DPO/GRPO/PPO/KTO Trainer 级 API</td>
+            <td>与 transformers/PEFT 深度集成 · 有官方 unsloth 集成页</td>
+            <td>自己控制训练循环 · 算法研究 · 二次开发</td>
+          </tr>
+          <tr>
+            <td class="pn">Axolotl<span class="tbl-note" style="display:block;white-space:normal">社区开源<br>≈ 13k star</span></td>
+            <td>主流模型系列</td>
+            <td>YAML 配置驱动 · LoRA/QLoRA/全参 · 多卡 FSDP/DeepSpeed</td>
+            <td>配置即任务，便于多实验管理</td>
+            <td>喜欢用配置文件管理多任务的团队</td>
+          </tr>
+          <tr>
+            <td class="pn">torchtune<span class="tbl-note" style="display:block;white-space:normal">PyTorch 官方</span></td>
+            <td>Llama/Qwen 等热门系列</td>
+            <td>原生 PyTorch recipes · LoRA/QA-LoRA · FSDP</td>
+            <td>代码可读可改，无自带部署面板</td>
+            <td>PyTorch 原生风格 · 想改训练代码本身的人</td>
+          </tr>
+          <tr>
+            <td class="pn">verl<span class="tbl-note" style="display:block;white-space:normal">字节 HybridFlow</span></td>
+            <td>跟进较新的热门模型</td>
+            <td>PPO/GRPO 族 RL · FSDP/Megatron 训练 + vLLM/SGLang rollout 混合编排</td>
+            <td>面向大规模 RL 训练的可扩展架构</td>
+            <td>大规模强化学习（RL for LLM）</td>
+          </tr>
+        </tbody>
+      </table>
+      </div>
+      <div class="callout tip">
+        <span class="co-label">TIP · 三句话选型</span>
+        <p>跟 ModelScope 生态 / 多模态 / 超大模型全参 → <strong>ms-swift</strong>；要免代码 WebUI、社区资料最多 → <strong>LLaMA-Factory</strong>；单卡抠显存抢速度 → <strong>unsloth</strong>；深度改 RL 算法 → <strong>verl / TRL</strong>。</p>
+      </div>
+      <div class="callout">
+        <span class="co-label">NOTE · 迁移没那么贵</span>
+        <p>框架只是载体，数据质量与评测闭环（§09 的六条笔记）在哪边都成立。各家 LoRA 权重基本兼容 PEFT 格式，迁移成本主要在数据格式与对话模板，不在已训权重。</p>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<footer>
+  <span>ms-swift 用法速览 · 参数依据官方文档（核对于 2026-12-21，swift 5.0.0.dev）</span>
+  <span class="hazard-mini" aria-hidden="true"></span>
+  <span>装完先跑 <code class="inline">swift sft --help</code> 对参数</span>
+</footer>
+
+<button class="to-top" id="toTop" type="button" aria-label="回到顶部">↑</button>
+
+<script>
+(function () {
+  // copy buttons
+  function flash(btn) {
+    var old = btn.textContent;
+    btn.textContent = "已复制 ✓";
+    btn.classList.add("done");
+    setTimeout(function () {
+      btn.textContent = old;
+      btn.classList.remove("done");
+    }, 1400);
+  }
+  var btns = document.querySelectorAll(".copy-btn");
+  for (var i = 0; i < btns.length; i++) {
+    btns[i].addEventListener("click", function () {
+      var btn = this;
+      var block = btn.closest(".codeblock");
+      var code = block ? block.querySelector("code") : null;
+      if (!code) { return; }
+      var text = code.innerText;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { flash(btn); }, function () { fallbackCopy(text, btn); });
+      } else {
+        fallbackCopy(text, btn);
+      }
+    });
+  }
+  function fallbackCopy(text, btn) {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); flash(btn); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+
+  // scroll spy for TOC
+  var links = document.querySelectorAll("nav.toc a");
+  var map = {};
+  for (var j = 0; j < links.length; j++) {
+    var href = links[j].getAttribute("href").slice(1);
+    map[href] = links[j];
+  }
+  var sections = document.querySelectorAll("main section[id]");
+  function setActive(id) {
+    for (var k = 0; k < links.length; k++) { links[k].classList.remove("active"); }
+    if (map[id]) { map[id].classList.add("active"); }
+  }
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (entries) {
+      for (var m = 0; m < entries.length; m++) {
+        if (entries[m].isIntersecting) { setActive(entries[m].target.id); }
+      }
+    }, { rootMargin: "-25% 0px -65% 0px", threshold: 0 });
+    for (var n = 0; n < sections.length; n++) { io.observe(sections[n]); }
+  }
+
+  // back to top
+  var toTop = document.getElementById("toTop");
+  window.addEventListener("scroll", function () {
+    if (window.scrollY > 600) { toTop.classList.add("show"); }
+    else { toTop.classList.remove("show"); }
+  }, { passive: true });
+  toTop.addEventListener("click", function () {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+
+  // ---------- §04 anatomy: click token -> show meaning ----------
+  var ANAT = {
+    NPROC:  { cat: "启动控制", name: "NPROC_PER_NODE", desc: "每个节点的训练进程数，等张力 DDP 时设为 GPU 卡数。", meta: [["常用值", "与卡数一致，如 8"], ["注意", "配合 CUDA_VISIBLE_DEVICES 使用"]] },
+    CUDA:   { cat: "启动控制", name: "CUDA_VISIBLE_DEVICES", desc: "指定本任务可见的 GPU 编号，实现多任务共用一台机器的隔离。", meta: [["示例", "0,1 或 4,5,6,7"], ["注意", "编号是容器内可见的编号"]] },
+    SWIFT:  { cat: "任务类型", name: "swift sft", desc: "子命令即任务类型：pt 继续预训练 / sft 指令微调 / rlhf 偏好对齐 / export 导出合并 / infer 推理 / eval 评测 / deploy 部署。", meta: [["本例", "sft = 监督微调"], ["详见", "§04 生命周期图"]] },
+    MODEL:  { cat: "模型", name: "--model", desc: "基座模型，ModelScope/HuggingFace 模型 id 或本地权重路径。", meta: [["常用值", "Qwen/Qwen3-8B 等"], ["注意", "推理时需与训练时同名参数对齐"]] },
+    TUNER:  { cat: "微调方式", name: "--tuner_type", desc: "训练方式开关：lora 高效微调（默认）、full 全参（配 deepspeed）、qlora 量化微调等。", meta: [["常用值", "lora / full / qlora"], ["旧版", "3.x 叫 --train_type"]] },
+    TARGET: { cat: "微调方式", name: "--target_modules", desc: "LoRA 挂到哪些层，all-linear 即所有线性层，效果通常优于只挂 attention。", meta: [["常用值", "all-linear"], ["省钱", "只挂 q_proj,v_proj"]] },
+    DATASET:{ cat: "数据", name: "--dataset", desc: "训练数据，jsonl 路径或数据集 id，支持 #N 随机采样与多数据集空格连传。", meta: [["示例", "train.jsonl#200 抽 200 条"], ["详见", "§02 数据格式"]] },
+    VAL:    { cat: "数据", name: "--val_dataset", desc: "验证集。不传时 split_dataset_ratio 默认 0，等于完全不切验证集、无 val loss。", meta: [["建议", "自切 train/val 最可控"], ["坑", "忘传等于裸奔，见 §09④"]] },
+    MAXLEN: { cat: "数据", name: "--max_length", desc: "token 截断上限，默认取模型 max_model_len；超长样本默认策略是直接丢弃。", meta: [["常用值", "2048 / 4096"], ["坑", "先统计长度分布再定"]] },
+    LR:     { cat: "训练超参", name: "--learning_rate", desc: "学习率。LoRA 类 1e-4 起步；全参比 LoRA 低约两个数量级（1e-5 档）。", meta: [["LoRA", "1e-4 ~ 5e-5"], ["全参", "1e-5 档"]] },
+    WARMUP: { cat: "训练超参", name: "--warmup_ratio", desc: "预热步数占总步数比例，先热身后衰减，训练前期更稳。", meta: [["常用值", "0.03 ~ 0.05"]] },
+    EPOCH:  { cat: "训练超参", name: "--num_train_epochs", desc: "训练轮数。指令数据 2~3 轮常见，配合 val loss 挑最优 checkpoint 而非最后一个。", meta: [["常用值", "2 ~ 3"], ["注意", "过拟合时提前停"]] },
+    BS:     { cat: "训练超参", name: "--per_device_train_batch_size", desc: "单卡每步样本数。OOM 时第一个降的就是它，降完用梯度累积补有效 batch。", meta: [["常用值", "2 ~ 8（看显存）"], ["有效 batch", "卡数 × BS × 累积"]] },
+    GA:     { cat: "训练超参", name: "--gradient_accumulation_steps", desc: "梯度累积步数：小 batch 攒多次再更新一次权重，显存不够时的标准替代。", meta: [["常用值", "2 ~ 8"]] },
+    SAVE:   { cat: "输出", name: "--save_steps", desc: "每多少步存一次 checkpoint，建议与 eval_steps 对齐，方便按 val loss 挑最优存档。", meta: [["常用值", "500"]] },
+    LIMIT:  { cat: "输出", name: "--save_total_limit", desc: "最多保留几个 checkpoint 目录，防磁盘被历史存档塞满。", meta: [["常用值", "2 ~ 3"]] },
+    OUT:    { cat: "输出", name: "--output_dir", desc: "输出根目录，checkpoint 按 vx-xxx/checkpoint-N 落盘；续训与合并都从这里取。", meta: [["示例", "output/sft-xxx"]] }
+  };
+  var anatPanel = document.getElementById("anatPanel");
+  var anatTokens = document.querySelectorAll(".anat .atok");
+  for (var ai = 0; ai < anatTokens.length; ai++) {
+    anatTokens[ai].addEventListener("click", function () {
+      var k = this.getAttribute("data-k");
+      var d = ANAT[k];
+      if (!d || !anatPanel) { return; }
+      for (var aj = 0; aj < anatTokens.length; aj++) { anatTokens[aj].classList.remove("sel"); }
+      this.classList.add("sel");
+      var metaHtml = "";
+      for (var am = 0; am < d.meta.length; am++) {
+        metaHtml += "<span><b>" + d.meta[am][0] + "</b> <code>" + d.meta[am][1] + "</code></span>";
+      }
+      anatPanel.innerHTML =
+        '<div class="ap-head"><span class="ap-name">' + d.name + '</span><span class="ap-cat cat-' + catClass(d.cat) + '">' + d.cat + '</span></div>' +
+        '<p class="ap-desc">' + d.desc + '</p>' +
+        '<div class="ap-meta">' + metaHtml + '</div>';
+    });
+  }
+  function catClass(cn) {
+    var map = { "启动控制": "start", "任务类型": "cmd", "模型": "model", "微调方式": "tuner", "数据": "data", "训练超参": "hyper", "输出": "out" };
+    return map[cn] || "model";
+  }
+
+  // ---------- §04 lifecycle: pause animations when off-screen ----------
+  var lifeSvg = document.getElementById("lifecycleSvg");
+  if (lifeSvg && "IntersectionObserver" in window) {
+    var lifeIO = new IntersectionObserver(function (entries) {
+      for (var li = 0; li < entries.length; li++) {
+        lifeSvg.style.opacity = entries[li].isIntersecting ? "1" : "0.92";
+      }
+    }, { threshold: 0.05 });
+    lifeIO.observe(lifeSvg);
+  }
+
+  // ---------- §03 annotated command: draw connecting lines + hover highlight ----------
+  var annWrap = document.getElementById("annCmd");
+  var annSvg = document.getElementById("annSvg");
+  if (annWrap && annSvg) {
+    var NS = "http://www.w3.org/2000/svg";
+    var annState = { hoverN: null, pinN: null };
+    function drawAnnLines() {
+      var wr = annWrap.getBoundingClientRect();
+      annSvg.setAttribute("viewBox", "0 0 " + wr.width + " " + wr.height);
+      while (annSvg.firstChild) { annSvg.removeChild(annSvg.firstChild); }
+      var toks = annWrap.querySelectorAll(".atok[data-n]");
+      var notes = annWrap.querySelectorAll(".ann-note[data-n]");
+      var noteMap = {};
+      for (var i = 0; i < notes.length; i++) { noteMap[notes[i].getAttribute("data-n")] = notes[i]; }
+      toks.forEach(function (tk) {
+        var n = tk.getAttribute("data-n");
+        var note = noteMap[n];
+        if (!note) { return; }
+        var tr = tk.getBoundingClientRect();
+        var nr = note.getBoundingClientRect();
+        var p = document.createElementNS(NS, "path");
+        var x1 = tr.right - wr.left, y1 = tr.top + tr.height / 2 - wr.top;
+        var x2 = nr.left - wr.left - 6, y2 = nr.top + nr.height / 2 - wr.top;
+        var mx = (x1 + x2) / 2;
+        p.setAttribute("d", "M " + x1 + " " + y1 + " C " + mx + " " + y1 + ", " + mx + " " + y2 + ", " + x2 + " " + y2);
+        var color = getComputedStyle(tk).getPropertyValue("--c").trim() || "#A5B4FC";
+        p.setAttribute("class", "ann-line");
+        p.setAttribute("stroke", color);
+        p.setAttribute("data-n", n);
+        annSvg.appendChild(p);
+      });
+    }
+    function litAnn(n, on) {
+      annWrap.querySelectorAll('[data-n="' + n + '"]').forEach(function (el) {
+        el.classList[on ? "add" : "remove"]("lit");
+      });
+      annSvg.querySelectorAll('.ann-line[data-n="' + n + '"]').forEach(function (el) {
+        el.classList[on ? "add" : "remove"]("lit");
+      });
+    }
+    function applyAnnState() {
+      var n = annState.hoverN !== null ? annState.hoverN : annState.pinN;
+      annWrap.querySelectorAll(".atok[data-n], .ann-note[data-n]").forEach(function (el) { el.classList.remove("lit"); });
+      annSvg.querySelectorAll(".ann-line").forEach(function (el) { el.classList.remove("lit"); });
+      if (n !== null) { litAnn(n, true); }
+      annWrap.querySelectorAll(".atok[data-n], .ann-note[data-n], .ann-line").forEach(function (el) {
+        var dn = el.getAttribute("data-n");
+        el.classList.toggle("pin", dn !== null && dn === String(annState.pinN));
+      });
+    }
+    annWrap.querySelectorAll(".atok[data-n], .ann-note[data-n]").forEach(function (el) {
+      el.addEventListener("mouseenter", function () { annState.hoverN = el.getAttribute("data-n"); applyAnnState(); });
+      el.addEventListener("mouseleave", function () { annState.hoverN = null; applyAnnState(); });
+      el.addEventListener("click", function () {
+        var n = el.getAttribute("data-n");
+        annState.pinN = (annState.pinN === n) ? null : n;
+        applyAnnState();
+      });
+    });
+    drawAnnLines();
+    window.addEventListener("resize", drawAnnLines);
+    window.addEventListener("load", drawAnnLines);
+    if ("ResizeObserver" in window) { new ResizeObserver(drawAnnLines).observe(annWrap); }
+    // redraw when section scrolls into view (layout settled)
+    var sec3 = document.getElementById("s3");
+    if (sec3 && "IntersectionObserver" in window) {
+      new IntersectionObserver(function (entries, io) {
+        if (entries[0].isIntersecting) { drawAnnLines(); io.disconnect(); }
+      }, { threshold: 0.05 }).observe(sec3);
+    }
+  }
+})();
+</script>
+</body>
+</html>
