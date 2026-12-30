@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>氛围编程：问题与解法 · 调研报告</title>
+<style>
+  :root {
+    --bg: #0a0c10;
+    --bg-2: #0f1218;
+    --surface: #121620;
+    --surface-2: #171c28;
+    --border: rgba(255, 255, 255, .08);
+    --border-2: rgba(255, 255, 255, .14);
+    --text: #e8ecf3;
+    --muted: #9aa4b5;
+    --faint: #5f6b7d;
+    --amber: #ffb547;
+    --amber-2: #ff8a3d;
+    --red: #ff5c5c;
+    --green: #4cd88c;
+    --mono: "SF Mono", "JetBrains Mono", "Cascadia Code", Menlo, Consolas, monospace;
+    --sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --radius: 16px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: var(--sans); font-size: 15px; line-height: 1.8;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  body::before {
+    content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: .035;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+  a { color: inherit; text-decoration: none; }
+  b { color: var(--text); font-weight: 600; }
+  .page { position: relative; z-index: 1; max-width: 1240px; margin: 0 auto; padding: 0 22px 80px; }
+
+  /* ---------- hero ---------- */
+  .hero { position: relative; padding: 72px 0 56px; overflow: hidden; }
+  .orb { position: absolute; border-radius: 50%; filter: blur(90px); pointer-events: none; }
+  .orb.a { width: 560px; height: 560px; right: -160px; top: -120px; background: radial-gradient(circle, rgba(255,181,71,.55), transparent 60%); animation: drift 16s ease-in-out infinite alternate; }
+  .orb.b { width: 480px; height: 480px; left: -180px; top: 120px; background: radial-gradient(circle, rgba(76,216,140,.28), transparent 60%); animation: drift 20s ease-in-out infinite alternate-reverse; }
+  @keyframes drift { from { transform: translate(0, 0) scale(1); } to { transform: translate(40px, 30px) scale(1.08); } }
+
+  .kicker {
+    font-family: var(--mono); font-size: 12px; letter-spacing: .22em; text-transform: uppercase;
+    color: var(--amber); display: inline-flex; align-items: center; gap: 12px;
+  }
+  .kicker::before { content: ""; width: 28px; height: 1px; background: var(--amber); display: inline-block; }
+  .hero-grid { position: relative; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 48px; align-items: center; margin-top: 22px; }
+  .hero h1 {
+    font-size: clamp(38px, 6vw, 68px); font-weight: 800; line-height: 1.08; letter-spacing: -.01em;
+  }
+  .hero h1 .hl {
+    background: linear-gradient(92deg, var(--amber) 0%, var(--amber-2) 60%, var(--red) 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .lead { margin-top: 22px; color: var(--muted); font-size: 16px; max-width: 580px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+  .chip {
+    font-family: var(--mono); font-size: 12px; color: var(--muted);
+    border: 1px solid var(--border-2); border-radius: 999px; padding: 6px 13px;
+    background: rgba(255,255,255,.03);
+  }
+  .chip b { color: var(--amber); font-weight: 700; }
+
+  /* terminal */
+  .term {
+    background: #0c1017; border: 1px solid var(--border-2); border-radius: 14px;
+    box-shadow: 0 40px 90px -40px rgba(0,0,0,.8), 0 0 0 1px rgba(255,181,71,.05);
+    overflow: hidden; font-family: var(--mono); font-size: 12.5px; line-height: 1.9;
+  }
+  .term-bar { display: flex; align-items: center; gap: 7px; padding: 11px 14px; border-bottom: 1px solid var(--border); background: rgba(255,255,255,.02); }
+  .term-bar i { width: 11px; height: 11px; border-radius: 50%; background: rgba(255,255,255,.14); display: inline-block; }
+  .term-bar i:nth-child(1) { background: #ff5f57; } .term-bar i:nth-child(2) { background: #febc2e; } .term-bar i:nth-child(3) { background: #28c840; }
+  .term-bar span { margin-left: 8px; color: var(--faint); font-size: 11px; letter-spacing: .06em; }
+  .term-body { padding: 16px 18px 18px; color: #c9d2e0; }
+  .ln { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ln .p { color: var(--amber); }
+  .ln.ok { color: var(--green); }
+  .ln.warn { color: var(--amber); }
+  .ln.err { color: var(--red); }
+  .ln.dim { color: var(--faint); }
+  .cursor { display: inline-block; width: 8px; height: 14px; background: var(--amber); vertical-align: -2px; margin-left: 4px; animation: blink 1s steps(2) infinite; }
+  @keyframes blink { to { opacity: 0; } }
+
+  /* ---------- sticky nav ---------- */
+  .chipsnav {
+    position: sticky; top: 0; z-index: 30; display: flex; gap: 8px; overflow-x: auto;
+    padding: 12px 0; margin-bottom: 8px; scrollbar-width: none;
+    background: rgba(10,12,16,.82); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .chipsnav::-webkit-scrollbar { display: none; }
+  .chipsnav a {
+    font-family: var(--mono); font-size: 12px; color: var(--muted); white-space: nowrap;
+    padding: 7px 13px; border-radius: 999px; border: 1px solid transparent; transition: all .2s;
+  }
+  .chipsnav a.active, .chipsnav a:hover { color: var(--text); border-color: var(--border-2); background: rgba(255,255,255,.05); }
+  .chipsnav a.active { color: var(--amber); border-color: rgba(255,181,71,.4); }
+
+  .layout { display: block; }
+  .rail { display: none; }
+
+  /* ---------- sections ---------- */
+  section { padding: 54px 0 10px; scroll-margin-top: 70px; }
+  .sec-head { display: flex; align-items: flex-start; gap: 18px; margin-bottom: 10px; }
+  .sec-no {
+    font-family: var(--mono); font-size: 13px; font-weight: 700; letter-spacing: .14em; color: var(--amber);
+    border: 1px solid rgba(255,181,71,.35); border-radius: 8px; padding: 4px 9px; margin-top: 9px; flex: none;
+  }
+  .sec-head h2 { font-size: clamp(24px, 3.4vw, 34px); font-weight: 800; line-height: 1.25; letter-spacing: -.01em; }
+  .sec-desc { color: var(--muted); margin: 6px 0 26px 0; max-width: 760px; font-size: 15px; }
+
+  /* ---------- verdict ---------- */
+  .verdict {
+    margin-top: 30px; padding: 24px 28px; border-radius: var(--radius);
+    background: linear-gradient(135deg, rgba(255,181,71,.10), rgba(255,90,90,.06) 60%, transparent);
+    border: 1px solid rgba(255,181,71,.22); font-size: 15.5px;
+  }
+  .verdict .vk { font-family: var(--mono); font-size: 11px; letter-spacing: .22em; color: var(--amber); text-transform: uppercase; display: block; margin-bottom: 8px; }
+  .verdict b { color: var(--amber); }
+
+  /* ---------- stats ---------- */
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+  .stat {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 20px 20px 16px; position: relative; overflow: hidden;
+  }
+  .stat::after { content: ""; position: absolute; left: 20px; right: 20px; bottom: 0; height: 2px; background: linear-gradient(90deg, var(--amber), transparent); opacity: .6; }
+  .stat .n { font-family: var(--mono); font-size: clamp(30px, 4vw, 40px); font-weight: 700; letter-spacing: -.03em; line-height: 1.1; color: var(--text); }
+  .stat .n em { font-style: normal; color: var(--amber); }
+  .stat .t { color: var(--muted); font-size: 13px; margin-top: 8px; line-height: 1.6; }
+  .stat .s { font-family: var(--mono); font-size: 10.5px; color: var(--faint); margin-top: 10px; letter-spacing: .04em; }
+
+  /* ---------- lifecycle chart ---------- */
+  .chart {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 22px 22px 10px; margin-top: 6px;
+  }
+  .chart svg { width: 100%; height: auto; display: block; }
+  .chart .cap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-family: var(--mono); font-size: 11px; color: var(--faint); padding: 10px 4px 12px; letter-spacing: .06em; }
+  .curve { stroke-dasharray: 1400; stroke-dashoffset: 1400; }
+  .in .curve { animation: draw 2.2s cubic-bezier(.2,.7,.2,1) forwards; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  .in .area { animation: fadein 1.6s ease .8s forwards; opacity: 0; }
+  @keyframes fadein { to { opacity: 1; } }
+  .phases { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 14px; }
+  .phase { border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; background: var(--bg-2); }
+  .phase .pt { font-family: var(--mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; }
+  .phase.p1 .pt { color: var(--green); } .phase.p2 .pt { color: var(--amber); } .phase.p3 .pt { color: var(--red); }
+  .phase h4 { font-size: 15px; font-weight: 700; margin: 4px 0 6px; }
+  .phase p { color: var(--muted); font-size: 12.5px; line-height: 1.65; }
+
+  /* ---------- cards ---------- */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 14px; }
+  .card {
+    background: linear-gradient(180deg, rgba(255,255,255,.045), rgba(255,255,255,.015));
+    border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 20px 22px 18px; display: flex; flex-direction: column; gap: 12px;
+    transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease;
+  }
+  .card:hover { transform: translateY(-3px); border-color: rgba(255,181,71,.45); box-shadow: 0 18px 50px -20px rgba(255,181,71,.25); }
+  .card-top { display: flex; justify-content: space-between; align-items: center; }
+  .card-top .num { font-family: var(--mono); font-size: 12px; color: var(--faint); letter-spacing: .1em; }
+  .sev { display: inline-flex; gap: 4px; align-items: center; }
+  .sev i { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,.12); display: inline-block; }
+  .sev[data-level="3"] i.f { background: var(--red); } .sev[data-level="2"] i.f { background: var(--amber); } .sev[data-level="1"] i.f { background: var(--green); }
+  .sev span { font-family: var(--mono); font-size: 10px; color: var(--faint); margin-left: 6px; letter-spacing: .1em; text-transform: uppercase; }
+  .card h3 { font-size: 17px; font-weight: 700; line-height: 1.4; }
+  .card .sym { color: var(--muted); font-size: 13px; line-height: 1.65; }
+  .card .fix { border-top: 1px dashed var(--border-2); padding-top: 12px; font-size: 14px; line-height: 1.75; }
+  .card .fix .lab { font-family: var(--mono); font-size: 10.5px; letter-spacing: .18em; color: var(--amber); text-transform: uppercase; display: block; margin-bottom: 4px; }
+  .card .fix b { color: var(--amber); }
+  .card .src { margin-top: auto; display: flex; gap: 10px; align-items: flex-start; padding-top: 10px; }
+  .badge { font-family: var(--mono); font-size: 10px; font-weight: 700; letter-spacing: .1em; padding: 3px 8px; border-radius: 6px; white-space: nowrap; flex: none; margin-top: 2px; }
+  .badge.a { background: var(--amber); color: #1a1200; }
+  .badge.b { background: rgba(255,255,255,.08); color: #cfd6e2; border: 1px solid var(--border-2); }
+  .card .from { color: var(--faint); font-size: 12px; line-height: 1.55; }
+
+  /* ---------- playbook ---------- */
+  .playbook { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+  .play { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px 24px 20px; position: relative; overflow: hidden; }
+  .play::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px; }
+  .play.t1::before { background: var(--red); } .play.t2::before { background: var(--amber); } .play.t3::before { background: var(--green); }
+  .play .lv { font-family: var(--mono); font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
+  .play h3 { font-size: 20px; font-weight: 800; margin: 6px 0 14px; }
+  .play ol { padding-left: 20px; font-size: 14px; color: var(--muted); }
+  .play li { margin-bottom: 8px; line-height: 1.65; }
+  .play li b { color: var(--text); }
+
+  /* ---------- sources ---------- */
+  .srcgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+  .srccol { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px 24px; }
+  .srccol h3 { font-family: var(--mono); font-size: 12px; letter-spacing: .18em; text-transform: uppercase; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+  .srccol h3 .cnt { color: var(--faint); font-weight: 400; }
+  .srccol ul { list-style: none; }
+  .srccol li { font-size: 13px; color: var(--muted); padding: 7px 0 7px 16px; position: relative; border-bottom: 1px solid rgba(255,255,255,.04); line-height: 1.6; }
+  .srccol li:last-child { border-bottom: none; }
+  .srccol li::before { content: "▸"; position: absolute; left: 0; color: var(--amber); font-size: 10px; top: 10px; }
+  .srccol.b li::before { color: var(--faint); }
+  .note { margin-top: 14px; font-size: 12.5px; color: var(--faint); border: 1px dashed var(--border-2); border-radius: 12px; padding: 14px 18px; line-height: 1.7; }
+
+  footer { margin-top: 70px; border-top: 1px solid var(--border); padding-top: 20px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; font-family: var(--mono); font-size: 11px; letter-spacing: .14em; color: var(--faint); text-transform: uppercase; }
+
+  .deflink { color: var(--amber); border-bottom: 1px dashed rgba(255,181,71,.5); cursor: pointer; transition: border-color .15s; }
+  .deflink:hover { border-bottom-style: solid; }
+  .deflink:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+
+  /* ---------- card link hint ---------- */
+  .card { cursor: pointer; }
+  .card:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+  .card .hint { font-family: var(--mono); font-size: 11px; letter-spacing: .1em; color: var(--amber); opacity: .75; margin-top: 8px; transition: opacity .2s; }
+  .card:hover .hint { opacity: 1; }
+
+  /* ---------- sources list links ---------- */
+  .srccol li a { display: block; transition: color .15s; }
+  .srccol li a:hover b { color: var(--amber); }
+  .srccol li .u { display: block; font-family: var(--mono); font-size: 10.5px; color: var(--faint); margin-top: 2px; word-break: break-all; }
+
+  /* ---------- modal ---------- */
+  .modal { position: fixed; inset: 0; z-index: 100; display: none; }
+  .modal.open { display: block; }
+  .modal-bg { position: absolute; inset: 0; background: rgba(4, 6, 10, .74); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); animation: fade .2s ease; }
+  .modal-panel {
+    position: relative; max-width: 780px; margin: 5vh auto 0; width: calc(100% - 32px);
+    background: var(--surface); border: 1px solid var(--border-2); border-radius: 20px;
+    padding: 30px 32px 26px; max-height: 88vh; overflow: auto;
+    box-shadow: 0 60px 120px -40px rgba(0,0,0,.9), 0 0 0 1px rgba(255,181,71,.06);
+    animation: pop .28s cubic-bezier(.2,.8,.2,1);
+  }
+  @keyframes pop { from { opacity: 0; transform: translateY(16px) scale(.98); } to { opacity: 1; transform: none; } }
+  @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+  .modal-x {
+    position: absolute; top: 14px; right: 16px; width: 36px; height: 36px; border-radius: 50%;
+    border: 1px solid var(--border-2); background: rgba(255,255,255,.04); color: var(--muted);
+    font-size: 22px; line-height: 1; cursor: pointer; transition: all .15s;
+  }
+  .modal-x:hover { color: var(--text); border-color: var(--amber); background: rgba(255,181,71,.12); }
+  .modal-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; padding-right: 40px; }
+  .modal-head .m-no { font-family: var(--mono); font-size: 12px; color: var(--faint); letter-spacing: .1em; }
+  .modal-head h3 { font-size: 22px; font-weight: 800; line-height: 1.3; width: 100%; margin-top: 4px; }
+  .m-sym { color: var(--muted); font-size: 14px; margin-bottom: 14px; }
+  .m-fix { border-left: 3px solid var(--amber); padding: 10px 16px; background: rgba(255,181,71,.06); border-radius: 0 10px 10px 0; font-size: 14.5px; line-height: 1.75; margin-bottom: 22px; }
+  .m-fix .lab, .m-src-h .lab { font-family: var(--mono); font-size: 10.5px; letter-spacing: .18em; color: var(--amber); text-transform: uppercase; display: block; margin-bottom: 4px; }
+  .m-fix b { color: var(--amber); }
+  .m-src-h { display: flex; justify-content: space-between; align-items: baseline; border-top: 1px solid var(--border-2); padding-top: 16px; margin-bottom: 12px; }
+  .m-src-h .m-cnt { font-family: var(--mono); font-size: 11px; color: var(--faint); }
+  .ref { border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px 12px; background: var(--bg-2); margin-bottom: 10px; }
+  .ref-h { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .ref-h b { font-size: 14px; }
+  .ref-h .d { color: var(--faint); font-size: 12px; }
+  .ref p { color: var(--muted); font-size: 13.5px; margin-top: 8px; line-height: 1.75; }
+  .ref p q { color: #d8dee9; quotes: "“" "”"; }
+  .ref a { font-family: var(--mono); font-size: 12px; color: var(--amber); margin-top: 10px; display: inline-block; border-bottom: 1px dashed rgba(255,181,71,.4); }
+  .ref a:hover { border-bottom-style: solid; }
+  .m-note { font-size: 11.5px; color: var(--faint); margin-top: 14px; line-height: 1.6; }
+  body.modal-open { overflow: hidden; }
+  @media (max-width: 640px) {
+    .modal-panel { margin: 0; width: 100%; max-height: 100vh; height: 100%; border-radius: 0; padding: 22px 18px; }
+    .modal-head h3 { font-size: 19px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .modal-panel, .modal-bg { animation: none; } }
+
+  /* ---------- reveal ---------- */
+  .reveal { opacity: 0; transform: translateY(18px); transition: opacity .65s ease, transform .65s ease; transition-delay: calc(var(--i, 0) * 70ms); }
+  .reveal.in { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) {
+    .reveal { opacity: 1; transform: none; transition: none; }
+    .orb, .cursor, .curve, .area { animation: none !important; }
+    .curve { stroke-dashoffset: 0; } .area { opacity: 1; }
+    html { scroll-behavior: auto; }
+  }
+
+  /* ---------- desktop ---------- */
+  @media (min-width: 1080px) {
+    .chipsnav { display: none; }
+    .layout { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 48px; align-items: start; }
+    .rail { display: block; position: sticky; top: 36px; }
+    .rail .rt { font-family: var(--mono); font-size: 11px; letter-spacing: .2em; color: var(--faint); text-transform: uppercase; margin-bottom: 10px; }
+    .rail a { display: flex; gap: 10px; align-items: baseline; padding: 7px 12px; border-left: 2px solid transparent; color: var(--muted); font-size: 13.5px; transition: all .2s; }
+    .rail a i { font-family: var(--mono); font-style: normal; font-size: 11px; color: var(--faint); width: 20px; }
+    .rail a:hover { color: var(--text); }
+    .rail a.active { color: var(--text); border-color: var(--amber); background: linear-gradient(90deg, rgba(255,181,71,.12), transparent); }
+    .rail a.active i { color: var(--amber); }
+    section { scroll-margin-top: 30px; }
+  }
+  @media (max-width: 900px) {
+    .hero-grid { grid-template-columns: 1fr; gap: 32px; }
+    .hero { padding-top: 48px; }
+  }
+  @media (max-width: 560px) {
+    .page { padding: 0 14px 60px; }
+    .phases { grid-template-columns: 1fr; }
+    .grid { grid-template-columns: 1fr; }
+    .verdict { padding: 18px; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- ================= HERO ================= -->
+  <header class="hero" id="top">
+    <div class="orb a"></div>
+    <div class="orb b"></div>
+    <span class="kicker">Vibe Coding · Field Report 001 · 2026-12-30</span>
+    <div class="hero-grid">
+      <div>
+        <h1>氛围编程<br><span class="hl">问题与解法</span>全景调研</h1>
+        <p class="lead">Vibe coding：向大模型描述需求、由 AI 生成代码并直接采纳的开发方式（<span class="deflink" data-open="def" role="button" tabindex="0">Karpathy，2025-02 · 定义辨析 ↗</span>）。本报告综合官方文档、学术研究与一线实践，整理 <b>28 个问题</b>，逐条给出对策与可核对的信息源；<b>点击任意问题卡片</b>可查看信息源关键片段与全文链接。</p>
+        <div class="chips">
+          <span class="chip">问题 <b>28</b></span>
+          <span class="chip">层级 <b>5</b></span>
+          <span class="chip">信息源 <b>A×15 · B×13</b></span>
+          <span class="chip">研究数据 <b>12</b> 项</span>
+        </div>
+      </div>
+      <div class="term">
+        <div class="term-bar"><i></i><i></i><i></i><span>vibe — zsh</span></div>
+        <div class="term-body">
+          <span class="ln"><span class="p">›</span> 把用户表加个删除接口</span>
+          <span class="ln ok">✓ 已生成 routes/user.ts · 128 行</span>
+          <span class="ln dim">  … 40 轮对话后 …</span>
+          <span class="ln warn">! 上下文已压缩，早期约定已丢失</span>
+          <span class="ln err">✗ 改 A 坏 B：登录接口 500</span>
+          <span class="ln err">✗ import "lodash-utils2" ← 不存在的包</span>
+          <span class="ln warn">! API_KEY 硬编码于 client.ts</span>
+          <span class="ln"><span class="p">›</span> 这不是我要的…<span class="cursor"></span></span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= NAV (mobile) ================= -->
+  <nav class="chipsnav" id="chipsnav">
+    <a href="#summary" class="active">概览</a>
+    <a href="#lifecycle">生命周期</a>
+    <a href="#c1">01 交互</a>
+    <a href="#c2">02 规格</a>
+    <a href="#c3">03 质量</a>
+    <a href="#c4">04 安全</a>
+    <a href="#c5">05 流程</a>
+    <a href="#playbook">Playbook</a>
+    <a href="#sources">信息源</a>
+  </nav>
+
+  <div class="layout">
+    <!-- ================= RAIL (desktop) ================= -->
+    <aside class="rail" id="rail">
+      <div class="rt">目录</div>
+      <a href="#summary" class="active"><i>00</i>概览</a>
+      <a href="#lifecycle"><i>◆</i>生命周期</a>
+      <a href="#c1"><i>01</i>交互层</a>
+      <a href="#c2"><i>02</i>规格层</a>
+      <a href="#c3"><i>03</i>质量层</a>
+      <a href="#c4"><i>04</i>安全层</a>
+      <a href="#c5"><i>05</i>流程层</a>
+      <a href="#playbook"><i>06</i>Playbook</a>
+      <a href="#sources"><i>07</i>信息源</a>
+    </aside>
+
+    <main>
+      <!-- ================= SUMMARY ================= -->
+      <section id="summary">
+        <div class="sec-head"><span class="sec-no">00</span><h2>一句话结论</h2></div>
+        <div class="verdict reveal">
+          <span class="vk">TL;DR</span>
+          快是表象，失控是常态：<b>交互层</b>丢上下文，<b>规格层</b>无契约，<b>质量层</b>缺证据，<b>安全层</b>无人守门，<b>流程层</b>原型直连生产。解法的共同骨架是把“氛围”换成“结构”——spec 先行、记忆外置、小步提交、机器守门、人审收尾。约 1/5 出错场景里 AI 自己标注过风险仍照常输出（MS &amp; NUS 2026），<b>人审不可省</b>。
+        </div>
+        <div class="stats" style="margin-top:14px">
+          <div class="stat reveal" style="--i:0"><div class="n"><em data-count="45" data-dec="0" data-suffix="%">0%</em></div><div class="t">AI 生成代码含安全缺陷，与模型规模无关</div><div class="s">Veracode 2025</div></div>
+          <div class="stat reveal" style="--i:1"><div class="n"><em data-count="90" data-dec="0" data-suffix="%+">0%+</em></div><div class="t">200 个线上 vibe 应用至少 1 个确认漏洞</div><div class="s">MS &amp; NUS 审计 2026</div></div>
+          <div class="stat reveal" style="--i:2"><div class="n"><em data-count="1.7" data-dec="1" data-suffix="×">0×</em></div><div class="t">AI 辅助 PR 缺陷数（10.83 vs 人写 6.45）</div><div class="s">CodeRabbit 2025</div></div>
+          <div class="stat reveal" style="--i:3"><div class="n"><em data-count="80" data-dec="0" data-suffix="%">0%</em></div><div class="t">开发者误以为 AI 代码比人写的更安全</div><div class="s">Snyk 调查</div></div>
+          <div class="stat reveal" style="--i:4"><div class="n"><em data-count="19" data-dec="0" data-prefix="慢 " data-suffix="%">0%</em></div><div class="t">资深开发者用 AI 实际更慢，却自以为快 20%</div><div class="s">METR RCT 2025</div></div>
+          <div class="stat reveal" style="--i:5"><div class="n"><em data-count="7.2" data-dec="1" data-prefix="−" data-suffix="%">0%</em></div><div class="t">AI 采纳与交付稳定性负相关（90% 已在用）</div><div class="s">DORA 2025</div></div>
+        </div>
+      </section>
+
+      <!-- ================= LIFECYCLE ================= -->
+      <section id="lifecycle">
+        <div class="sec-head"><span class="sec-no">◆</span><h2>项目生命周期：失控是如何发生的</h2></div>
+        <p class="sec-desc">AI 编程工具在项目初期像“作弊码”，中期开始犯“昂贵的错误”，后期代码库像“没人交流过的小组项目”。曲线越陡，修复成本越高。</p>
+        <div class="chart reveal">
+          <svg viewBox="0 0 800 260" role="img" aria-label="技术债随项目周期上升曲线">
+            <defs>
+              <linearGradient id="gArea" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#ffb547" stop-opacity=".35"/>
+                <stop offset="100%" stop-color="#ffb547" stop-opacity="0"/>
+              </linearGradient>
+              <linearGradient id="gLine" x1="0" x2="1">
+                <stop offset="0%" stop-color="#4cd88c"/>
+                <stop offset="50%" stop-color="#ffb547"/>
+                <stop offset="100%" stop-color="#ff5c5c"/>
+              </linearGradient>
+            </defs>
+            <g stroke="rgba(255,255,255,.07)" stroke-width="1">
+              <line x1="40" y1="60" x2="770" y2="60"/><line x1="40" y1="110" x2="770" y2="110"/><line x1="40" y1="160" x2="770" y2="160"/><line x1="40" y1="210" x2="770" y2="210"/>
+            </g>
+            <line x1="40" y1="225" x2="770" y2="225" stroke="rgba(255,255,255,.2)"/>
+            <path class="area" d="M40 218 C 180 214, 300 205, 420 165 C 540 125, 620 70, 770 32 L770 225 L40 225 Z" fill="url(#gArea)"/>
+            <path class="curve" d="M40 218 C 180 214, 300 205, 420 165 C 540 125, 620 70, 770 32" fill="none" stroke="url(#gLine)" stroke-width="3" stroke-linecap="round"/>
+            <g font-family="SF Mono, Menlo, monospace" font-size="11" fill="#9aa4b5">
+              <line x1="200" y1="60" x2="200" y2="225" stroke="rgba(76,216,140,.35)" stroke-dasharray="3 4"/>
+              <text x="200" y="48" text-anchor="middle" fill="#4cd88c">初期 · ~2 周</text>
+              <line x1="440" y1="60" x2="440" y2="225" stroke="rgba(255,181,71,.4)" stroke-dasharray="3 4"/>
+              <text x="440" y="48" text-anchor="middle" fill="#ffb547">中期 · 1–2 月</text>
+              <line x1="690" y1="60" x2="690" y2="225" stroke="rgba(255,92,92,.4)" stroke-dasharray="3 4"/>
+              <text x="690" y="48" text-anchor="middle" fill="#ff5c5c">后期</text>
+              <text x="40" y="245" fill="#5f6b7d">项目启动</text>
+              <text x="770" y="245" text-anchor="end" fill="#5f6b7d">时间 →</text>
+              <text x="40" y="30" fill="#5f6b7d">失控程度 / 技术债</text>
+            </g>
+          </svg>
+          <div class="cap"><span class="deflink" data-open="life" role="button" tabindex="0">来源：SDD 生产实践 · BestBlogs AI Infra · Builder.io 综述 ↗</span><span>示意曲线</span></div>
+        </div>
+        <div class="phases">
+          <div class="phase p1 reveal" style="--i:0"><div class="pt">Phase Ⅰ</div><h4>“编码作弊码”期</h4><p>快速推进，功能快速实现。任务小、上下文可控、风险尚未显现。</p></div>
+          <div class="phase p2 reveal" style="--i:1"><div class="pt">Phase Ⅱ</div><h4>“昂贵的错误”期</h4><p>错误重写整个文件、重复造函数、加新功能破坏旧功能。上下文膨胀、决策漂移。</p></div>
+          <div class="phase p3 reveal" style="--i:2"><div class="pt">Phase Ⅲ</div><h4>失控与债务期</h4><p>状态管理 / 样式 / API 模式不一致，技术债快速累积，新人无法接手。</p></div>
+        </div>
+      </section>
+
+      <!-- ================= CATEGORIES (rendered by JS) ================= -->
+      <div id="sections"></div>
+
+      <!-- ================= PLAYBOOK ================= -->
+      <section id="playbook">
+        <div class="sec-head"><span class="sec-no">06</span><h2>落地优先级 · Playbook</h2></div>
+        <p class="sec-desc">先止血，再建制，最后成制度。</p>
+        <div class="playbook">
+          <div class="play t1 reveal" style="--i:0"><div class="lv">Tier 1 · 本周就能做</div><h3>立即止血</h3><ol>
+            <li>AI 代码<b>必须 review</b>，输出当不可信输入</li>
+            <li>密钥入环境变量，<b>前端零密钥</b></li>
+            <li>全程 git，agent 实验走分支</li>
+            <li>装包前查 registry，锁 lockfile</li>
+          </ol></div>
+          <div class="play t2 reveal" style="--i:1"><div class="lv">Tier 2 · 本季度铺开</div><h3>项目建制</h3><ol>
+            <li><b>Spec 先行</b>：spec-kit 或轻量三件套</li>
+            <li><b>Memory Bank</b> 记忆外置，对抗失忆</li>
+            <li>小 PR 门禁（≤400 行）+ TDD 翻转</li>
+            <li>RLS + 服务端鉴权写进 spec</li>
+          </ol></div>
+          <div class="play t3 reveal" style="--i:2"><div class="lv">Tier 3 · 长期机制</div><h3>组织制度</h3><ol>
+            <li>CI 强制 SAST / SCA / 密钥扫描</li>
+            <li>原型 / 生产发布流程<b>物理分离</b></li>
+            <li>客观指标看板（耗时 / 缺陷率），不信体感</li>
+            <li>AGENTS.md 团队规则统一入库</li>
+          </ol></div>
+        </div>
+      </section>
+
+      <!-- ================= SOURCES ================= -->
+      <section id="sources">
+        <div class="sec-head"><span class="sec-no">07</span><h2>信息源清单</h2></div>
+        <p class="sec-desc">A 类优先；B 类建议交叉验证后采用。厂商研究存在商业立场，样本口径各异，引用请保留来源标注。</p>
+        <div class="srcgrid">
+          <div class="srccol reveal" id="srccolA" style="--i:0">
+            <h3><span class="badge a">A 官方 / 研究</span><span class="cnt">×15</span></h3>
+            <ul>
+              <li><b>Anthropic</b> — Effective context engineering for AI agents（2025-09-29）</li>
+              <li><b>Anthropic</b> — Claude Code: Best practices</li>
+              <li><b>GitHub</b> — Spec Kit（github/spec-kit 官方开源）</li>
+              <li><b>Google Cloud</b> — Guardrails for AI coding agents / Secure AI Framework</li>
+              <li><b>Veracode</b> — 2025 GenAI Code Security Report</li>
+              <li><b>Wiz Research</b> — Common Security Risks in Vibe-Coded Apps / Shadow AI</li>
+              <li><b>Snyk</b> — Is Vibe Coding Secure（开发者调查）</li>
+              <li><b>Chroma Research</b> — Context Rot（2025-07，18 模型）</li>
+              <li><b>METR</b> — RCT：AI tools &amp; experienced developers（2025-07-10）</li>
+              <li><b>DORA</b> — 2025 Report（约 5000 样本）</li>
+              <li><b>GitClear</b> — AI Copilot Code Quality 2025（211M 行）</li>
+              <li><b>CodeRabbit</b> — 2025 AI Code Review 报告（470 PR）</li>
+              <li><b>Spracklen et al.</b> — package hallucination（2025）</li>
+              <li><b>OWASP</b> — Top 10 for LLM Applications 2025</li>
+              <li><b>arXiv 2026</b> — 200 deployed vibe-coded apps 审计（Microsoft &amp; NUS 等）</li>
+            </ul>
+          </div>
+          <div class="srccol b reveal" id="srccolB" style="--i:1">
+            <h3><span class="badge b">B 社区 / 实践</span><span class="cnt">×13</span></h3>
+            <ul>
+              <li><b>Simon Willison</b> — Vibe coding, but take the code seriously（2025-03）</li>
+              <li><b>fast.io / kitforai.com</b> — Cline Memory Bank 指南</li>
+              <li><b>zoomc</b> — mini-spec-kit（GitHub）</li>
+              <li><b>bestaiagents.app / mac.install.guide</b> — AGENTS.md 实践</li>
+              <li><b>imrhys / hyscaler / codewithseb</b> — 安全实践与 checklist</li>
+              <li><b>NickWang2023</b> — vibe-coding-cn 常见坑汇总（中文）</li>
+              <li><b>BestBlogs.dev</b> — AI Infra vibe coding 三重困境</li>
+              <li><b>Robomotion</b> — Vibe Coding in Production playbook</li>
+              <li><b>merchmindai.net</b> — vibe coding 安全实践心得（中文）</li>
+              <li><b>xcanwin</b> — manyoyo agent 沙箱（GitHub）</li>
+              <li><b>Expo 团队</b> — hobby prototype 安全 checklist（社区流转）</li>
+              <li><b>Adaline</b> — Few-shot Prompting in 2025</li>
+              <li><b>Karpathy</b> — 原始推文存档（vibecoding.channel 等）</li>
+            </ul>
+          </div>
+        </div>
+        <div class="note reveal">⚠️ 说明：同一结论多源交叉时以 A 类为准；B 类仅当 A 类缺位时作主要参考。Wiz / Snyk / Veracode 为厂商研究，样本口径各异；METR 样本仅 16 人，外推需谨慎；2026 学术审计数据以 arXiv 预印本为准，尚未见期刊定稿。</div>
+      </section>
+
+      <footer>
+        <span>Vibe Coding Field Report · No.001</span>
+        <span>28 问题 · 5 层 · A15 / B13 源</span>
+        <span>2026-12-30 整理</span>
+      </footer>
+    </main>
+  </div>
+</div>
+
+  <div class="modal" id="modal" aria-hidden="true">
+    <div class="modal-bg" data-close></div>
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="m-title">
+      <button class="modal-x" data-close aria-label="关闭">×</button>
+      <div class="modal-head"><span class="m-no" id="m-no"></span><span class="sev" id="m-sev"></span><h3 id="m-title"></h3></div>
+      <p class="m-sym" id="m-sym"></p>
+      <div class="m-fix"><span class="lab">解法</span><p id="m-fix"></p></div>
+      <div class="m-src-h"><span class="lab">信息源 · 关键内容片段</span><span class="m-cnt" id="m-cnt"></span></div>
+      <div id="m-refs"></div>
+      <p class="m-note">片段据公开检索结果整理、翻译，完整语境以原文为准；A 类为官方/研究来源，B 类为社区/实践来源。</p>
+    </div>
+  </div>
+
+<script>
+(function () {
+  var SEV_LABEL = { 3: "高", 2: "中", 1: "低" };
+
+  /* ---------- 信息源库：n 名称 · d 说明 · u 全文链接 · e 关键片段 · g 等级 ---------- */
+  var S = {
+    karpathy:   { g: "B", n: "Karpathy 原始推文存档", d: "vibecoding.channel · 2025-02-02", u: "https://vibecoding.channel/who-coined-vibe-coding-andrej-karpathys-february-2025-origin", e: "2025 年 2 月 2 日 Karpathy 发帖描述新的编码工作流：“just talk to an LLM”，让模型加功能、修 bug、重构，自己极少碰键盘写代码，能跑就接受——他明确把这定位为一次性周末项目，而非严肃工程。" },
+    willison:   { g: "B", n: "Simon Willison", d: "Vibe coding, but take the code seriously · 2025-03", u: "https://simonwillison.net/2025/Mar/19/vibe-coding/", e: "Willison 强调 vibe coding ≠ 用 AI 写代码：前者不看代码、不读 diff、报错直接粘贴回去；后者要 review、测试、能解释代码。他担心词义被稀释，把所有 AI 辅助编程都叫 vibe coding 会歪曲“认真负责的 AI 辅助编程”。" },
+    cline_mb:   { g: "B", n: "Kit for AI", d: "Cline Memory Bank: the pattern, its limits", u: "https://kitforai.com/blog/memory-bank-for-cline", e: "Memory Bank 是 Cline 社区为对抗“遗忘”发展出的模式：一个 memory-bank/ 目录，放 projectbrief、activeContext、progress 等 Markdown 文件，每次会话开始读回以重建上下文。局限：手工维护、容易漂移、按项目孤立。" },
+    fastio_mb:  { g: "B", n: "Fastio", d: "How to Build a Cline Memory Bank", u: "https://fast.io/resources/cline-memory-bank-guide", e: "用一目录可自更新的 Markdown 文件替代冗长的对话线程，既重建上下文又缩减上下文体积。" },
+    vibe_cn:    { g: "B", n: "vibe-coding-cn 常见坑汇总", d: "GitHub · NickWang2023 · 中文社区", u: "https://github.com/NickWang2023/vibe-coding-cn/blob/main/i18n/zh/documents/00-%E5%9F%BA%E7%A1%80%E6%8C%87%E5%8D%97/%E5%B8%B8%E8%A7%81%E5%9D%91%E6%B1%87%E6%80%BB.md", e: "问题—原因—解法表格：AI 忘记之前的对话 → 上下文丢失 → 重新提供关键信息或用 memory bank；AI 反复修改同一问题 → 陷入循环 → 换个思路描述或开新对话；AI 幻觉编造不存在的 API → 提供官方文档链接；AI 改了不该改的代码 → 明确说“只改 xxx，不要动其他文件”；AI 不理解需求 → 用具体例子说明，给输入输出示例。" },
+    sdd_prod:   { g: "B", n: "SDD 在生产环境应用", d: "规范驱动开发落地实践 · 2026-01", u: "https://sunminghui81.github.io/2026/01/18/SDD%E5%9C%A8%E7%94%9F%E4%BA%A7%E7%8E%AF%E5%A2%83%E5%BA%94%E7%94%A8", e: "项目初期（2 周内）快速推进像“编码作弊码”；中期（1–2 月）AI 开始犯“昂贵的错误”：错误地重写整个文件、创建已存在的函数、添加新功能时破坏现有功能；后期代码库像“没人相互交流的小组项目”，状态管理、样式、API 模式不一致，技术债快速累积。根源：上下文窗口的物理限制、AI 自主决策偏离、质量不稳定。" },
+    bestblogs:  { g: "B", n: "BestBlogs.dev", d: "用 Vibe Coding 搞定 AI Infra 的三重困境", u: "https://www.bestblogs.dev/en/article/412423d9", e: "复杂系统下 vibe coding 常“水土不服”：一是上下文丢失——对话历史被压缩，关键设计决策在多轮交互中逐渐遗忘；二是决策偏离——AI 自主决策容易偏离开发者意图；三是质量不稳定——同样需求在不同时间得到截然不同的实现。背后根源是缺乏持久化、结构化的决策管理机制。" },
+    anthropic_ctx: { g: "A", n: "Anthropic", d: "Effective context engineering for AI agents · 2025-09-29", u: "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents", e: "把上下文窗口当作“注意力预算”而非存储容器，提出四项技术：just-in-time 检索（需要时才加载）、compaction 压缩（摘要续命）、结构化笔记（note-taking）、子代理（sub-agent）隔离上下文。" },
+    swfte:      { g: "B", n: "Swfte", d: "Context engineering: curating what a model sees", u: "https://www.swfte.com/context-engineering", e: "上下文工程是“策划并维护模型推理时看到的最佳 token 集合”，包括 prompt 之外的一切；操作建议：把窗口当有回报的预算而不是有容量的容器，在自己的任务上实测退化而不是假设大窗口免费。" },
+    contxos:    { g: "B", n: "ContxOS", d: "Context Engineering, One Year Later", u: "https://www.contxos.com/articles/context-engineering-memory-layer", e: "回顾 Anthropic 提出的四项技术：JIT 检索、压缩、结构化笔记、子代理；压缩可续命但会不可逆地丢失细节，JIT 检索则增加延迟与加载错数据的风险。" },
+    chroma:     { g: "A", n: "Chroma Research", d: "Context Rot · 2025-07 · 18 个模型实测", u: "https://research.trychroma.com/context-rot", e: "对 18 个前沿模型（GPT-4.1、Claude Opus 4 / Sonnet 4、Gemini 2.5 Pro 等）做 needle-in-a-haystack 检索测试：所有模型随上下文变长准确率下降，10K→100K tokens 平均降幅 20%–50%；退化非线性，常在 32K–64K 出现“悬崖”；“像答案但不是”的干扰项伤害最大。" },
+    crescent:   { g: "B", n: "Crescent AI Research", d: "How Long-Context Agents Fail", u: "https://www.ai-crescent.com/research/how-long-context-agents-fail", e: "LongMemEval 问题上，每个模型用约 300 token 的聚焦输入，表现都明显好于包含同样答案的约 113K token 全量历史。" },
+    adaline:    { g: "B", n: "Adaline", d: "Few-shot Prompting in 2025", u: "https://www.adaline.ai/blog/few-shot-prompting-in-2025", e: "few-shot（给 2–5 个示例）显著提升任务完成率与准确性、减少幻觉、增强逻辑连贯，复杂编程任务效率提升最高达 5×；one-shot 介于零样本与少样本之间，迭代更快但精度略低。" },
+    spec_kit:   { g: "A", n: "GitHub Spec Kit", d: "github/spec-kit · 官方开源", u: "https://github.com/github/spec-kit", e: "GitHub 官方的规格驱动开发工具包：Specify → Plan → Tasks → Implement，先写清楚 spec 再编码，提供 CLI、模板与脚本，消除 AI 编码中的假设与猜测；spec 成为唯一真相，而不是事后补文档。" },
+    knightli:   { g: "B", n: "Knightli", d: "What Is GitHub Spec Kit?", u: "https://knightli.com/en/2026/05/25/github-spec-kit-spec-driven-development", e: "Spec Kit 走相反路线：先写清楚 spec，再进入规划、任务和实现——代码不再是第一步，spec 才是。vibe coding 式做法适合原型，但在规模化时会失败。" },
+    hubwiz:     { g: "B", n: "汇智网", d: "规范驱动的 Vibe Coding：Spec-Kit 实践指南", u: "https://vibe.hubwiz.com/article/spec-driven-vibe-coding-with-spec-kit", e: "“不是 AI 不够好，是给你的上下文不够结构化。”Spec Kit 在需求和代码之间插入两个刻意步骤——规范和规划，让 AI 拿着明确规格干活，把“氛围抽卡”变成可重复流程。" },
+    mini_spec:  { g: "B", n: "mini-spec-kit", d: "zoomc/mini-spec-kit · GitHub", u: "https://github.com/zoomc/mini-spec-kit", e: "面向个人与小团队的轻量替代：spec / plan / checklist 三件套，minispec-gate.sh 按 phase 校验。README 明确：“Complete means the final gate passes. A module is not complete merely because spec.md, plan.md, and checklist.md exist.”" },
+    agents_md:  { g: "B", n: "bestaiagents.app", d: "What Is AGENTS.md? Format, Placement and Best Practices", u: "https://www.bestaiagents.app/answers/what-is-agents-md", e: "AGENTS.md 是开放格式，Codex、Cursor、GitHub Copilot 等多数编码 agent 都读取；根目录放一份、子目录可再放，离代码最近的文件优先，除非聊天指令显式覆盖。Claude Code 可读 AGENTS.md，或在 CLAUDE.md 中用 @AGENTS.md 导入共享规则。" },
+    mac_guide:  { g: "B", n: "mac.install.guide", d: "CLAUDE.md and AGENTS.md Best Practices", u: "https://mac.install.guide/ai/agent-instructions/best-practices", e: "规则文件应写可验证的句子、保持简短、避免自相矛盾；一条真相源放 AGENTS.md，CLAUDE.md 只写 Claude 专属指令。“规则是上下文，不是强制配置——绝不能发生的事，必须由 hook、权限或脚本守住。”" },
+    coderabbit: { g: "A", n: "CodeRabbit 2025 报告", d: "470 个开源 PR 分析（经 IAIUSE 转述）", u: "https://iaiuse.com/en/posts/ai-written-code-review-software-engineering-transformation", e: "CodeRabbit 2025 年报告分析 470 个开源 GitHub PR：AI 辅助代码每 PR 缺陷 1.7×（10.83 vs 6.45），安全漏洞高 1.57–2.74×；该对比未按文件规模或复杂度配对。" },
+    codepress:  { g: "B", n: "CodePress", d: "AI Code Review Best Practices: 8-Point PR Checklist", u: "https://codepress.dev/blog/ai-code-review-best-practices", e: "AI 代码评审五个习惯：对照人写的 spec/issue 核对意图；让 CI 与自动审查先跑，人再读 diff；PR 保持小——Google 工程实践建议约 100 行合适、1000 行通常过大，评审超过 15 分钟说明 PR 太大应拆分；先读需求和测试再看实现。" },
+    pulsjob:    { g: "B", n: "PulsJob", d: "Reviewing AI-Generated Code: Step-by-Step", u: "https://pulsjob.com/blog/reviewing-ai-generated-code-best-practices-for-ai-assisted-pull-requests", e: "先读工单、规格或测试，再看代码；检查需求保真度与边界情况，运行并补充测试覆盖失败路径。" },
+    anthropic_cc: { g: "A", n: "Anthropic", d: "Claude Code: Best practices", u: "https://www.anthropic.com/engineering/claude-code-best-practices", e: "推荐工作循环 Explore → Plan → Code → Commit：先让 agent 读相关文件形成计划，再按计划编码并频繁提交、用 commit 做检查点；TDD 模式——先写测试、确认失败、提交、再迭代实现直到通过；用 git worktree 并行多个任务。" },
+    gitclear:   { g: "A", n: "GitClear", d: "AI Copilot Code Quality 2025 · 2.11 亿行变更", u: "https://www.gitclear.com/ai_assistant_code_quality_2025_research", e: "分析 2020–2024 年 2.11 亿行代码变更：重构或移动的代码占比从 2021 年约 25% 降至 2024 年不足 10%；2024 年首次出现复制粘贴超过移动代码；重复代码块在 2024 年增加 8 倍；churn 上升，AI 采纳仓库维护成本预估增加 30–41%。" },
+    metr:       { g: "A", n: "METR", d: "RCT：AI tools & experienced developers · 2025-07-10", u: "https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/", e: "随机对照试验：16 名资深开源开发者在自己熟悉的大型代码库上完成 246 个真实任务，允许使用 AI 工具（主要为 Cursor Pro 与早期 Claude）后完成时间反而增加 19%；而开发者本人预计 AI 让自己快了约 20%。" },
+    kognita:    { g: "B", n: "Kognita", d: "AI Made Developers 19% Slower. The Cause Was Context", u: "https://www.kognita.co/blog/ai-made-developers-19-percent-slower-metr-study", e: "对 METR 结果的解读：变慢的原因是上下文而非模型——资深者要向 AI 补充自己脑中已有的代码库知识，审查与等待的开销超过了收益。" },
+    velona:     { g: "B", n: "Velona", d: "Do AI Coding Tools Make Developers Faster? 研究综述", u: "https://www.velona.in/blog/do-ai-coding-tools-make-developers-faster-research-2026", e: "短小、定义清晰的任务收益显著：2023 年实验中用 GitHub Copilot 的开发者构建 HTTP server 快 55.8%；而资深开发者在熟悉的大型代码库上收益很小甚至为负。" },
+    dora:       { g: "A", n: "DORA", d: "2025 DORA Report · 约 5000 样本", u: "https://dora.dev/research/2025/dora-report/", e: "90% 受访者在工作中使用 AI，80% 以上认为提升了生产力；但 AI 采纳与软件交付稳定性呈负相关（挣扎团队稳定性 −7.2%、吞吐 −1.5%）；30% 的受访者表示对 AI 生成代码几乎不信任。AI 会放大团队既有动力学。" },
+    google_guard: { g: "A", n: "Google Cloud", d: "Guardrails for AI coding agents / Secure AI Framework", u: "https://securitybrief.com.au/story/google-cloud-issues-guardrails-for-ai-vulnerability-agents", e: "指引要求把既有风险框架套用到 AI 安全工作上，把源代码视为不可信输入，并把确定性的安全控制扩展到 agent 运行的每个环境；Secure AI Framework 包含编译期与 lint 期禁用不安全 API，Web 安全特性默认全部开启，并设立 AI 漏洞奖励计划。" },
+    owasp_llm:  { g: "A", n: "OWASP", d: "Top 10 for LLM Applications 2025", u: "https://genai.owasp.org/llm-top-10/", e: "LLM01 提示注入、LLM02 敏感信息泄露、LLM03 供应链、LLM05 不当输出处理、LLM06 过度代理权限、LLM09 错误信息等；agent 读取的文件、依赖文档、工具描述都是注入载体。" },
+    aiposthub:  { g: "B", n: "AI Post Hub", d: "Vibe Coding App 怎么自查资安？", u: "https://www.aiposthub.com/vibe-coding-app-security-owasp-top-10-2025-vibe-check-20261212", e: "与其依赖 X 上流传的漏洞清单，更可靠的依据是官方 OWASP 文件：通用应用的 OWASP Top 10:2025，以及针对 AI 应用的 OWASP Top 10 for LLM，用来建立可长期使用的自查习惯。" },
+    imrhys:     { g: "B", n: "imrhys.com", d: "Hidden Security Risks of AI Vibe Coding", u: "https://www.imrhys.com/hidden-security-risks-of-ai-vibe-coding-how-to-stay-safe", e: "Snyk 调查显示近 80% 开发者认为 AI 生成代码比人写的更安全——这是危险的错误假设，导致“vibe coding without verification”。建议：SAST（SonarQube / Checkmarx / Semgrep）、SCA（Snyk / FOSSA）、密钥扫描（GitGuardian / TruffleHog）以及针对 LLM 代码的分析器。" },
+    snyk:       { g: "A", n: "Snyk", d: "Do The Vibes Really Be Coding?", u: "https://snyk.io/articles/is-vibe-coding-secure", e: "一款 AI 生成的网页小游戏走红，却带着严重 XSS 漏洞危及数千用户；安全研究者警告 AI 副驾会引入 SQL 注入、XSS 和数据泄漏。一位分析师评论某鉴权系统：“AI 漏掉了人类会注意到的关键授权检查。”" },
+    wiz:        { g: "A", n: "Wiz Research", d: "Common Security Risks in Vibe-Coded Apps", u: "https://www.wiz.io/blog/common-security-risks-in-vibe-coded-apps", e: "Wiz Research 调查 vibe coding 平台生成的应用，发现一类常见、高影响的错误配置模式；每 5 个在此类平台上构建的组织中就有 1 个无意中把自己暴露于风险之中。" },
+    wiz_shadow: { g: "A", n: "Wiz", d: "Shadow AI: Risks & Governance", u: "https://www.wiz.io/academy/shadow-ai", e: "2026 年 2 月 Wiz 研究人员发现 Moltbook（面向 AI agent 的 vibe-coded 社交网络）因缺少行级安全而泄露 150 万个 API key 与 3.5 万用户邮箱；常见错误配置包括客户端鉴权、硬编码密钥、不安全的数据访问策略、内部应用无鉴权暴露。" },
+    hyscaler:   { g: "B", n: "Hyscaler", d: "Vibe Coding Security: 5 Checks to Avoid a Leak（引学术审计）", u: "https://hyscaler.com/insights/vibe-coding-security-debt", e: "由 Microsoft 与新加坡国立大学等作者参与的 2026 审计检查了 200 个公开部署的 vibe-coded 应用，确认 1,186 个漏洞（每个经两名人工复核）：91% 的应用至少有一个漏洞，约三分之二为严重或高危。研究者重放构建任务发现，约五分之一复现漏洞的运行中，AI 在自己的工作记录里已标注过风险却照样输出了代码。" },
+    codersbucket: { g: "B", n: "CodersBucket", d: "9 in 10 Audited Apps Had a Flaw（审计解读 + checklist）", u: "https://www.linkedin.com/pulse/vibe-coding-security-9-10-audited-apps-had-flaw-codersbucket-2sphc", e: "审计语料 10,517 个仓库，200 个抽样应用中 180 个（90%）至少有一个确认漏洞。上线前清单：以不同用户身份测试每条路由；逐条审查 agent 对报错做的每个“修复”；搜索演示残留；密钥不入库；参数化查询与输入校验；服务端强制授权、每张表开启 RLS；自动扫描 + 人工评审。" },
+    nlymedia:   { g: "B", n: "NLY Media", d: "Vibe Coding Security: Checklist Before Launch", u: "https://www.nlymedia.com/guides/vibe-coding-security", e: "不需要专门的 vibe coding 安全框架才能开始：公开的 OWASP Top 10:2025 对 AI 构建的应用同样适用，首先是失效的访问控制。" },
+    architjn:   { g: "B", n: "Archit JN", d: "Vibe Coding Checklist", u: "https://www.architjn.com/blog/vibe-coding-checklist", e: "按类别整理的上线前速查清单，作为高层 cheat sheet，再逐项展开。" },
+    veracode:   { g: "A", n: "Veracode", d: "2025 GenAI Code Security Report（经研究汇总转述）", u: "https://thebestsuperintelligence.io/theory-safety/best-super-intelligence-ai-code-quality", e: "Veracode（2025-07）对 100 多个模型做安全测试，45% 的 AI 生成代码样本未通过；失败率随模型规模或训练水平的提升基本持平。" },
+    safeguard:  { g: "B", n: "Safeguard.sh", d: "What Is Slopsquatting?（引 Spracklen et al. 2025）", u: "https://safeguard.sh/resources/blog/slopsquatting-ai-package-hallucination-attack", e: "Slopsquatting：攻击者抢注 AI 编程工具常编造的包名并植入恶意代码。对 576,000 个代码样本的研究中，幻觉包比例商业模型至少 5.2%、开源模型 21.7%；43% 的幻觉包名在重复运行中反复出现，使抢注攻击可行。与依赖拼写错误的 typosquatting 不同，它利用的是模型完全虚构的名字。" },
+    manyoyo:    { g: "B", n: "manyoyo", d: "xcanwin/manyoyo · GitHub · 开源 agent 沙箱", u: "https://github.com/xcanwin/manyoyo", e: "在 Docker / Podman 内安全运行 Claude Code、Codex、Gemini CLI、OpenCode 的 YOLO 模式。README 安全须知：“降低风险，但不是绝对安全”——主要隔离手段是容器而非虚拟机，YOLO/SOLO 仍可能执行危险命令，sock 模式会暴露宿主机 Docker socket，对外监听必须设强密码。" },
+    howdoiuseai: { g: "B", n: "How Do I Use AI", d: "Why your coding agent's YOLO mode is one bad prompt away from disaster", u: "https://www.howdoiuseai.com/blog/2026-07-24-why-your-coding-agent-s-yolo-mode-is-one-bad-promp", e: "YOLO 模式离灾难只差一条坏 prompt；开启沙箱后权限提示大幅减少，但内置沙箱并不覆盖所有风险。" },
+    robomotion: { g: "B", n: "Robomotion", d: "Vibe Coding in Production: Technical Debt and a Playbook", u: "https://robomotion.io/blog/should-you-use-vibe-coding-in-production-technical-debt-mvp-reality-and-a-practical-playbook", e: "用 vibe coding 端到端做 MVP 很轻松，但到生产就变得昂贵：依赖蔓延、版本冲突、安全漏洞。建议设置“生产加固期”：重构、补回归测试、建立可观测性；vibe-coded 原型不应在没有工程投入的情况下直接当作生产就绪。" },
+    builderio:  { g: "B", n: "Builder.io", d: "Limitations of Vibe Coding Tools", u: "https://www.builder.io/m/explainers/vibe-coding-limitations", e: "代码质量与风格不一致——linter 能抓一部分，却管不了架构决策，结果是“能跑但难以系统性改进”的代码；可维护性与技术债累积，项目越改越难；新人因缺乏上下文难以接手。" },
+    fireup:     { g: "B", n: "fireup.pro", d: "Vibe Coding: How AI Is Transforming Software Development", u: "https://fireup.pro/en/blog/vibe-coding-how-ai-is-transforming-software-development-in-2025", e: "过度依赖 AI 工具可能导致基础编码技能退化，在 AI 出错或给出次优方案时难以调试和理解逻辑；AI 可能引入安全漏洞，开发者必须保持警惕、做代码评审与测试；创造力也可能下降。" },
+    devto:      { g: "B", n: "DEV Community", d: "Top 8+ Vibe-Coding Tools: Research & Best Practices", u: "https://dev.to/alesiaalesia/top-8-vibe-coding-tools-how-to-build-complex-apps-with-ai-research-best-practices-3hcl", e: "常见坑与缓解：集成复杂度高 → 严格集成测试、明确 API 契约、健壮的错误处理与重试；可扩展性不足 → 早期做扩展性测试与基准；上下文丢失与规格漂移 → 显式记录决策、保持任务范围精简、用结构化 prompt 定期重申上下文。" },
+    vibe_debt:  { g: "B", n: "Dan Cohen (Medium)", d: "Vibe Debt: The Hidden Crisis Coming for Your Product Team", u: "https://medium.com/@dan.mark.cohen/vibe-debt-the-hidden-crisis-coming-for-your-product-team-262dd3fa4ad4", e: "Vibe Debt 与传统技术债的差别：底层常是黑盒框架或难维护的生成代码；“成功触发债务”——原型越成功，把它直接推向生产的压力就越大。" },
+    merchmind:  { g: "B", n: "MerchMind", d: "我的 vibe coding 安全实践心得 · 中文", u: "https://merchmindai.net/blog/zh/post/vibe-coding-security-best-practices", e: "无论 AI 多“聪明”，都要假设其输出默认有风险；每次上线前反过来用“安全审计”的视角自查，像黑客一样思考；用一切自动化的 SAST、依赖检查、密钥扫描工具把关。" }
+  };
+
+  var DATA = [
+    { id: "c1", no: "01", title: "交互层 · 上下文与沟通", desc: "AI 不是“忘了”，是“记不住”：对话历史被压缩、注意力被稀释。对策是记忆外置 + 上下文当预算管理。", items: [
+      { t: "上下文丢失 / AI“失忆”", s: "忘记早期约定，后续代码与前期设计脱节", sev: 3, fix: "<b>Memory Bank 模式</b>：项目内维护一组 Markdown（projectbrief / activeContext / progress），会话开始先读、结束更新，把记忆外置为文件", lvl: "B", from: "Cline Memory Bank 指南（fast.io、kitforai.com）；vibe-coding-cn", refs: ["cline_mb", "fastio_mb", "vibe_cn", "sdd_prod"] },
+      { t: "长对话质量下降", s: "越聊越乱，答非所问，反复绕圈", sev: 3, fix: "<b>上下文工程四技术</b>：① JIT 检索（用时才加载）② 压缩 compaction ③ 结构化笔记 ④ 子代理隔离", lvl: "A", from: "Anthropic《Effective context engineering for AI agents》2025-09-29", refs: ["anthropic_ctx", "swfte", "contxos"] },
+      { t: "context rot · 长上下文退化", s: "10K→100K tokens，准确率平均掉 20–50%，18 个模型全部退化", sev: 2, fix: "窗口是<b>注意力预算</b>不是存储桶：任务拆小、定期开新会话、关键任务自测退化曲线，别迷信大窗口", lvl: "A", from: "Chroma Research《Context Rot》2025-07", refs: ["chroma", "crescent"] },
+      { t: "上下文管理难落地", s: "知道要管理，没有操作规程", sev: 2, fix: "把“预算管理、按需检索、适度压缩”固化为工程纪律：会话模板 + 检索触发条件 + 压缩阈值", lvl: "B", from: "swfte.com、contxos.com（转述 Anthropic 原文）", refs: ["swfte", "contxos", "devto"] },
+      { t: "需求描述模糊、货不对板", s: "生成结果与预期差距大，反复返工", sev: 2, fix: "<b>few-shot 示例</b>：给 2–5 个输入/输出对，优于纯文字描述；先让 AI 复述需求再动手", lvl: "B", from: "Adaline《Few-shot Prompting in 2025》等", refs: ["adaline", "vibe_cn"] }
+    ] },
+    { id: "c2", no: "02", title: "规格层 · Spec-Driven Development", desc: "模糊 prompt 只能产出模糊结果。在需求与代码之间插入“规格”这道契约。", items: [
+      { t: "模糊 prompt 产出模糊结果", s: "prompt 决定质量，AI 自由裁量过大", sev: 3, fix: "<b>GitHub Spec Kit</b>：/constitution → /specify → /plan → /tasks 四步，AI 拿结构化规格干活，消除假设与猜测", lvl: "A", from: "github/spec-kit（GitHub 官方开源）", refs: ["spec_kit", "knightli", "hubwiz"] },
+      { t: "Spec Kit 太重", s: "个人 / 小团队用不动", sev: 1, fix: "<b>mini-spec-kit</b>：spec / plan / checklist 三件套 + minispec-gate.sh 按 phase 校验，token 效率优先", lvl: "B", from: "zoomc/mini-spec-kit（GitHub）", refs: ["mini_spec"] },
+      { t: "规格存在 ≠ 被执行", s: "文档躺在那，代码另写一套", sev: 2, fix: "<b>门禁脚本</b>：module 完成不是“三件套存在”，必须过 final gate；配合 CI 强制校验", lvl: "B", from: "mini-spec-kit README；[A] Anthropic CI 门禁思想", refs: ["mini_spec", "anthropic_cc"] },
+      { t: "项目 / 会话规则漂移", s: "同一项目多套风格、多套约定", sev: 2, fix: "<b>AGENTS.md 规则文件</b>：开放格式，Codex / Cursor / Copilot 通读；根目录+子目录分层、就近优先；写“可验证的命令”；硬约束走 hooks / 权限", lvl: "B", from: "bestaiagents.app、mac.install.guide（引 Claude Code 官方文档）", refs: ["agents_md", "mac_guide"] }
+    ] },
+    { id: "c3", no: "03", title: "质量层 · 证据与流程", desc: "“能跑”不等于“对”。用小 PR、TDD、CI 门禁和客观指标把质量变成可验证的事实。", items: [
+      { t: "AI 代码缺陷多（1.7×）", s: "每 PR 缺陷 10.83 vs 人写 6.45，安全漏洞高 1.57–2.74×", sev: 3, fix: "<b>小 PR + 人工审 + 自动审</b>：≤10 文件 / ≤400 行（Google 建议 ~100 行；1000 行通常过大）；>15 分钟审不完就拆", lvl: "A", from: "Google 工程实践；[B] codepress.dev、pulsjob.com checklist", refs: ["coderabbit", "codepress", "pulsjob"] },
+      { t: "无测试即上线", s: "功能“看起来能跑”，无回归保障", sev: 3, fix: "<b>TDD 翻转</b>：让 agent 先写测试再写实现，红-绿循环，commit 做检查点", lvl: "A", from: "Anthropic《Claude Code: Best practices》", refs: ["anthropic_cc"] },
+      { t: "回归无保障", s: "改 A 坏 B 成常态", sev: 2, fix: "<b>CI 强制门禁</b>：测试 + lint + SAST 全绿才 merge；agent 改动一律走 CI", lvl: "A", from: "Anthropic Claude Code best practices；[B] codepress.dev", refs: ["anthropic_cc", "codepress"] },
+      { t: "复制粘贴债务", s: "重构↓60% / 复制粘贴↑48% / churn↑84%，维护成本预估 +30–41%", sev: 2, fix: "定期<b>重构冲刺</b>去重 AI 生成块；维护成本提前纳入排期", lvl: "A", from: "GitClear 2025（211M changed lines, 2020–2024）", refs: ["gitclear"] },
+      { t: "“感知更快、实际更慢”", s: "自以为快 20%，实测慢 19%（16 人 / 246 任务）", sev: 2, fix: "<b>客观指标校准</b>：任务耗时 / PR 周期 / 缺陷率入看板，不信体感", lvl: "A", from: "METR RCT 2025-07-10", refs: ["metr", "kognita"] },
+      { t: "受益预期错位", s: "资深者在大熟悉库收益≈0 甚至为负", sev: 1, fix: "<b>差异化使用</b>：新手 / 短任务 / 样板代码放手用；资深者用于探索与脚手架", lvl: "A", from: "METR RCT；[B] Velona 综述（2023 Copilot 实验 +55.8%）", refs: ["metr", "velona"] }
+    ] },
+    { id: "c4", no: "04", title: "安全层 · 威胁模型与守门人", desc: "最贵的一层。红线只有一条：AI 输出 = 不可信输入，人审 + 机器守门不可省。", items: [
+      { t: "盲信 AI 输出", s: "80% 开发者误以为 AI 代码更安全", sev: 3, fix: "<b>AI 输出当不可信输入</b>（treat as untrusted）：agent 读到的文件 / 文档 / 工具描述同视为攻击面", lvl: "A", from: "Google Cloud《Guardrails for AI coding agents》", refs: ["google_guard", "owasp_llm", "snyk", "imrhys"] },
+      { t: "注入类漏洞", s: "SQLi / XSS / 数据泄漏；AI 生成小游戏曾带高危 XSS 危及数千用户", sev: 3, fix: "<b>SAST + SCA + 密钥扫描</b>三件套：Semgrep / Checkmarx / SonarQube + Snyk / FOSSA + GitGuardian / TruffleHog；上线前渗透测试", lvl: "B", from: "imrhys.com、hyscaler.com 整理", refs: ["imrhys", "snyk", "merchmind"] },
+      { t: "密钥泄漏", s: "Moltbook 泄露 150 万 API key + 3.5 万邮箱", sev: 3, fix: "环境变量 + 密钥管理服务；<b>前端永不放密钥</b>；定期轮换", lvl: "A", from: "Wiz Research（Moltbook 事件）", refs: ["wiz_shadow", "wiz"] },
+      { t: "访问控制缺失", s: "无 RLS / 客户端鉴权裸奔；1/5 组织有系统性风险", sev: 3, fix: "<b>服务端强制鉴权 + 数据库 RLS</b>：每张表开行级安全；每条路由以不同用户身份测试；“谁能访问”写进 spec", lvl: "A", from: "Wiz Research（1/5 组织系统性风险）", refs: ["wiz", "wiz_shadow", "codersbucket"] },
+      { t: "演示 / 测试残留", s: "agent 对报错的“修复”是漏洞高发区", sev: 2, fix: "上线自查：不同用户测每条路由；逐条 review agent 对报错的修复；搜 demo 残留；参数化查询；输入校验", lvl: "B", from: "“90% 审计含漏洞”配套 checklist（codersbucket、architjn.com）", refs: ["codersbucket", "architjn", "nlymedia"] },
+      { t: "幻觉包 / slopsquatting", s: "幻觉包率：商业模型 ≥5.2% / 开源 21.7%，43% 幻觉名重复出现可被抢注", sev: 3, fix: "装包前查官方 registry；lockfile 锁版本；SCA 扫描；<b>别裸跑 AI 给的 import</b>", lvl: "A", from: "Spracklen et al. 2025", refs: ["safeguard", "owasp_llm"] },
+      { t: "权限失控（YOLO 模式）", s: "一条坏 prompt 离灾难一步", sev: 2, fix: "<b>沙箱隔离</b>：Docker / microVM 跑 agent；大重构走 clone mode；凭据经 host proxy 注入；对外监听加强密码", lvl: "B", from: "manyoyo（GitHub 沙箱）、Docker Sandboxes", refs: ["manyoyo", "howdoiuseai"] },
+      { t: "AI 知道风险仍照常输出", s: "约 1/5 出错场景中 agent 在工作记录里自标过风险", sev: 3, fix: "<b>人审不可省</b>：90%+ 审计应用含漏洞、1186 个漏洞双人复核；注入 / 供应链按 OWASP LLM Top 10 对照", lvl: "A", from: "MS & NUS 2026 审计；OWASP LLM Top 10 2025", refs: ["hyscaler", "codersbucket", "veracode"] }
+    ] },
+    { id: "c5", no: "05", title: "流程层 · 工作流与协作", desc: "把个人手感升级成团队工序：计划先行、版本受控、原型与生产分界。", items: [
+      { t: "无规划直接开写", s: "没有设计文档就对话生成", sev: 2, fix: "<b>Explore → Plan → Code → Commit</b>：先读相关文件（Plan Mode）→ 书面计划 → 按计划实现 → 小步 commit", lvl: "A", from: "Anthropic Claude Code best practices", refs: ["anthropic_cc"] },
+      { t: "缺乏版本管理", s: "改坏了回不去", sev: 2, fix: "全程 git；agent 实验<b>走分支</b>；git worktree 并行多任务", lvl: "A", from: "Anthropic Claude Code best practices", refs: ["anthropic_cc"] },
+      { t: "技能退化", s: "脱离 AI 不会 debug、不理解代码", sev: 1, fix: "保持手写关键模块习惯；定期深读 AI 生成代码；AI 当<b>结对伙伴</b>而非外包", lvl: "B", from: "fireup.pro 等", refs: ["fireup", "metr"] },
+      { t: "原型直连生产", s: "周末项目突然承载真实用户", sev: 3, fix: "<b>原型 / 生产分界</b>：一次性玩具可真·vibe；上生产走完整流程（review / 测试 / 监控 / 审批），预留“生产加固期”", lvl: "A", from: "DORA 2025（稳定性 −7.2%）；[B] Robomotion playbook", refs: ["dora", "robomotion", "builderio", "vibe_debt"] },
+      { t: "团队协作困难", s: "别人看不懂“魔法代码”", sev: 1, fix: "决策记录归档；<b>AGENTS.md 共享规则</b>；核心逻辑人工重写并注释", lvl: "B", from: "mac.install.guide AGENTS.md 指南", refs: ["mac_guide", "agents_md", "builderio"] }
+    ] }
+  ];
+
+  var root = document.getElementById("sections");
+  var n = 0;
+  DATA.forEach(function (cat) {
+    var sec = document.createElement("section");
+    sec.id = cat.id;
+    var cards = cat.items.map(function (it, i) {
+      n += 1;
+      var dots = "";
+      for (var k = 1; k <= 3; k++) dots += '<i class="' + (k <= it.sev ? "f" : "") + '"></i>';
+      var idx = n;
+      return '<article class="card reveal" style="--i:' + (i % 6) + '" role="button" tabindex="0" aria-haspopup="dialog" data-idx="' + idx + '">' +
+        '<div class="card-top"><span class="num">#' + String(idx).padStart(2, "0") + '</span>' +
+        '<span class="sev" data-level="' + it.sev + '">' + dots + '<span>' + SEV_LABEL[it.sev] + '</span></span></div>' +
+        '<h3>' + it.t + '</h3><p class="sym">' + it.s + '</p>' +
+        '<div class="fix"><span class="lab">解法</span><p>' + it.fix + '</p></div>' +
+        '<div class="src"><span class="badge ' + it.lvl.toLowerCase() + '">' + (it.lvl === "A" ? "A 官方" : "B 实践") + '</span><span class="from">' + it.from + '</span></div>' +
+        '<div class="hint">点击查看信息源片段 ↗</div>' +
+        '</article>';
+    }).join("");
+    sec.innerHTML = '<div class="sec-head"><span class="sec-no">' + cat.no + '</span><h2>' + cat.title + '</h2></div>' +
+      '<p class="sec-desc">' + cat.desc + '</p><div class="grid">' + cards + '</div>';
+    root.appendChild(sec);
+  });
+  var ITEMS = [];
+  DATA.forEach(function (c) { c.items.forEach(function (it) { ITEMS.push(it); }); });
+
+  /* ---------- modal ---------- */
+  var modal = document.getElementById("modal");
+  var mNo = document.getElementById("m-no"), mTitle = document.getElementById("m-title"), mSym = document.getElementById("m-sym");
+  var mFix = document.getElementById("m-fix"), mSev = document.getElementById("m-sev"), mCnt = document.getElementById("m-cnt"), mRefs = document.getElementById("m-refs");
+  function sevHTML(level) {
+    var d = ""; for (var k = 1; k <= 3; k++) d += '<i class="' + (k <= level ? "f" : "") + '"></i>';
+    return '<span class="sev" data-level="' + level + '">' + d + '<span>' + SEV_LABEL[level] + '</span></span>';
+  }
+  function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+  function openModal(cfg) {
+    mNo.textContent = cfg.no;
+    mTitle.textContent = cfg.title;
+    mSym.textContent = cfg.sym || "";
+    mSym.style.display = cfg.sym ? "" : "none";
+    mFix.innerHTML = cfg.fix;
+    mFix.parentElement.style.display = cfg.fix ? "" : "none";
+    mSev.innerHTML = cfg.sev ? sevHTML(cfg.sev) : "";
+    mCnt.textContent = cfg.refs.length + " 条来源";
+    mRefs.innerHTML = cfg.refs.map(function (k) {
+      var s = S[k]; if (!s) return "";
+      return '<div class="ref"><div class="ref-h"><span class="badge ' + s.g.toLowerCase() + '">' + (s.g === "A" ? "A 官方 / 研究" : "B 社区 / 实践") + '</span><b>' + esc(s.n) + '</b><span class="d">' + esc(s.d) + '</span></div>' +
+        '<p>' + esc(s.e) + '</p><a href="' + s.u + '" target="_blank" rel="noopener">全文链接 → ' + esc(s.u.replace(/^https?:\/\//, "").slice(0, 60)) + '</a></div>';
+    }).join("");
+    modal.classList.add("open"); modal.setAttribute("aria-hidden", "false");
+    document.body.classList.add("modal-open");
+    modal.querySelector(".modal-panel").scrollTop = 0;
+  }
+  function closeModal() { modal.classList.remove("open"); modal.setAttribute("aria-hidden", "true"); document.body.classList.remove("modal-open"); }
+  modal.addEventListener("click", function (e) { if (e.target.hasAttribute("data-close") || e.target.closest("[data-close]")) closeModal(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && modal.classList.contains("open")) closeModal(); });
+  document.addEventListener("click", function (e) {
+    var card = e.target.closest(".card[data-idx]");
+    if (!card) return;
+    var it = ITEMS[parseInt(card.getAttribute("data-idx"), 10) - 1]; if (!it) return;
+    openModal({ no: "#" + card.getAttribute("data-idx") + " · " + (it.lvl === "A" ? "含 A 类来源" : "B 类来源"), title: it.t, sym: it.s, fix: it.fix, sev: it.sev, refs: it.refs });
+  });
+  document.addEventListener("keydown", function (e) {
+    if ((e.key === "Enter" || e.key === " ") && e.target.classList && e.target.classList.contains("card")) { e.preventDefault(); e.target.click(); }
+  });
+  document.querySelectorAll("[data-open]").forEach(function (el) {
+    el.addEventListener("click", function () { openByKey(el.getAttribute("data-open")); });
+    el.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openByKey(el.getAttribute("data-open")); } });
+  });
+  function openByKey(key) {
+    var cfg = {
+        def: { no: "#00 · 术语与定位", title: "Vibe coding 是什么？两种定义", sym: "原始定义 vs 负责任版本——决定了你该用哪套解法。", fix: "低风险一次性项目可以“真·vibe”；生产项目必须走工程流程：review、测试、能解释代码。<b>不要把所有 AI 辅助编程都叫 vibe coding。</b>", sev: 0, refs: ["karpathy", "willison", "aiposthub"] },
+        life: { no: "#◆ · 生命周期曲线", title: "失控是如何发生的：三阶段来源", sym: "曲线为示意，阶段划分来自一线实践总结。", fix: "<b>越往后修复成本越高</b>：在“中期”前建制（spec、记忆外置、测试门禁），比在“后期”补救便宜得多。", sev: 0, refs: ["sdd_prod", "bestblogs", "builderio"] }
+      }[key];
+      if (cfg) openModal(cfg);
+  }
+
+  /* ---------- sources list with links ---------- */
+  function fillSources(colId, group) {
+    var ul = document.querySelector("#" + colId + " ul"); if (!ul) return;
+    ul.innerHTML = Object.keys(S).filter(function (k) { return S[k].g === group; }).map(function (k) {
+      var s = S[k];
+      return '<li><a href="' + s.u + '" target="_blank" rel="noopener"><b>' + esc(s.n) + '</b> — ' + esc(s.d) + '<span class="u">' + esc(s.u) + '</span></a></li>';
+    }).join("");
+  }
+  fillSources("srccolA", "A"); fillSources("srccolB", "B");
+  var cA = document.querySelector("#srccolA .cnt"), cB = document.querySelector("#srccolB .cnt");
+  var nA = document.querySelectorAll("#srccolA li").length, nB = document.querySelectorAll("#srccolB li").length;
+  if (cA) cA.textContent = "×" + nA; if (cB) cB.textContent = "×" + nB;
+  var chipSrc = document.querySelector(".chip:nth-child(3) b"); if (chipSrc) chipSrc.textContent = "A×" + nA + " · B×" + nB;
+  var ftSrc = document.querySelectorAll("footer span")[1]; if (ftSrc) ftSrc.textContent = "28 问题 · 5 层 · A" + nA + " / B" + nB + " 源";
+
+  /* reveal on scroll */
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+  }, { threshold: 0.12, rootMargin: "0px 0px -40px 0px" });
+  document.querySelectorAll(".reveal, .chart").forEach(function (el) { io.observe(el); });
+
+  /* count-up */
+  function animate(el) {
+    var target = parseFloat(el.getAttribute("data-count")), dec = parseInt(el.getAttribute("data-dec") || "0", 10);
+    var pre = el.getAttribute("data-prefix") || "", suf = el.getAttribute("data-suffix") || "";
+    var t0 = null, dur = 1400;
+    function step(ts) {
+      if (!t0) t0 = ts;
+      var p = Math.min(1, (ts - t0) / dur); p = 1 - Math.pow(1 - p, 3);
+      el.textContent = pre + (target * p).toFixed(dec) + suf;
+      if (p < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+  var cio = new IntersectionObserver(function (es) {
+    es.forEach(function (e) { if (e.isIntersecting) { animate(e.target); cio.unobserve(e.target); } });
+  }, { threshold: 0.5 });
+  document.querySelectorAll("[data-count]").forEach(function (el) { cio.observe(el); });
+
+  /* active nav */
+  var links = document.querySelectorAll("#rail a, #chipsnav a");
+  var targets = Array.prototype.map.call(links, function (a) { return document.querySelector(a.getAttribute("href")); }).filter(Boolean);
+  var uniq = []; targets.forEach(function (t) { if (uniq.indexOf(t) < 0) uniq.push(t); });
+  var nio = new IntersectionObserver(function (es) {
+    es.forEach(function (e) {
+      if (e.isIntersecting) {
+        links.forEach(function (a) { a.classList.toggle("active", a.getAttribute("href") === "#" + e.target.id); });
+      }
+    });
+  }, { rootMargin: "-20% 0px -65% 0px" });
+  uniq.forEach(function (t) { nio.observe(t); });
+})();
+</script>
+</body>
+</html>
