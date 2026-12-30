@@ -596,10 +596,13 @@ Hermes 自己完成：
 - 【2021-8-17】[顶会截止时间大全](http://www.pubrank.cn/pubs.php?cat=AI&pub=cnf)，实时更新
 - 【2022-1-6】[计算机顶会论文投稿指南](https://zhuanlan.zhihu.com/p/386414853), CCF划分的A/B/C类会议
   - ![](https://pic3.zhimg.com/80/v2-2ac8585fc22f0cd6f23094d40c0d4e1e_720w.jpg)
-- 人工智能子领域会议投稿参考：
-  - NLP领域**四大**顶会及2019年接收率：**ACL** (25.7%)，**NAACL** (26.3%)，**EMNLP** (25.5%)，**COLING** (33%)，除此之外推荐投稿 **NLPCC**，**AAAI**，**NIPS** 等；
-  - CV领域**三大**顶会：ICCV，CVPR和ECCV；
-  - 语音领域顶会：ICASSP，ICSLP 和 InterSpeech。
+
+## 顶会排名
+
+人工智能子领域会议投稿参考：
+- NLP领域**四大**顶会及2019年接收率：**ACL** (25.7%)，**NAACL** (26.3%)，**EMNLP** (25.5%)，**COLING** (33%)，除此之外推荐投稿 **NLPCC**，**AAAI**，**NIPS** 等；
+- CV领域**三大**顶会：ICCV，CVPR和ECCV；
+- 语音领域顶会：ICASSP，ICSLP 和 InterSpeech。
 - 论文要求
   - 注册会员：一般国内外的会议投稿都能在[softconf](http://softconf.com)平台完成,从会议征稿页面的论文提交链接进入，然后填写个人信息注册会员即可。一次注册，多地使用
 - 论文编写：latex格式论文推荐用Overleaf写，多人协同编辑的平台，包含了大量 LaTeX 插件，编辑功能相当完善；编辑完内容还能实时预览效果。
@@ -610,6 +613,10 @@ Hermes 自己完成：
 【2023-10-17】[如何看待大语言模型会议COLM（Conference on Language Modeling)?](https://www.zhihu.com/question/626508034?utm_psn=1697989482639368192)
 - 之前看有大佬在呼吁需要一个新的，专门用于LLM的会议，没想到这么快就组织出来了，之前看有大佬在呼吁需要一个新的，专门用于LLM的会议，没想到这么快就组织出来了，Call for papers里面的topics非常有看点，可以说罗列了（基本上）所有LLM相关的方向
 - ACL的投稿周期太长了，匿名期使得很多工作要很长的时间才可以公开出来，但如今LLM这个领域发展太快了，长时间不能公开自己工作，会严重削弱这个工作的影响力，现在挺好的，有一个专门关注LLM的会，这样大家就不用一窝蜂去卷ML三大会了
+
+
+<img width="600" height="100%" alt="image" src="https://github.com/user-attachments/assets/7122f4f7-b57a-42f0-961f-850ad0836582" />
+
 
 ### 跟李沐学AI
 
