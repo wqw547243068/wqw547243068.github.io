@@ -796,6 +796,8 @@ Agent 工作方式本质是**循环**（Loop）
   - 即使模型支持 1M token 的上下文窗口，把所有文档塞进去仍然不是最优方案。RAG 的价值不仅在于"装得下"，更在于精准检索——减少噪音、降低推理成本、提高答案准确性。
 
 
+
+
 ### 模式总结
 
 总结
@@ -840,6 +842,14 @@ Agent 工作方式本质是**循环**（Loop）
 - 严格流程控制 → Graph Workflow
 
 实际项目中架构可以组合使用，关键是在执行效果、响应效率、系统稳定性和维护成本之间做好平衡。评论区目前讨论不多，主要是作者在招募学员。
+
+### 图解
+
+【2026-12-31】[agent架构设计图解](wqw/demo/agent_design.html)
+
+<iframe src="{{ site.url }}/wqw/demo/agent_design.html" width='900' height='100%' frameborder='0' scrolling='no' allowfullscreen="true"></iframe>
+
+
 
 ### ReAct
 
