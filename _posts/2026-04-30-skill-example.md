@@ -3,7 +3,7 @@ layout: post
 title:   优质 Skills 汇总
 date:   2026-04-30 21:20:00
 categories: 大模型
-tags:  skill mcp 龙虾 markdown html 专利
+tags:  skill mcp 龙虾 markdown html 专利 codex
 excerpt: 总结各类实用 Skills 
 mathjax: true
 permalink: /skill_set
@@ -96,6 +96,23 @@ pdf-to-markdown/
 2. **办公赛道开放度最高**：飞书、钉钉、企业微信均同时开放Skill/MCP/CLI三种标准；
 3. **协议通俗理解**：MCP/CLI均可视为增强版Skill，统一供给Agent调用，接入方式标准化。
 
+
+### codex 常用skill
+
+【2026-12-31】Codex 安装量 TOP 10 AI Skill
+
+1. **find-skills**（4.9M）：发现适合任务的技能
+2. **agent-browser**（2.3M）：自动化浏览器操作
+3. **hyperframes-cli**（2.1M）：创建预览并渲染视频
+4. **hyperframes**（2.0M）：使用 HTML 制作视频
+5. **media-use**（1.9M）：查找与处理媒体素材
+6. **grill-me**（1.8M）：逐步追问明确需求
+7. **hyperframes-registry**（1.8M）：浏览视频组件资源
+8. **grill-with-docs**（1.5M）：结合文档梳理需求
+9. **improve-codebase-architecture**（1.4M）：分析并改进代码架构
+10. **tdd**（1.4M）：测试驱动开发
+
+> 数据来源：Skills.sh（2026.12.29 统计）
 
 ## 信息获取
 
