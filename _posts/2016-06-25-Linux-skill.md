@@ -3,7 +3,7 @@ layout: post
 title:  "Linux 技能总结"
 date:   2016-06-25 23:35:00
 categories: 编程语言
-tags: linux shell yaml github 文件服务 vscode crontab curl post ssh 加密 mac 苹果 隧道 代理 tmux ip nohup 键盘
+tags: linux shell yaml github 文件服务 vscode crontab curl post ssh 加密 mac 苹果 隧道 代理 tmux ip nohup 键盘 vscode
 excerpt: Linux 使用技能总结，持续更新
 mathjax: true
 permalink: /linux
@@ -3395,7 +3395,7 @@ nohup start.sh &>log_lmf.txt &
 | 日期|问题|解决|
 |【2022-8-6】|vscode无法打开终端|解决：更改默认终端配置，“文件”→“首选项”→“设置”，弹出配置文件，按照[链接](https://blog.csdn.net/m0_57189842/article/details/120073595)修改接口|
 |【2024-5-9】|vscode里编辑输入时，卡顿，延迟1-3s，尝试更改setting里各种参数，无效|解决：重启电脑|
-
+|【2027-1-1】|vscode里连接远程服务器，执行jupyter notebook文件时，找不到远程服务Python（实际上有）|解决：服务端安装 ipykernel（uv pip install ipykernel），重启 vscode客户端即可|
 
 #### 卡顿
 
@@ -3447,6 +3447,15 @@ github 库同步时，时常失败
     "https.proxy": "https://127.0.0.1:2080",
     "http.proxyStrictSSL": false,
 ```
+
+#### 无法执行远程jupyter
+
+【2027-1-1】vscode里连接远程服务器，执行jupyter notebook文件时，找不到远程服务Python（实际上有）
+
+原因：
+- 远程服务器上没有 jupyter 插件，导致 vscode 无法检测Python环境
+
+解决：服务端安装 ipykernel（uv pip install ipykernel），重启 vscode客户端即可
 
 
 ## Vim 技能
