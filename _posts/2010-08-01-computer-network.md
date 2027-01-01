@@ -1536,7 +1536,40 @@ adb shell settings get secure enabled_accessibility_services
 |Goproxy|√|√|跨平台，功能相对简单|
 |[tunnelto.dev](https://tunnelto.dev/)|付费, 4美元/月|×||
 |[RustDesk](https://rustdesk.com)||||
-|||||
+|tailscale||||
+
+### tailscale
+
+【2027-01-01】[Tailscale](https://tailscale.com/) 是基于 WireGuard 的**零配置私有网络**工具，任何地方都能像在局域网一样访问所有设备
+- 不需要公网 IP、不需要端口转发、3 分钟就能让两台设备互通。
+- 免费版支持 100 台设备，个人和小团队完全够用。
+
+Tailscale 解决了看似简单但长期困扰所有人的问题：让不同网络中的设备像在同局域网一样互相访问。
+
+核心优势：
+- 3 分钟上手：装客户端 → 登录 → 搞定
+- 免费够用：100 台设备，个人/小团队完全免费
+- 安全可靠：WireGuard 端到端加密，协调服务器只看元数据不看数据
+- 功能丰富：MagicDNS、子网路由、Exit Node、SSH、Funnel、ACL 一应俱全
+- 全平台支持：Windows/macOS/Linux/iOS/Android/Docker/Synology，一个不落
+
+教程：[Tailscale 完全指南：零基础搭建属于你自己的私有网络](https://www.uuaihub.com/blog/tailscale-complete-guide)
+
+应用案例
+
+远程开发——VS Code 连接家里的 GPU 工作站
+1. 工作站安装 Tailscale， 执行 `sudo tailscale up --ssh`
+2. 笔记本也安装 Tailscale
+3. VS Code 安装 `Remote-SSH` 插件
+4. SSH 配置：
+5. 连接成功！在 VS Code 里用家里的 GPU 跑模型
+
+```sh
+   Host gpu-server
+       HostName gpu-server.allen.ts.net
+       User allen
+```
+
 
 ### RustDesk
 
