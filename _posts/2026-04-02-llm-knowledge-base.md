@@ -621,4 +621,95 @@ ontology-anything extract examples/mixed/ --offline --merge -f mermaid          
 ```
 
 
+## Ontology x Agent
+
+
+本体智能体（Ontology-Driven Agent） 作为融合本体论技术的新一代人工智能代理，正逐渐成为打破AI落地瓶颈的关键。
+
+通过在大模型与企业业务数据、规则之间搭建一套标准化的“业务语义本体”，致力于让AI从泛泛而谈的“通用对话者”蜕变为精准高效的“专业业务执行者”。
+
+分析
+- 大模型是底座，负责语言理解和生成，但容易幻觉，需要被约束。
+- Ontology（本体）是语义层，定义业务里有哪些实体、关系和规则，相当于AI和业务之间的共同语言。 
+- 知识图谱是Ontology的实例化，把具体数据存进图数据库，支持多跳查询和实时更新，让语义层变成活资产。
+- Agent是执行层，把Ontology封装成工具按需查询，沿着关系做推理，调用API行动，再把结果回写图谱，形成感知到反馈的闭环。 
+
+本体增强RAG压住幻觉，本体驱动Agent做对决策，本体进化成知识图谱持续沉淀。三者递进，合起来让大模型从会聊天变成能办事。
+
+Ontology 落地价值：递进，不是三选一。
+- （1）增强RAG，解决"查得准"，减少幻觉问题：先理解意图，再约束检索，最后约束生成。三层融合架构
+  - 1、语义映射层：自然语言问题经轻量映射器，识别出涉及的entity和relation，生成结构化查询意图。
+  - 2、约束检索层：先用向量相似度召回候选文本Top20，再用Ontology的relation做二次过滤，只保留与查询意图中entity有合法关系的片段，筛到Top5。
+  - 3、约束生成层：把Ontology的attribute定义注入system prompt，LLM只能从合法属性取值，不允许创造字段。
+- （2）驱动Agent，解决"做得对"
+  - 1、把Ontology封装成一组工具函数，Agent通过function call按需查询：query_entity查实体、get_relations查关系、check_constraint校验约束、traverse_path遍历路径。agent按需查询
+  - 2、Agent决策闭环：感知→推理→行动→反馈。案例是智能运维工单、智能客服（首次解决率58%→82%）
+- （3）本体进化知识图谱，解决"持续用得好"。让语义层成为持续进化的资产
+
+### 【2026-09-14】人民大学 EvoOntology
+
+【2026-09-14】人民大学 提出 EvoOntology（进化本体），解决 Agent-Data Gap 问题
+- 既然 Agent 每次都要重新理解数据，那为什么不在 Agent 和数据之间，建立一层可以持续积累、查询和进化的语义层？
+- 论文 《[EvoOntology: A Self-Evolving Ontology Layer for Data Agents](https://arxiv.org/abs/2609.15779)》，把这个问题称为
+- 代码 [EvoOntology](https://github.com/ruc-datalab/EvoOntology)
+
+思考
+- Agent 到底应该依赖越来越大的 Context 去理解世界，还是拥有可以主动查询、验证和持续优化的外部语义结构？
+
+论文给出的答案：
+- 不要什么都塞进 Prompt、不要把所有知识都变成 Memory，但把稳定的语义结构放到 Runtime 里，再让 Agent 按需调用。
+- 同时，不要把 Self-Evolving 理解成模型不断修改自己，而应该建立完整的诊断、局部修改、评测和版本机制。
+
+要点[解读](https://zhuanlan.zhihu.com/p/2084631252267709559)
+- Agent 缺的可能不是能力，而是语义：
+  - 同一个问题，人看到的是概念实体，而agent看到的是各种表名、字段名和状态码。必须通过多次查询去理解字段含义，再判断数据之间应该如何关联
+  - Agent 和底层数据之间缺少稳定、可复用的语义结构。
+- 不要把所有知识都塞进 Prompt
+  - 加入静态 Semantic Layer 后，Agent 的表现反而下降了。原因是当上下文里同时存在大量字段说明、工具描述、历史轨迹和任务要求时，真正与当前问题相关的信息可能被淹没。
+  - EvoOntology 的核心变化：Semantic Layer 不应该只是 Prompt 的一部分，而应该成为 Runtime 的一部分。Agent 不需要在任务开始时一次性加载全部语义，而是在执行过程中，按需查询当前需要的信息。知识因此不再只是 Context 里的背景材料，而变成可调用的基础设施。
+- 给 Agent 一张“数据世界地图”：EvoOntology 在 Agent 和底层数据之间增加了一层 Ontology。
+  - 保存的并不是简单的自然语言说明，而是几类结构化信息，包括概念、数据映射、约束、对象关系，以及支撑这些结论的 Evidence。比如一个概念对应哪个字段，两个概念之间有什么关系，一个指标应该如何解释，以及这个解释来自什么 Schema、查询结果或真实数据。
+  - Agent 面对的不再只是一堆表、文件和 API，而是已经被组织起来的数据世界。
+  - 地图不会替 Agent 完成任务，但它能让 Agent 不必每一次都重新探索地形。
+- Memory 记录过去，Ontology 描述世界：把 Ontology 和 Memory 区分开了。
+  - Memory 回答：“我以前做过什么？”，Ontology 解决不同问题：“这个世界本身是怎么组织的？”， 描述概念是什么、对应哪些数据、彼此之间有什么关系、满足什么约束。
+  - 类比，Memory 更像经验，而 Ontology 更像世界模型。
+  - 实验：Memory 确实能够提升效果，但整体仍然明显弱于 EvoOntology。Data Agent 缺少的可能不仅是历史经验，更是稳定、结构化、可重复调用的语义体系。
+- 真正有意思的是会自己进化：把 Ontology 放进了一个 Self-Evolution Loop 里。
+  - Agent 每次执行任务都会产生 Trajectory。系统会分析这些轨迹，判断 Agent 为什么总是在某些地方反复试错。可能是缺少一条约束，也可能是 Mapping 不清晰，或者明明已经有相关信息，但 Tool 设计得不好，导致 Agent 根本找不到。
+  - 完成诊断以后，系统会进一步判断问题属于 Content、Schema 还是 Tool，然后生成一个局部 Patch，而不是把整个 Ontology 推翻重写。这种方式更像软件工程中的 Diff 和 Patch，也让整个变化过程更容易解释和回滚。
+- Self-Evolving 关键不是“自己改”，而是 Evaluation Gate。
+  - 系统提出新的 Ontology 版本后，并不会直接接受，而是拿新旧版本在同一批任务上重新评测。只有新版本真的带来了提升，才会进入下一版。
+  - 整个过程：Observe → Diagnose → Attribute → Patch → Evaluate → Version。与 Self-Reflection 方法有明显区别。
+  - EvoOntology 强调：LLM 觉得自己改好了，不等于系统真的变好了。真正的 Self-Evolution，必须有外部评测来判断变化到底有效还是无效。消融实验证实。去掉 Evaluation Gate 后，性能下降最明显。
+  -  Self-Evolving 最重要的可能并不是 Self，而是后面的 Evolution，以及支撑 Evolution 的选择机制
+- 反直觉结果：Tool 比知识本身更重要
+  - 如果只允许某层发生 Evolution，Tool Layer 带来的收益甚至高于单纯增加 Content。
+  - 即使 Agent 已经拥有正确知识，也不代表一定能够正确使用这些知识。信息怎么暴露给 Agent、什么时候暴露、通过什么接口获取、Tool 描述是否清楚、返回结果是否容易理解，这些设计本身都会直接影响 Agent 的能力。
+  - Agent 不只是要“知道更多”，还要能够在正确的时机，以正确的方式拿到正确的信息。
+- Ontology 甚至可以降低整体成本
+  - 多加一层 Ontology，似乎会增加额外的 Context 和 Tool Call。每轮输入 Token 的确有所增加
+  - 但另一方面，Agent 完成任务所需要的 Turn 数明显减少。因为不再需要反复查 Schema、试查询、猜字段含义，再重新修正路径。最终，单个任务的总 Token 消耗反而下降。
+  - Semantic Layer 的价值并不只是提升准确率，也可能通过减少无效探索，降低整个 Agent 的运行成本。
+- 不同模型，可能需要不同的“世界”
+  - 不同模型经过 Evolution 后，最终得到的 Ontology 并不完全一样。而且把一个模型进化出来的 Ontology 直接交给另一个模型使用，性能往往会下降。
+  - Agent Infrastructure 并不一定是完全 Model-Agnostic 的。
+  - 不同模型在 Tool Calling、信息检索、上下文利用和描述粒度上可能有不同偏好，因此需要的环境接口也可能不同。
+  - 更大的问题：未来优化 Agent，可能不能只优化模型本身，还需要优化模型所处的环境。
+
+接入数据库、Excel、PDF、API，再提供 SQL、搜索、文件读取等工具。理论上，已经拥有访问数据的能力，但真正运行起来时，Agent 往往还是要先找表、猜字段、看样例、试 SQL，发现不对后再重新探索。问题不一定是模型不够强，而是很多 Agent 面对的仍然是没有被解释过的数据世界。
+
+![](https://pic3.zhimg.com/v2-f3cbf142b6df33b30fbd55ab4c58539a_1440w.jpg)
+
+数据 Agent：“哪些公司的营业利润率下降最多？”
+- 对人来说，“营业利润率”“营收”“营业利润”都是相对明确的概念。
+- 但 Agent 真正看到的只是各种表名、字段名和状态码。
+
+必须通过多次查询去理解字段含义，再判断数据之间应该如何关联。很多 Token 和 Tool Call，其实并没有用于真正解决问题，而是花在了 Schema Discovery 和语义猜测上。
+
+EvoOntology 的判断：这类问题的根源之一是 Agent 和底层数据之间缺少稳定、可复用的语义结构。
+
+![](https://pica.zhimg.com/v2-14376556e70a73a23b4dfaaa46082582_r.jpg)
+
+
 # 结束
