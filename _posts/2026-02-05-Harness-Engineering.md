@@ -1334,6 +1334,83 @@ Composer评估多个候选改动的时候，会参考经验库里同类Lesson的
 
 总结：经验库让改进器本身（Harnessing层）持续进化，它学会**怎么更好地提Harness修改方案**，而不是让Harness本身无限膨胀。
 
+### 【2026-12-01】微软 FreeHand
+
+【2026-12-01】微软 [FreeHand](https://microsoft.github.io/FreeHand/)
+- 论文 [Freehand: The Bitter Lesson Comes to Agent Harnesses](https://arxiv.org/pdf/2612.02442)
+- 代码：[https://github.com/microsoft/FreeHand](https://github.com/microsoft/FreeHand)
+- 项目页：[https://microsoft.github.io/FreeHand/](https://microsoft.github.io/FreeHand/)
+- [中文文档](https://github.com/microsoft/FreeHand/blob/main/README.zh-CN.md)
+
+AgentOpt 系列，覆盖智能体系统的各个部分：SkillLens · SkillOpt · Resource2Skill · EnvOpt · EvalOpt · Freehand
+
+#### 起因
+
+“苦涩的教训”（The Bitter Lesson）：
+- 预先写进 AI 系统里的知识刚开始有用，但最终总会被通用方法所超越。
+
+这一教训已降临到agent harness 上。主流harness替模型做出大量决定：
+- 提示词规定如何着手任务
+- 工具套件与超时设置固定了应当如何行动
+- 阈值压缩决定了应当记住什么；
+
+而每个决定都在模型看到任务之前就已经定死。
+- 对弱模型，预设是拐杖；
+- 对前沿模型，则变成了牢笼。
+
+#### 解法
+
+Freehand 把决定权交给模型的智能体运行框架（agent harness）。
+> 通用harness，只建立在1条规则之上 —— 给模型 `shell`、`记忆`，以及`计量表`
+
+其余一切交由模型自己决定。
+
+Freehand 只给前沿模型3样东西：
+- 一段约 200 词的运行环境说明
+- 一个 bash 工具，并让它自己管理上下文。
+
+| 决定 | 常见框架 | Freehand |
+|---|---|---|
+| 怎样着手任务（策略） | 长系统提示词里的规则、工作流和提醒 | 纯描述性的运行说明，不立规则 |
+| 用什么工具（执行） | 几十个预设工具 | 一个 `bash` 工具，模型按任务需要自己构造 |
+| 命令执行多久（执行） | 固定的超时和轮询间隔 | 模型为每条命令设定超时，也可以把任务放到后台 |
+| 上下文里留什么（记忆） | 到达固定阈值自动压缩 | 模型在运行时动态管理自己的上下文 |
+
+Freehand 把决定权交给模型，只有模型能做好这些决定时才划算
+- 搭配前沿模型使用。
+- 弱模型上，传统的 Harness 依然 更好
+
+![](https://microsoft.github.io/FreeHand/harness-overview.png)
+
+目前是 Alpha 阶段。没有沙箱，也没有确认提示：边界由 Freehand 外面划定，边界之内一切由模型决定
+- Freehand 没有沙箱： 模型执行的命令拥有你的全部权限，执行前不会询问。
+- 运行不可信代码时请使用容器或虚拟机 （方法），并阅读安全模型。
+
+#### 效果
+
+效果对比：领先，得分+成本双优
+- Codex (first-party)
+- OpenCode
+- Pi
+- mini-swe-agent
+- DeepSeek Harness
+
+5 个基准、3 个模型家族上，Freehand 得分最高、成本最低，平均耗时也最短
+- 与 Codex、Claude Code、Gemini CLI、OpenCode、Pi 和 DeepSeek Harness 对比
+
+
+全部 11 个评测设置中，都胜过每个模型自家的harness agent（Codex、Claude Code 与 Gemini CLI），平均高出 5.1 分，而成本低 45%，并且平均运行速度最快：在一次受控的并排重跑中，其他每个外壳都比它多花了 17–62% 的时间。同样优于 OpenCode、Pi、DeepSeek Harness，以及仍然固定了工作流与超时的纯 bash 外壳；而在较低层级的模型上，各家的一手外壳又重新占据上风。随着模型变得越来越强，最好的外壳就是那个做出最少决定的外壳。
+
+#### 使用
+
+```sh
+freehand login            # 用 ChatGPT（Plus 或 Pro）登录；或使用 API key：freehand login openai | anthropic
+cd your/project
+freehand                  # 在当前目录开启交互会话
+freehand -c               # 继续这里的上一次会话
+freehand -p "fix the failing test"   # 无界面运行：过程输出到 stderr，最终总结输出到 stdout
+freehand web              # 在浏览器中打开同样的会话
+```
 
 
 ## 评测
