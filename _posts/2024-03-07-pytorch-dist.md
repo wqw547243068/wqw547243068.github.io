@@ -58,6 +58,8 @@ output = model(x)
 
 官方文档：[CUDA 使用说明](https://docs.pytorch.org/docs/stable/notes/cuda.html) · [Apple MPS 使用说明](https://docs.pytorch.org/docs/stable/notes/mps.html)
 
+更多见站内专题 [GPU使用经验](gpu_exp)
+
 ### 实测
 
 【2026-12-25】
