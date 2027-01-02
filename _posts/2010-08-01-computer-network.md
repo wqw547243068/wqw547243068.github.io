@@ -1540,6 +1540,8 @@ adb shell settings get secure enabled_accessibility_services
 
 ### tailscale
 
+Tailscale 虚拟组网工具，让处于不同地方的手机、电脑、服务器，像连接在同一个局域网里一样互相访问。
+
 【2027-01-01】[Tailscale](https://tailscale.com/) 是基于 WireGuard 的**零配置私有网络**工具，任何地方都能像在局域网一样访问所有设备
 - 不需要公网 IP、不需要端口转发、3 分钟就能让两台设备互通。
 - 免费版支持 100 台设备，个人和小团队完全够用。
@@ -1554,6 +1556,19 @@ Tailscale 解决了看似简单但长期困扰所有人的问题：让不同网�
 - 全平台支持：Windows/macOS/Linux/iOS/Android/Docker/Synology，一个不落
 
 教程：[Tailscale 完全指南：零基础搭建属于你自己的私有网络](https://www.uuaihub.com/blog/tailscale-complete-guide)
+
+<img width="800" height="100%" alt="image" src="https://github.com/user-attachments/assets/e2398dbf-e54c-444d-97d2-5411cd3824f0" />
+
+
+PC 端功能
+- 1、总开关。 下面写着 Connected 就是连上了。关掉之后，别的设备就找不到这台电脑了。
+- 2、所有设备。 绿点是在线，灰点是不在线。
+- 3、这台设备的地址。 其他设备就是靠它找过来的，一般记 100 开头的那个就行。
+- 4、传文件。 把文件拖进去，就能发给这台设备，玩法一用的就是它。
+- 5、测试连接。 点一下【Ping device】，看看两台设备之间连得快不快。
+
+<img width="800" height="100%" alt="image" src="https://github.com/user-attachments/assets/5f029d1a-f348-44a4-9f60-1a4ce830a63f" />
+
 
 应用案例
 
